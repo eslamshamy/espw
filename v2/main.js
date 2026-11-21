@@ -35,6 +35,8 @@ let shifting = false;
 function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout(() => { document.body.classList.remove('pre'); const p = $('#pre'); p && p.remove(); }, 260); }
 /* hovering a universe word: the interface hums, a couple of labels twitch a fraction of a pixel */
 let hg = 0;
+/* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
+const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
 function hoverGlitch(on) { clearInterval(hg); $$('.gl-h').forEach(el => el.classList.remove('gl-h')); if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const pool = $$('#nav a, #nav button, .mark, .hero-b span, .hero-b a').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
   hg = setInterval(() => { $$('.gl-h').forEach(el => el.classList.remove('gl-h')); for (let i = 0; i < 2; i++) { const el = pool[Math.random() * pool.length | 0]; if (el && Math.random() < .55) { el.style.setProperty('--gx', (Math.random() < .5 ? -1 : 1) * (.4 + Math.random() * .8) + 'px'); el.classList.add('gl-h'); } } }, 150); }
@@ -60,7 +62,7 @@ function glitch(w, first) { hoverGlitch(false); window.SND && SND.glitch(); cons
     lg._i = setInterval(() => { lg.firstChild.textContent = cmd.slice(0, ++i); if (i >= cmd.length) { clearInterval(lg._i); setTimeout(() => lg.lastChild.textContent = ': Done;', 160); lg._t = setTimeout(() => lg.classList.remove('on'), 1700); } }, 18); }
   /* the swap itself happens at once, then the new page decodes into place */
   setWho(w); requestAnimationFrame(run); setTimeout(() => { shifting = false; }, 650); }
-function jump(w, e, first) { if (shifting) return; shifting = true; document.body.classList.remove('peek');
+function jump(w, e, first) { if (shifting) return; shifting = true; document.body.classList.remove('peek'); PEEK.w = '';
   P.forEach(p => { const a = Math.random() * 6.283, f = 3 + Math.random() * 8; p.vx += Math.cos(a) * f; p.vy += Math.sin(a) * f; });   /* a gentle stir, not a burst */
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setWho(w); shifting = false; return; } glitch(w, first); }
 
@@ -86,8 +88,8 @@ function render() {
 
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
-  $$('button', rs).forEach(b => { b.addEventListener('pointerenter', () => { document.body.classList.add('peek'); hoverGlitch(true); });
-    b.addEventListener('pointerleave', () => { document.body.classList.remove('peek'); hoverGlitch(false); });
+  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); };
+    b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
   const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>
       <div class="pre-opts">${WHO.slice(1).map((k, i) => `<button type="button" class="pre-o" data-w="${k}"><span class="mono" dir="ltr">U-0${i + 1}</span><b>${T('rolesW')[k]}</b><small>${T('preO')[k]}</small><i class="pat"></i></button>`).join('')}</div>
@@ -390,6 +392,7 @@ function drawPts(t, y) {
   dot += (dotTo - dot) * .05;
   const D = clamp(y / (H * .8)), R = Math.min(105, W * .11), drift = si < 0 && !CALM, live = !!introT, since = now - stageT; let gone = false;
   const uni = SKIN, mx = moved && fine ? px : -999, my = moved && fine ? py + y : -999;
+  if (PEEK.w) PEEK.k = PEEK.w; PEEK.m += ((PEEK.w ? 1 : 0) - PEEK.m) * (CALM ? 1 : .07); const pm = PEEK.m > .01 && PEEK.k !== uni ? PEEK.m : 0, pk = PEEK.k;
   for (let pass = 0; pass < 2; pass++) { pc.fillStyle = `rgb(${pass ? hot : ink})`;
     for (const p of P) { if (p.hot !== !!pass) continue;
       if (p.dead) { p.a -= .014; p.vx *= .96; p.vy *= .96; p.x += p.vx + p.rx * .25; p.y += p.vy + p.ry * .25; if (p.a <= .02) { gone = true; continue; } }
@@ -400,7 +403,16 @@ function drawPts(t, y) {
       if (p.a < .02) continue; pc.globalAlpha = p.a > .98 ? 1 : p.a;
       if (uni === 'design') { const c = p.cg ?? (p.cg = Math.random() * 12 | 0), z = dot * (.45 + 1.35 * Math.abs(p.ry) / 1.3); pc.fillStyle = c === 0 ? PRINT[0] : c === 1 ? PRINT[1] : c === 2 ? PRINT[2] : `rgb(${pass ? hot : ink})`;
         pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill(); }
+      else if (pm && pk === 'design') { const z = dot * (1 + .9 * pm * Math.abs(p.ry)); pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill(); }   /* print: round, varied dots */
+      else if (pm && pk === 'architecture') { const g = 14, sx = Math.round(p.x / g) * g, sy = Math.round(p.y / g) * g; pc.fillRect(p.x + (sx - p.x) * pm * .7, p.y + (sy - p.y) * pm * .7, dot, dot); }   /* drawing: dots settle onto a grid */
       else pc.fillRect(p.x, p.y, dot, dot); } }
+  if (pm) { /* the preview's colour: one dot in five takes it on */
+    pc.fillStyle = `rgb(${PEEKC[pk]})`;
+    for (let i = 0; i < P.length; i += 5) { const p = P[i]; if (p.dead || p.a < .3) continue; pc.globalAlpha = p.a * pm * .9; pc.fillRect(p.x - .5, p.y - .5, dot + 1, dot + 1); }
+    if (pk === 'research') { /* research: a faint network draws itself between neighbours */
+      pc.globalAlpha = .28 * pm; pc.strokeStyle = `rgb(${ink})`; pc.lineWidth = .6; pc.beginPath(); const rr = 60 * 60;
+      for (let i = 0; i < P.length; i += 7) { const p = P[i], q = P[i + 23]; if (!q || p.dead || q.dead) continue; const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy < rr) { pc.moveTo(p.x, p.y); pc.lineTo(q.x, q.y); } } pc.stroke(); }
+    pc.globalAlpha = 1; }
   if (uni === 'research' && P.length) { /* a network: each dot reaches for a neighbour, and a few become nodes */
     pc.globalAlpha = .4; pc.strokeStyle = `rgb(${ink})`; pc.lineWidth = .7; pc.beginPath(); const L = P.length, rr = 64 * 64;
     for (let i = 0; i < L; i += 6) { const p = P[i]; if (p.dead || p.a < .3) continue; for (const j of [i + 19, i + 47]) { const q = P[j]; if (!q || q.dead) continue; const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy < rr) { pc.moveTo(p.x, p.y); pc.lineTo(q.x, q.y); } } }

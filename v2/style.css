@@ -983,3 +983,24 @@ body[data-accent=research] { --hot-t: 138 98 0; } body[data-accent=design] { --h
   a { color: inherit !important; text-decoration: none !important; }
   #contact { background: none !important; color: #111 !important; }
 }
+
+/* hovering a universe word: a quiet preview, no shake, no glitch.
+   The word opens up and takes its universe's colour, the others step back, and a line in that colour draws under it. */
+body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none !important; } .gl-h { transform: none; text-shadow: none; }
+.peek #pts { filter: none; }
+.roles-sw button { transition: opacity .45s cubic-bezier(.2, .7, .2, 1), color .45s, letter-spacing .45s cubic-bezier(.2, .7, .2, 1); }
+.roles-sw button[data-w=architecture] { --u: var(--blue); } .roles-sw button[data-w=design] { --u: 190 40 16; } .roles-sw button[data-w=research] { --u: 138 98 0; }
+:root.blue .roles-sw button[data-w=architecture] { --u: 150 190 255; } :root.blue .roles-sw button[data-w=design] { --u: 255 150 130; } :root.blue .roles-sw button[data-w=research] { --u: var(--yel); }
+.roles-sw[data-peek] button, .roles-sw[data-peek] i { opacity: .3 !important; }
+.roles-sw[data-peek] button:is(:hover, :focus-visible) { opacity: 1 !important; color: rgb(var(--u)); letter-spacing: .14em; }
+.roles-sw button::after { background: rgb(var(--u, var(--ink))); transform-origin: var(--from, left); transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+[dir=rtl] .roles-sw button::after { --from: right; }
+.roles-sw button:is(:hover, :focus-visible)::after { transform: none; height: 1.5px; }
+@media (prefers-reduced-motion: reduce) { .roles-sw[data-peek] button:is(:hover, :focus-visible) { letter-spacing: inherit; } .roles-sw button::after { transition: none; } }
+
+/* the playground's two editions: a quiet switch in the header; Pocket gives the whole stage to the phone */
+.pg-ver { display: inline-flex; gap: 2px; padding: 3px; margin-inline-start: auto; margin-top: 8px; border: 1px solid rgb(var(--bg) / .35); border-radius: 999px; }
+.pg-ver button { min-height: 38px; padding: 0 16px; border-radius: 999px; opacity: .6; transition: background .3s, color .3s, opacity .3s; }
+.pg-ver button:hover { opacity: 1; } .pg-ver button.on { background: rgb(var(--bg)); color: rgb(var(--ink)); opacity: 1; }
+#pg.v2 .pg-body { grid-template-columns: 1fr; } #pg.v2 .pg-tabs { display: none; }
+@media (max-width: 767px) { .pg-h { flex-wrap: wrap; } .pg-h { gap: 14px 20px; } .pg-h > div:first-child { flex: 1 1 calc(100% - 80px); min-width: 0; } #pgClose { order: 2; flex: none; } .pg-ver { order: 3; margin: 0; } #pg.v2 .pg-body { grid-template-rows: 1fr; } }
