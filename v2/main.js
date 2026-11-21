@@ -37,9 +37,11 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
 const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
-function hoverGlitch(on) { clearInterval(hg); $$('.gl-h').forEach(el => el.classList.remove('gl-h')); if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const pool = $$('#nav a, #nav button, .mark, .hero-b span, .hero-b a').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
-  hg = setInterval(() => { $$('.gl-h').forEach(el => el.classList.remove('gl-h')); for (let i = 0; i < 2; i++) { const el = pool[Math.random() * pool.length | 0]; if (el && Math.random() < .55) { el.style.setProperty('--gx', (Math.random() < .5 ? -1 : 1) * (.4 + Math.random() * .8) + 'px'); el.classList.add('gl-h'); } } }, 150); }
+function hoverGlitch(on) { clearInterval(hg); $$('.gl-h').forEach(el => el.classList.remove('gl-h')); if (!on || CALM) return;
+  const pool = $$('#nav a, #nav button, .mark, .hero-b > span:not(#rolesSw), .hero-b a, #pgTab, #rail, .hero-r').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
+  hg = setInterval(() => { $$('.gl-h').forEach(el => el.classList.remove('gl-h'));
+    for (let i = 0; i < 4; i++) { const el = pool[Math.random() * pool.length | 0]; if (el && Math.random() < .7) { const s = Math.random() < .5 ? -1 : 1;
+      el.style.setProperty('--gx', s * (1 + Math.random() * 2) + 'px'); el.style.setProperty('--gy', (Math.random() < .25 ? (Math.random() - .5) * 2 : 0) + 'px'); el.classList.add('gl-h'); } } }, 110); }
 function glitch(w, first) { hoverGlitch(false); window.SND && SND.glitch(); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
   /* 1. the text on screen corrupts into code and decodes again, word by word, as if the page were being recompiled */
   const nodes = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.nodeValue.trim(), el = n.parentElement;
@@ -88,7 +90,7 @@ function render() {
 
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
-  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); };
+  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
     b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
   const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>
@@ -397,7 +399,9 @@ function drawPts(t, y) {
     for (const p of P) { if (p.hot !== !!pass) continue;
       if (p.dead) { p.a -= .014; p.vx *= .96; p.vy *= .96; p.x += p.vx + p.rx * .25; p.y += p.vy + p.ry * .25; if (p.a <= .02) { gone = true; continue; } }
       else { p.a += ((live ? 1 : 0) - p.a) * (drift ? .018 : .03); const late = since < p.dl, bx = late ? p.ox : p.tx, by = late ? p.oy : p.ty;
-        const gx = bx + p.rx * D * W * .55 + (drift ? Math.sin(t * .4 + p.ry * 9) * 16 : 0), gy = by + p.ry * D * H * .6 - D * 60 + (drift ? Math.cos(t * .33 + p.rx * 9) * 16 : 0), dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        let gx = bx + p.rx * D * W * .55 + (drift ? Math.sin(t * .4 + p.ry * 9) * 16 : 0), gy = by + p.ry * D * H * .6 - D * 60 + (drift ? Math.cos(t * .33 + p.rx * 9) * 16 : 0), dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+        if (PEEK.m > .01 && !CALM) { const e = 1 + .07 * PEEK.m; gx = W / 2 + (gx - W / 2) * e; gy = hh * .45 + (gy - hh * .45) * e;   /* hovering a universe: the cloud swells a touch */
+          if (Math.random() < .22) { p.vx += (Math.random() - .5) * 1.8 * PEEK.m; p.vy += (Math.random() - .5) * 1.8 * PEEK.m; } }   /* and a few dots shiver */
         if (d2 < R * R) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / R; p.vx += dx / dd * f * f * 1.1; p.vy += dy / dd * f * f * 1.1; }
         p.vx = (p.vx + (gx - p.x) * .007) * .88; p.vy = (p.vy + (gy - p.y) * .007) * .88; p.x += p.vx; p.y += p.vy; }
       if (p.a < .02) continue; pc.globalAlpha = p.a > .98 ? 1 : p.a;

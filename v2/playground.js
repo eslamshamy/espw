@@ -6,7 +6,7 @@ const ar = () => root.lang === 'ar', T = k => I18N[ar() ? 'ar' : 'en'][k];
 const pg = $('#pg'), tab = $('#pgTab'), cv = $('#pgC'), c = cv.getContext('2d'), ui = $('#pgUi'), hint = $('#pgHint'), tabs = $('#pgTabs'), glc = $('#pgGL'), hud = $('#pgHud'), msg = $('#pgMsg');
 let open = false, cur = 0, w = 0, h = 0, dpr = 1, raf = 0, col = {};
 const ptr = { x: -999, y: -999, down: false, sx: 0, sy: 0 };
-/* two editions: the Vorkurs (four exercises side by side) and the 3310 (the phone on its own) */
+/* two editions: Bauhaus (four exercises side by side) and the 3310 (the phone on its own) */
 let V2 = false; try { V2 = localStorage.getItem('pgv') === '2'; } catch (e) {} if (/[?&]pg=3310/.test(location.search)) V2 = true;
 const setHud = s => { if (hud.textContent !== s) hud.textContent = s; };
 const readCols = () => { const s = getComputedStyle(root), g = n => s.getPropertyValue(n).trim().split(/\s+/).join(',');
@@ -58,10 +58,10 @@ const composer = { shapes: [], live: null, kinds: ['circle', 'square', 'tri', 'h
   down() { this.live = Object.assign(this.pick(), { x: ptr.x / w, y: ptr.y / h, s: .04, rot: 0 }); },
   move() { if (!this.live) return; const dx = ptr.x - this.live.x * w, dy = ptr.y - this.live.y * h; this.live.s = Math.max(.04, Math.hypot(dx, dy) / Math.min(w, h)); this.live.rot = Math.atan2(dy, dx); },
   up() { if (this.live) { this.shapes.push(this.live); this.live = null; } },
-  put(q) { const u = Math.min(w, h), s = q.s * u; c.save(); c.translate(q.x * w, q.y * h); c.rotate(q.rot); c.fillStyle = q.ink === 'ink' ? rgb('fg') : rgb(q.ink); c.globalCompositeOperation = root.classList.contains('blue') ? 'multiply' : 'screen';   /* the stage is dark on paper, light on blueprint: inks overlap like light, or like print */ c.beginPath();
+  put(q) { const u = Math.min(w, h), s = q.s * u; c.save(); c.translate(q.x * w, q.y * h); c.rotate(q.rot); c.fillStyle = q.ink === 'ink' ? '#141414' : rgb(q.ink); c.globalCompositeOperation = 'multiply'; c.beginPath();
     if (q.kind === 'circle') c.arc(0, 0, s, 0, 6.283); else if (q.kind === 'square') c.rect(-s, -s, s * 2, s * 2); else if (q.kind === 'tri') { c.moveTo(0, -s * 1.15); c.lineTo(s, s * .6); c.lineTo(-s, s * .6); c.closePath(); }
     else if (q.kind === 'half') { c.arc(0, 0, s, 0, Math.PI); c.closePath(); } else c.rect(-s * 1.6, -s * .09, s * 3.2, s * .18); c.fill(); c.restore(); },
-  frame() { setHud(`${this.shapes.length} ${T('pgForms')}`); c.globalCompositeOperation = 'source-over'; c.fillStyle = rgb('bg'); c.fillRect(0, 0, w, h); c.strokeStyle = rgb('fg', .1); c.lineWidth = 1;
+  frame() { setHud(`${this.shapes.length} ${T('pgForms')}`); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#efe8d8'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(20,20,20,.1)'; c.lineWidth = 1;
     for (let i = 1; i < 12; i++) { c.beginPath(); c.moveTo(w * i / 12, 0); c.lineTo(w * i / 12, h); c.stroke(); }
     this.shapes.forEach(q => this.put(q)); if (this.live) this.put(this.live); c.globalCompositeOperation = 'source-over'; },
 };

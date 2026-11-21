@@ -986,7 +986,9 @@ body[data-accent=research] { --hot-t: 138 98 0; } body[data-accent=design] { --h
 
 /* hovering a universe word: a quiet preview, no shake, no glitch.
    The word opens up and takes its universe's colour, the others step back, and a line in that colour draws under it. */
-body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none !important; } .gl-h { transform: none; text-shadow: none; }
+body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none !important; }
+.gl-h { translate: var(--gx, 1px) var(--gy, 0); text-shadow: 1px 0 rgb(var(--red) / .6), -1px 0 rgb(var(--blue) / .6); }   /* the interface twitches while a universe is hovered */
+@media (prefers-reduced-motion: reduce) { .gl-h { translate: none; text-shadow: none; } }
 .peek #pts { filter: none; }
 .roles-sw button { transition: opacity .45s cubic-bezier(.2, .7, .2, 1), color .45s, letter-spacing .45s cubic-bezier(.2, .7, .2, 1); }
 .roles-sw button[data-w=architecture] { --u: var(--blue); } .roles-sw button[data-w=design] { --u: 190 40 16; } .roles-sw button[data-w=research] { --u: 138 98 0; }
