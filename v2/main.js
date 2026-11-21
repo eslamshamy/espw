@@ -37,9 +37,13 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
 const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
-function hoverGlitch(on) { clearInterval(hg); $$('.gl-h').forEach(el => el.classList.remove('gl-h')); if (!on || CALM) return;   /* the interface hums: a couple of labels twitch a fraction of a pixel */
-  const pool = $$('#nav a, #nav button, .mark, .hero-b > span:not(#rolesSw), .hero-b a').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
-  hg = setInterval(() => { $$('.gl-h').forEach(el => el.classList.remove('gl-h')); for (let i = 0; i < 2; i++) { const el = pool[Math.random() * pool.length | 0]; if (el && Math.random() < .55) { el.style.setProperty('--gx', (Math.random() < .5 ? -1 : 1) * (.4 + Math.random() * .8) + 'px'); el.classList.add('gl-h'); } } }, 150); }
+function hoverGlitch(on) { clearInterval(hg); if (!on || CALM) return;   /* the interface drifts: labels glide a pixel aside with a colour split, then settle, one after another */
+  const pool = $$('#nav a, #nav button, .mark, .hero-b > span:not(#rolesSw):not(.scroll), .hero-b a').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
+  const drift = () => { for (let i = 0; i < 2; i++) { const el = pool[Math.random() * pool.length | 0]; if (!el || el.classList.contains('gl-h') || Math.random() > .6) continue;
+    const a = .6 + Math.random() * .9, d = 520 + Math.random() * 380 | 0;
+    el.style.setProperty('--gx', (Math.random() < .5 ? -a : a) + 'px'); el.style.setProperty('--gy', ((Math.random() - .5) * .6).toFixed(2) + 'px');
+    el.style.setProperty('--gc', (a * .9).toFixed(2) + 'px'); el.style.setProperty('--gd', d + 'ms'); el.classList.add('gl-h'); setTimeout(() => el.classList.remove('gl-h'), d + 30); } };
+  drift(); hg = setInterval(drift, 180); }
 function glitch(w, first) { hoverGlitch(false); window.SND && SND.glitch(); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
   /* 1. the text on screen corrupts into code and decodes again, word by word, as if the page were being recompiled */
   const nodes = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.nodeValue.trim(), el = n.parentElement;
