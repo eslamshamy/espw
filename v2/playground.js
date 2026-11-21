@@ -6,8 +6,8 @@ const ar = () => root.lang === 'ar', T = k => I18N[ar() ? 'ar' : 'en'][k];
 const pg = $('#pg'), tab = $('#pgTab'), cv = $('#pgC'), c = cv.getContext('2d'), ui = $('#pgUi'), hint = $('#pgHint'), tabs = $('#pgTabs'), glc = $('#pgGL'), hud = $('#pgHud'), msg = $('#pgMsg');
 let open = false, cur = 0, w = 0, h = 0, dpr = 1, raf = 0, col = {};
 const ptr = { x: -999, y: -999, down: false, sx: 0, sy: 0 };
-/* two editions: the Vorkurs (five exercises side by side) and Pocket (all of them on the 3310's screen) */
-let V2 = false; try { V2 = localStorage.getItem('pgv') === '2'; } catch (e) {} if (/[?&]pg=pocket/.test(location.search)) V2 = true;
+/* two editions: the Vorkurs (four exercises side by side) and the 3310 (the phone on its own) */
+let V2 = false; try { V2 = localStorage.getItem('pgv') === '2'; } catch (e) {} if (/[?&]pg=3310/.test(location.search)) V2 = true;
 const setHud = s => { if (hud.textContent !== s) hud.textContent = s; };
 const readCols = () => { const s = getComputedStyle(root), g = n => s.getPropertyValue(n).trim().split(/\s+/).join(',');
   col = { bg: g('--ink'), fg: g('--bg'), red: g('--red'), blue: g('--blue'), yel: g('--yel') }; col.hot = root.classList.contains('blue') ? col.blue : col.yel; };
@@ -295,7 +295,6 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
     pkc.addEventListener('pointermove', e => { if (!tp.has(e.pointerId)) return; tp.set(e.pointerId, [e.clientX, e.clientY]); if (tp.size === 2 && pin) { const d = gap(); this.zoom = clamp(this.zoom * pin / d, .3, 2.2); pin = d; e.stopImmediatePropagation(); } }, true);
     ['pointerup', 'pointercancel'].forEach(t => pkc.addEventListener(t, e => { tp.delete(e.pointerId); if (tp.size < 2) pin = 0; }, true));
     addEventListener('keydown', e => { if (!open || toys[cur] !== this || e.target.tagName === 'INPUT') return;
-      if (this.st === 'dots' && e.key.length === 1 && /[a-z ]/i.test(e.key) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopPropagation(); this.press('key'); this.type(e.key); return; }   /* Dots: type straight from the keyboard */
       const m = { ArrowUp: '2', ArrowDown: '8', ArrowLeft: '4', ArrowRight: '6', Enter: 'nav', ' ': 'nav', Backspace: 'c', Escape: null, z: 'nav', x: 'c' }[e.key] || (/^[0-9*#]$/.test(e.key) ? e.key : null);
       if (!m) return; e.preventDefault(); e.stopPropagation(); this.press(m); }); },
   beep() { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()), o = A.createOscillator(), g = A.createGain(); o.type = 'square'; o.frequency.value = 1760; g.gain.value = .025; o.connect(g); g.connect(A.destination); o.start(); o.stop(A.currentTime + .045); } catch (e) {} },
@@ -315,7 +314,7 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
 
   /* ---- games ---- */
   items() { if (this.unlocked == null) { try { this.unlocked = localStorage.getItem('secret3310') === '1'; } catch (e) { this.unlocked = false; } }
-    return (V2 ? [['Dots', 'dots'], ['Forms', 'forms'], ['Memory', 'mem'], ['Runner', 'runner']] : []).concat([['Snake II', 'snake'], ['Stack', 'stack'], ['Messages', 'msg']]).concat(this.unlocked ? [['Impact *', 'impact']] : []); },
+    return [['Snake II', 'snake'], ['Runner', 'runner'], ['Stack', 'stack'], ['Messages', 'msg']].concat(this.unlocked ? [['Impact *', 'impact']] : []); },
   /* a rising little tune when the secret opens */
   jingle() { try { const A = this.ac || (this.ac = new (window.AudioContext || window.webkitAudioContext)()); [1047, 1319, 1568, 2093, 1568, 2093].forEach((f, i) => { const o = A.createOscillator(), g = A.createGain(), t = A.currentTime + i * .11;
       o.type = 'square'; o.frequency.value = f; g.gain.setValueAtTime(.03, t); g.gain.exponentialRampToValueAtTime(.001, t + .1); o.connect(g); g.connect(A.destination); o.start(t); o.stop(t + .11); }); } catch (e) {} },
@@ -404,91 +403,46 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
     this.r.render(this.scene, this.cam); },
 };
 
-/* ---------- 6b. Pocket edition: the four other exercises, redrawn for the 84 × 48 screen and played on the keypad ---------- */
-const TAPS = { '1': '.,!?1', '2': 'abc2', '3': 'def3', '4': 'ghi4', '5': 'jkl5', '6': 'mno6', '7': 'pqrs7', '8': 'tuv8', '9': 'wxyz9', '0': ' 0' };
-/* the course's five forms as pixel tests: circle, square, triangle, half circle, bar */
-const inForm = (k, dx, dy, r) => k === 0 ? dx * dx + dy * dy <= r * r : k === 1 ? Math.abs(dx) <= r * .85 && Math.abs(dy) <= r * .85
-  : k === 2 ? dy >= -r && dy <= r * .8 && Math.abs(dx) <= (dy + r) * .62 : k === 3 ? dy <= r * .35 && dx * dx + (dy - r * .35) * (dy - r * .35) <= r * r : Math.abs(dx) <= r && Math.abs(dy) <= r * .3;
-/* one ink, three tones: solid, half (checker) and lines, standing in for the course's three colours */
-const INKS = [() => true, (x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0];
+/* ---------- 6b. Runner: a little figure on the 3310's screen, jumping the course's forms ---------- */
+/* the forms as pixel tests: circle, square, triangle */
+const inForm = (k, dx, dy, r) => k === 0 ? dx * dx + dy * dy <= r * r : k === 1 ? Math.abs(dx) <= r * .85 && Math.abs(dy) <= r * .85 : dy >= -r && dy <= r * .8 && Math.abs(dx) <= (dy + r) * .62;
+/* the runner, 7 × 9 pixels: two running frames and a jump */
+const RUNNER = [
+  ['....##.', '....##.', '...#...', '..####.', '.#.#..#', '...##..', '..#..#.', '.#....#', '#......'],
+  ['....##.', '....##.', '...#...', '...###.', '..#.#..', '...##..', '...#.#.', '..#...#', '..#....'],
+  ['....##.', '....##.', '#..#...', '.#####.', '...#..#', '..###..', '.#...#.', '......#', '.......'],
+];
 Object.assign(pocket, {
-  GAMES2: ['dots', 'forms', 'mem', 'runner'],
+  GAMES2: ['runner'],
   best2(k, v) { try { if (v != null) localStorage.setItem('pk_' + k, v); return +localStorage.getItem('pk_' + k) || 0; } catch (e) { return v || 0; } },
-  start2(g) {
-    if (g === 'dots') { this.dw = this.dw || { text: '', P: [], tap: null }; this.dw.tap = null; this.dotsBuild(); return true; }
-    if (g === 'forms') { this.fm = this.fm || { list: [], x: 42, y: 28, k: 0, ink: 0, size: 1 }; return true; }
-    if (g === 'mem') { this.mm = { seq: [], idx: 0, phase: 'idle', at: 0, flash: -1, fAt: 0, score: 0, best: this.best2('mem') }; return true; }
-    if (g === 'runner') { this.rn = { y: 0, vy: 0, obs: [], t: 0, spawn: 1.2, speed: 34, score: 0, best: this.best2('runner'), over: false }; return true; }
-    return false; },
-  type(ch) { const d = this.dw; if (!d || d.text.length >= 14) return; d.tap = null; d.text += ch.toLowerCase(); this.dotsBuild(); },
-  press2(s, n, up, dn, ok) { const back = n === 'c';
-    if (n === 'key') return true;
-    if (s === 'dots') { const d = this.dw, now = performance.now();
-      if (back) { if (!d.text) { this.st = 'menu'; return true; } d.text = d.text.slice(0, -1); d.tap = null; this.dotsBuild(); return true; }
-      const set = TAPS[n]; if (!set) { d.tap = null; return true; }
-      if (d.tap && d.tap.k === n && now - d.tap.t < 1000) { d.tap.i = (d.tap.i + 1) % set.length; d.text = d.text.slice(0, -1) + set[d.tap.i]; }   /* press 2 twice for b, like on the phone */
-      else { if (d.text.length >= 14) return true; d.tap = { k: n, i: 0 }; d.text += set[0]; }
-      d.tap.t = now; this.dotsBuild(); return true; }
-    if (s === 'forms') { const f = this.fm, mv = { '2': [0, -3], up: [0, -3], '8': [0, 3], down: [0, 3], '4': [-3, 0], '6': [3, 0] }[n];
-      if (mv) { f.x = clamp(f.x + mv[0], 0, PW - 1); f.y = clamp(f.y + mv[1], 11, PH - 1); return true; }
-      if (ok) { f.list.push({ x: f.x, y: f.y, k: f.k, ink: f.ink, r: [3, 5, 8][f.size] }); if (f.list.length > 40) f.list.shift(); return true; }
-      if (n === '*') f.k = (f.k + 1) % 5; else if (n === '#') f.ink = (f.ink + 1) % 3; else if (n === '0') f.size = (f.size + 1) % 3;
-      else if (back) { if (f.list.length) f.list.pop(); else this.st = 'menu'; } return true; }
-    if (s === 'mem') { const g = this.mm; if (back) { this.st = 'menu'; return true; }
-      if (g.phase === 'idle' || g.phase === 'fail') { if (ok) { g.seq = [Math.random() * 4 | 0]; g.score = 0; g.idx = 0; g.phase = 'show'; g.at = performance.now() + 500; } return true; }
-      if (g.phase !== 'input') return true;
-      const i = { '2': 0, up: 0, '4': 1, '6': 2, '8': 3, down: 3 }[n]; if (i == null) return true;
-      g.flash = i; g.fAt = performance.now();
-      if (i !== g.seq[g.idx]) { g.phase = 'fail'; if (g.score > g.best) g.best = this.best2('mem', g.score); return true; }
-      if (++g.idx === g.seq.length) { g.score = g.seq.length; g.seq.push(Math.random() * 4 | 0); g.idx = 0; g.phase = 'show'; g.at = performance.now() + 700; } return true; }
-    if (s === 'runner') { const g = this.rn; if (back) { this.st = 'menu'; return true; }
-      if (g.over) { if (ok) this.start('runner'); return true; }
-      if ((ok || up) && g.y === 0 && g.vy === 0) g.vy = 118; return true; }
-    return false; },
-  /* Dots: the letters (or, before you type, the five forms) as a cloud of pixels that flies into place */
-  dotsBuild() { const d = this.dw, o = this.dc || (this.dc = document.createElement('canvas').getContext('2d', { willReadFrequently: true })); o.canvas.width = PW; o.canvas.height = PH;
-    o.clearRect(0, 0, PW, PH); o.fillStyle = '#000'; const t = d.text.trim().toUpperCase();
-    if (t) { o.font = '800 30px Archivo, sans-serif'; const fs = Math.max(9, Math.min(30, 30 * 78 / o.measureText(t).width)); o.font = `800 ${fs}px Archivo, sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(t, PW / 2, 30); }
-    else for (let k = 0; k < 5; k++) { const cx = 10 + k * 16; for (let yy = -8; yy <= 8; yy++) for (let xx = -8; xx <= 8; xx++) if (inForm(k, xx, yy, 6.5)) o.fillRect(cx + xx, 30 + yy, 1, 1); }
-    const px = o.getImageData(0, 0, PW, PH).data, tg = [], step = t.length > 6 ? 1 : 2;
-    for (let y = 11; y < PH; y += step) for (let x = 0; x < PW; x += step) if (px[(y * PW + x) * 4 + 3] > 110) tg.push([x, y]);
-    const P = d.P; while (P.length < tg.length) P.push({ x: Math.random() * PW, y: 11 + Math.random() * (PH - 11), vx: 0, vy: 0 }); P.length = tg.length;
-    tg.sort(() => Math.random() - .5); P.forEach((q, i) => { q.tx = tg[i][0]; q.ty = tg[i][1]; q.vx += (Math.random() - .5) * 3; q.vy += (Math.random() - .5) * 3; }); },
-  draw2(s, x, t, dt, txt, BG, I) { x.lineWidth = 1; x.strokeStyle = I;
-    const box = (X, Y, W2, H2) => { x.fillStyle = BG; x.fillRect(X, Y, W2, H2); x.fillStyle = I; x.strokeRect(X + .5, Y + .5, W2 - 1, H2 - 1); };
-    const form = (k, cx, cy, r, ink) => { const R = Math.ceil(r) + 1, X0 = Math.round(cx), Y0 = Math.round(cy); for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) if (inForm(k, xx, yy, r) && INKS[ink || 0](X0 + xx, Y0 + yy)) x.fillRect(X0 + xx, Y0 + yy, 1, 1); };
-    const bar = () => { x.fillStyle = BG; x.fillRect(0, 0, PW, 9); x.fillStyle = I; x.fillRect(0, 9, PW, 1); };
-    if (s === 'dots') { const d = this.dw;
-      d.P.forEach(q => { q.vx = (q.vx + (q.tx - q.x) * .12) * .78; q.vy = (q.vy + (q.ty - q.y) * .12) * .78; q.x += q.vx; q.y += q.vy; x.fillRect(Math.round(q.x), Math.round(q.y), 1, 1); });
-      bar(); txt('abc', 2, 7, 6); txt(d.text.toUpperCase().slice(-11) + (Math.floor(t * 2) % 2 ? '_' : ' '), PW - 2, 7, 6, 'right'); return; }
-    if (s === 'forms') { const f = this.fm; f.list.forEach(q => form(q.k, q.x, q.y, q.r, q.ink));
-      if (Math.floor(t * 3) % 2) { const r = [3, 5, 8][f.size], R = Math.ceil(r) + 1; for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) if (inForm(f.k, xx, yy, r) && !inForm(f.k, xx, yy, r - 1.2)) x.fillRect(f.x + xx, f.y + yy, 1, 1); }
-      bar(); form(f.k, 5, 4.5, 3.2, f.ink); txt(['Circle', 'Square', 'Triangle', 'Half', 'Bar'][f.k], 11, 7, 6); txt(String(f.list.length), PW - 2, 7, 6, 'right'); return; }
-    if (s === 'mem') { const g = this.mm, now = performance.now(); let lit = -1;
-      if (g.phase === 'show') { const k = Math.floor((now - g.at) / 560); if (k >= g.seq.length) { g.phase = 'input'; g.idx = 0; } else if (k >= 0 && (now - g.at) % 560 < 380) lit = g.seq[k]; }
-      if (now - g.fAt < 200) lit = g.flash;
-      [[42, 17], [24, 29], [60, 29], [42, 41]].forEach((q, i) => { if (i === lit) { x.fillRect(q[0] - 6, q[1] - 5, 12, 11); x.fillStyle = BG; form(i, q[0], q[1], 4); x.fillStyle = I; }
-        else { x.strokeRect(q[0] - 5.5, q[1] - 4.5, 11, 10); form(i, q[0], q[1], 3.5, 1); } });
-      bar(); txt(String(g.score), 2, 7, 7); txt({ idle: 'Press 5', show: 'Watch', input: 'Your turn', fail: 'Wrong! 5' }[g.phase], PW / 2, 7, 6, 'center'); txt(`HI ${Math.max(g.best, g.score)}`, PW - 2, 7, 6, 'right'); return; }
-    if (s === 'runner') { const g = this.rn, G = 44;
-      if (!g.over) { g.t += dt; g.speed = 34 + Math.min(40, g.t * 1.4); g.score = Math.floor(g.t * 10);
-        if (g.y > 0 || g.vy > 0) { g.y += g.vy * dt; g.vy -= 420 * dt; if (g.y <= 0) { g.y = 0; g.vy = 0; } }
-        g.spawn -= dt; if (g.spawn <= 0) { const k = Math.random() * 4 | 0; g.obs.push({ x: PW + 5, k, w: k === 3 ? 3 : 7, h: k === 3 ? 10 : k === 1 ? 6 : 7 }); g.spawn = .85 + Math.random() * 1.1 - Math.min(.35, g.t * .01); }
-        g.obs.forEach(o => o.x -= g.speed * dt); g.obs = g.obs.filter(o => o.x > -8);
-        if (g.obs.some(o => o.x - o.w / 2 < 13.5 && o.x + o.w / 2 > 10.5 && g.y < o.h - 1)) { g.over = true; if (g.score > g.best) g.best = this.best2('runner', g.score); } }
-      x.fillRect(0, G + 1, PW, 1); for (let i = 0; i < 6; i++) x.fillRect(Math.round(((i * 17 - g.t * g.speed) % 102 + 102) % 102) - 9, G + 3, 2, 1);
-      g.obs.forEach(o => { if (o.k === 3) x.fillRect(Math.round(o.x - 1), G + 1 - o.h, 3, o.h); else form(o.k, o.x, G + 1 - o.h / 2, o.h / 2); });
-      x.fillRect(10, Math.round(G - 4 - g.y), 5, 5);
-      bar(); txt(`HI ${g.best}`, 2, 7, 6); txt(String(g.score).padStart(5, '0'), PW - 2, 7, 7, 'right');
-      if (g.over) { box(12, 16, 60, 22); txt('Game over', PW / 2, 25, 7, 'center'); txt(`Score ${g.score}`, PW / 2, 33, 6, 'center'); } } },
+  start2(g) { if (g !== 'runner') return false; this.rn = { y: 0, vy: 0, obs: [], t: 0, spawn: 1.2, speed: 34, score: 0, best: this.best2('runner'), over: false }; return true; },
+  press2(s, n, up, dn, ok) { if (s !== 'runner') return false; const g = this.rn;
+    if (n === 'c') { this.st = 'menu'; return true; }
+    if (g.over) { if (ok) this.start('runner'); return true; }
+    if ((ok || up) && g.y === 0 && g.vy === 0) g.vy = 118; return true; },
+  draw2(s, x, t, dt, txt, BG, I) { const g = this.rn, G = 44;
+    const form = (k, cx, cy, r) => { const R = Math.ceil(r) + 1, X0 = Math.round(cx), Y0 = Math.round(cy); for (let yy = -R; yy <= R; yy++) for (let xx = -R; xx <= R; xx++) if (inForm(k, xx, yy, r)) x.fillRect(X0 + xx, Y0 + yy, 1, 1); };
+    if (!g.over) { g.t += dt; g.speed = 34 + Math.min(40, g.t * 1.4); g.score = Math.floor(g.t * 10);
+      if (g.y > 0 || g.vy > 0) { g.y += g.vy * dt; g.vy -= 420 * dt; if (g.y <= 0) { g.y = 0; g.vy = 0; } }
+      g.spawn -= dt; if (g.spawn <= 0) { const k = Math.random() * 4 | 0; g.obs.push({ x: PW + 5, k, w: k === 3 ? 3 : 7, h: k === 3 ? 10 : k === 1 ? 6 : 7 }); g.spawn = .85 + Math.random() * 1.1 - Math.min(.35, g.t * .01); }
+      g.obs.forEach(o => o.x -= g.speed * dt); g.obs = g.obs.filter(o => o.x > -8);
+      if (g.obs.some(o => o.x - o.w / 2 < 15.5 && o.x + o.w / 2 > 11.5 && g.y < o.h - 1)) { g.over = true; if (g.score > g.best) g.best = this.best2('runner', g.score); } }
+    x.fillRect(0, G + 1, PW, 1); for (let i = 0; i < 6; i++) x.fillRect(Math.round(((i * 17 - g.t * g.speed) % 102 + 102) % 102) - 9, G + 3, 2, 1);
+    g.obs.forEach(o => { if (o.k === 3) x.fillRect(Math.round(o.x - 1), G + 1 - o.h, 3, o.h); else form(o.k, o.x, G + 1 - o.h / 2, o.h / 2); });
+    /* the figure: legs swap with the speed while running, tucks up in the air, stands still once it's over */
+    const fr = g.over ? RUNNER[1] : g.y > 0 ? RUNNER[2] : RUNNER[Math.floor(g.t * g.speed / 6) % 2], top = Math.round(G - 8 - g.y);
+    fr.forEach((row, j) => [...row].forEach((c, i) => { if (c === '#') x.fillRect(10 + i, top + j, 1, 1); }));
+    x.fillStyle = BG; x.fillRect(0, 0, PW, 9); x.fillStyle = I; x.fillRect(0, 9, PW, 1);
+    txt(`HI ${g.best}`, 2, 7, 6); txt(String(g.score).padStart(5, '0'), PW - 2, 7, 7, 'right');
+    if (g.over) { x.fillStyle = BG; x.fillRect(12, 16, 60, 22); x.fillStyle = I; x.lineWidth = 1; x.strokeStyle = I; x.strokeRect(12.5, 16.5, 59, 21); txt('Game over', PW / 2, 25, 7, 'center'); txt(`Score ${g.score}`, PW / 2, 33, 6, 'center'); } },
 });
 
 const toys = [writer, composer, memory, run, pocket];
 
 /* ---------- shell ---------- */
 function size() { const r = cv.parentElement.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = Math.round(r.width); h = Math.round(r.height); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (toys[cur].gl) toys[cur].resize(); else if (toys[cur].build) toys[cur].build(); }
-function select(i) { if (V2) i = 4; if (toys[cur].leave) toys[cur].leave(); cur = i; ui.innerHTML = ''; hud.textContent = ''; msg.textContent = ''; cv.hidden = !!toys[i].gl; glc.hidden = !toys[i].gl || !!toys[i].pk; pkc.hidden = !toys[i].pk; hint.textContent = V2 ? T('pgHint2') : `${T('pgEx')} 0${i + 1} — ${T('pgHints')[i]}`; [...tabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); }); toys[i].setup(); }
-function drawTabs() { tabs.innerHTML = T('pgToys').map((n, i) => `<button type="button" role="tab"><small>0${i + 1}</small><span>${n}</span></button>`).join(''); [...tabs.children].forEach((b, i) => b.addEventListener('click', () => select(i))); }
+function select(i) { i = V2 ? 4 : i === 4 ? 0 : i; if (toys[cur].leave) toys[cur].leave(); cur = i; ui.innerHTML = ''; hud.textContent = ''; msg.textContent = ''; cv.hidden = !!toys[i].gl; glc.hidden = !toys[i].gl || !!toys[i].pk; pkc.hidden = !toys[i].pk; hint.textContent = V2 ? T('pgHints')[4] : `${T('pgEx')} 0${i + 1} — ${T('pgHints')[i]}`; [...tabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); }); toys[i].setup(); }
+function drawTabs() { tabs.innerHTML = T('pgToys').slice(0, 4).map((n, i) => `<button type="button" role="tab"><small>0${i + 1}</small><span>${n}</span></button>`).join(''); [...tabs.children].forEach((b, i) => b.addEventListener('click', () => select(i))); }
 function loop(now) { if (!open) return; raf = requestAnimationFrame(loop); if (!w) size(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; toys[cur].frame(now / 1000); }
 function setOpen(on) { open = on; document.body.classList.toggle('pg', on); pg.setAttribute('aria-hidden', !on); tab.setAttribute('aria-expanded', on);
   if (on) { readCols(); drawTabs(); requestAnimationFrame(() => { size(); select(cur); raf = requestAnimationFrame(loop); }); } else { cancelAnimationFrame(raf); if (toys[cur].leave) toys[cur].leave(); } }
