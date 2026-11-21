@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Sheet not found — Eslam ElShamy</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/fonts.css">
+<!-- Self-contained on purpose: a 404 can be served at any address, so nothing here depends on a relative path. -->
+<style>
+  :root { --bg: 242 239 232; --ink: 17 17 17; --hot: 31 63 216; --pad: clamp(18px, 3vw, 48px); }
+  :root.blue { --bg: 18 44 198; --ink: 244 243 238; --hot: 242 185 15; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { overflow: hidden; background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgb(var(--ink) / .05) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgb(var(--ink) / .05) 1px, transparent 1px) 0 0 / 24px 24px; }
+  .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+  a { color: inherit; text-decoration: none; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #cv.hold { cursor: grabbing; }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 var(--pad); pointer-events: none; }
+  header > * { pointer-events: auto; }
+  .mark { font: 800 21px/1 'Archivo', sans-serif; letter-spacing: -.02em; } .mark span { color: rgb(var(--hot)); }
+  .home { display: inline-flex; align-items: center; gap: 8px; padding: 9px 15px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
+  .home:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
+  .info { position: fixed; left: var(--pad); top: 84px; z-index: 2; max-width: 360px; pointer-events: none; }
+  .info p { margin-top: 10px; font-size: 15px; line-height: 1.5; opacity: .75; }
+  .info .mono { opacity: .6; }
+  .info .err { color: rgb(var(--hot)); opacity: 1; }
+  .count { position: fixed; right: var(--pad); top: 84px; z-index: 2; text-align: right; pointer-events: none; }
+  .count b { display: block; font: 800 44px/1 'Archivo', sans-serif; font-variation-settings: 'wdth' 70; }
+  .hint { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 2; opacity: .6; pointer-events: none; text-align: center; white-space: nowrap; }
+  #go { position: fixed; z-index: 3; transform: translate(-50%, -50%) scale(.6); opacity: 0; pointer-events: none; padding: 14px 22px; border-radius: 999px; background: rgb(var(--hot)); color: rgb(var(--bg)); font: 700 16px 'Archivo', sans-serif; transition: transform .6s cubic-bezier(.19,1,.22,1), opacity .4s; }
+  #go.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  [dir=rtl] .info, [dir=rtl] .count { text-align: start; } [lang=ar] body { font-family: 'Readex Pro', sans-serif; }
+  @media (max-width: 640px) { .count { top: auto; bottom: 64px; } .hint { white-space: normal; width: calc(100% - 2 * var(--pad)); } }
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Interactive: gather the scattered points and drop them in the Home circle"></canvas>
+<header><a class="mark" href="/" dir="ltr">E<span>/</span>S</a><a class="home mono" href="/" id="homeBtn">← Home</a></header>
+<div class="info"><p class="mono err" id="t0">Error 404 · Sheet not found</p><p id="t1">This page isn’t on any of the drawings. Its points came loose.</p></div>
+<div class="count mono"><b id="n" dir="ltr">0%</b><span id="t2">Points returned</span></div>
+<p class="hint mono" id="t3">Hold and drag to gather the points · drop them in the circle</p>
+<a id="go" href="/">Back on the map →</a>
+<script>
+(() => {
+/* remember the visitor's sheet colour, accent and language from the rest of the site */
+const root = document.documentElement; let ar = false;
+try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); ar = localStorage.getItem('lang') === 'ar';
+  const acc = { architecture: '31 63 216', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
+const TX = ar ? ['خطأ 404 · اللوحة غير موجودة', 'هذه الصفحة ليست على أي من الرسومات. تفككت نقاطها.', 'نقاط عادت', 'اضغط واسحب لتجمع النقاط · أسقطها في الدائرة', 'عدت إلى الخريطة ←', 'الرئيسية', '→ الرئيسية']
+                : ['Error 404 · Sheet not found', 'This page isn’t on any of the drawings. Its points came loose.', 'Points returned', 'Hold and drag to gather the points · drop them in the circle', 'Back on the map →', 'Home', '← Home'];
+if (ar) { root.lang = 'ar'; root.dir = 'rtl'; } ['t0', 't1', 't2', 't3'].forEach((id, i) => document.getElementById(id).textContent = TX[i]); document.getElementById('go').textContent = TX[4]; document.getElementById('homeBtn').textContent = TX[6];
+
+const cv = document.getElementById('cv'), c = cv.getContext('2d'), nEl = document.getElementById('n'), go = document.getElementById('go');
+const col = n => getComputedStyle(root).getPropertyValue(n).trim().split(/\s+/).join(',');
+let W, H, d, P = [], ring = { x: 0, y: 0, r: 0 }, ptr = { x: -999, y: -999, down: false }, done = false, ink, hot;
+
+/* the points start as the number itself */
+function build() { d = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; ink = col('--ink'); hot = col('--hot');
+  ring = { x: W / 2, y: H * .8, r: Math.max(46, Math.min(W, H) * .085) };
+  const o = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); o.canvas.width = W; o.canvas.height = H;
+  const fs = Math.min(W * .34, H * .44); o.font = `900 ${fs}px Archivo, sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText('404', W / 2, H * .42);
+  const g = Math.max(3.2, fs / 58), px = o.getImageData(0, 0, W, H).data, tg = [];
+  for (let y = 0; y < H; y += g) for (let x = 0; x < W; x += g) if (px[((y | 0) * W + (x | 0)) * 4 + 3] > 128) tg.push([x, y]);
+  const old = P; P = tg.map((q, i) => { const p = old[i] || { x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, s: 'free', a: Math.random() * 6.283, rr: Math.random() };
+    p.hx = q[0]; p.hy = q[1]; p.hot = p.hot ?? Math.random() < .05; return p; }); P.dot = g * .55; }
+
+/* hold to gather: points near the pointer get caught and swirl around it; let go inside the circle and they stay */
+const grab = () => { for (const p of P) if (p.s === 'free') { const dx = p.x - ptr.x, dy = p.y - ptr.y; if (dx * dx + dy * dy < 72 * 72) p.s = 'held'; } };
+cv.addEventListener('pointerdown', e => { ptr = { x: e.clientX, y: e.clientY, down: true }; cv.classList.add('hold'); cv.setPointerCapture(e.pointerId); grab(); });
+cv.addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; if (ptr.down) grab(); });
+const drop = () => { ptr.down = false; cv.classList.remove('hold'); const inRing = Math.hypot(ptr.x - ring.x, ptr.y - ring.y) < ring.r * 1.15;
+  for (const p of P) if (p.s === 'held') { if (inRing) { p.s = 'home'; p.a = Math.atan2(p.y - ring.y, p.x - ring.x); } else { p.s = 'free'; p.vx += (Math.random() - .5) * 6; p.vy += (Math.random() - .5) * 6; } } };
+cv.addEventListener('pointerup', drop); cv.addEventListener('pointercancel', drop);
+
+function frame(now) { requestAnimationFrame(frame); const t = now / 1000; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
+  let home = 0, held = 0;
+  for (const p of P) {
+    if (p.s === 'free') { const wob = Math.sin(t * .8 + p.a * 3) * 1.4; p.vx = (p.vx + (p.hx + wob - p.x) * .012) * .9; p.vy = (p.vy + (p.hy + Math.cos(t * .7 + p.a * 2) * 1.4 - p.y) * .012) * .9;
+      if (!ptr.down) { const dx = p.x - ptr.x, dy = p.y - ptr.y, d2 = dx * dx + dy * dy; if (d2 < 3600) { const k = (1 - Math.sqrt(d2) / 60) * .9; p.vx += dx / 60 * k; p.vy += dy / 60 * k; } } }
+    else if (p.s === 'held') { held++; p.a += .06 + p.rr * .05; const r = 10 + p.rr * 34, tx = ptr.x + Math.cos(p.a) * r, ty = ptr.y + Math.sin(p.a) * r * .8; p.vx = (p.vx + (tx - p.x) * .18) * .72; p.vy = (p.vy + (ty - p.y) * .18) * .72; }
+    else { home++; p.a += .01 + p.rr * .012; const r = ring.r * (.25 + p.rr * .62), tx = ring.x + Math.cos(p.a) * r, ty = ring.y + Math.sin(p.a) * r; p.vx = (p.vx + (tx - p.x) * .08) * .8; p.vy = (p.vy + (ty - p.y) * .08) * .8; }
+    p.x += p.vx; p.y += p.vy; }
+  /* the circle: its arc fills as points come home */
+  const k = P.length ? home / P.length : 0, need = .5, full = Math.min(1, k / need);
+  c.lineWidth = 1; c.strokeStyle = `rgba(${ink},.35)`; c.setLineDash([4, 5]); c.beginPath(); c.arc(ring.x, ring.y, ring.r, 0, 6.283); c.stroke(); c.setLineDash([]);
+  c.lineWidth = 3; c.strokeStyle = `rgb(${hot})`; c.beginPath(); c.arc(ring.x, ring.y, ring.r + 7, -Math.PI / 2, -Math.PI / 2 + full * 6.283); c.stroke();
+  c.fillStyle = `rgba(${ink},.55)`; c.font = '500 11px "JetBrains Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; if (!done) c.fillText(TX[5].toUpperCase(), ring.x, ring.y);
+  /* the points */
+  for (let pass = 0; pass < 2; pass++) { c.fillStyle = `rgb(${pass ? hot : ink})`; for (const p of P) if (p.hot === !!pass || (pass && p.s === 'home')) { if (!pass && p.s === 'home') continue; c.fillRect(p.x, p.y, P.dot, P.dot); } }
+  /* the magnet under the pointer */
+  if (ptr.x > -100) { c.strokeStyle = `rgba(${hot},${ptr.down ? .9 : .45})`; c.lineWidth = 1.2; c.beginPath(); c.arc(ptr.x, ptr.y, ptr.down ? 72 : 60, 0, 6.283); c.stroke();
+    if (ptr.down && held) { c.fillStyle = `rgb(${hot})`; c.font = '500 10px "JetBrains Mono", monospace'; c.fillText(String(held), ptr.x, ptr.y - 86); } }
+  nEl.textContent = Math.round(full * 100) + '%';
+  if (!done && k >= need) { done = true; go.style.left = ring.x + 'px'; go.style.top = ring.y + 'px'; go.classList.add('on'); } }
+
+addEventListener('resize', build); (document.fonts ? document.fonts.load('900 100px Archivo').catch(() => {}) : Promise.resolve()).then(() => { build(); requestAnimationFrame(frame); });
+})();
+</script>
+</body>
+</html>

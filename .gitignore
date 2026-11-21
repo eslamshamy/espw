@@ -1,0 +1,20 @@
+# built output (Netlify makes it)
+dist/
+tools/node_modules/
+tools/.cache/
+# generated into v2/ by tools/build.py
+v2/blog/
+v2/work/
+v2/ar/
+v2/cases/
+v2/og/
+v2/img/blog/
+v2/assets/nokia3310.bin
+v2/sitemap.xml
+v2/robots.txt
+v2/_headers
+# local only
+_original-photos/
+.DS_Store
+.claude/
+tools/site.config.json.test

@@ -1,0 +1,13 @@
+/* Runs first, before anything paints: remembers the sheet colour (no flash), turns on native page transitions where the browser has them,
+   and gives photos a graceful fallback without inline handlers (the site's security policy forbids those). */
+(() => {
+  const r = document.documentElement;
+  try { if (localStorage.getItem('sheet') === 'blue') r.classList.add('blue'); } catch (e) {}
+  if ('CSSViewTransitionRule' in window) { r.classList.add('vt'); window.NAVDELAY = 0; } else window.NAVDELAY = 900;
+  /* a page transition the browser cancels (a fast second click, a hidden tab) is not an error worth reporting */
+  const quiet = vt => { if (vt) ['ready', 'finished', 'updateCallbackDone'].forEach(k => { try { vt[k].catch(() => {}); } catch (e) {} }); };
+  addEventListener('pagereveal', e => quiet(e.viewTransition)); addEventListener('pageswap', e => quiet(e.viewTransition));
+  document.addEventListener('error', e => { const t = e.target; if (!t || t.tagName !== 'IMG') return; const k = t.dataset.onerr;
+    if (k === 'remove') t.remove(); else if (k === 'hide') t.style.display = 'none'; else if (k === 'parent') { if (t.parentNode) t.parentNode.remove(); }
+    else if (k === 'plain') { if (t.parentNode) t.parentNode.classList.add('plain'); t.remove(); } }, true);
+})();

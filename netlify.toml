@@ -1,0 +1,16 @@
+# Netlify builds the site on every push (and whenever the Google Docs blog asks for it through a build hook).
+[build]
+  command = "pip install -r tools/requirements.txt && npm ci --prefix tools && python3 tools/build.py"
+  publish = "dist"
+
+[build.environment]
+  PYTHON_VERSION = "3.11"
+  NODE_VERSION = "20"
+
+# old case-study links keep working
+[[redirects]]
+  from = "/case.html"
+  to = "/work/:id/"
+  query = { id = ":id" }
+  status = 301
+  force = true
