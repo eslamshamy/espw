@@ -37,14 +37,20 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
 const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
-function hoverGlitch(on) { clearInterval(hg); if (!on || CALM) return;   /* the interface drifts: labels glide a pixel aside with a colour split, then settle, one after another */
-  const pool = $$('#nav a, #nav button, .mark, .hero-b > span:not(#rolesSw):not(.scroll), .hero-b a').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
-  const drift = () => { for (let i = 0; i < 2; i++) { const el = pool[Math.random() * pool.length | 0]; if (!el || el.classList.contains('gl-h') || Math.random() > .6) continue;
-    const a = .6 + Math.random() * .9, d = 520 + Math.random() * 380 | 0;
-    el.style.setProperty('--gx', (Math.random() < .5 ? -a : a) + 'px'); el.style.setProperty('--gy', ((Math.random() - .5) * .6).toFixed(2) + 'px');
-    el.style.setProperty('--gc', (a * .9).toFixed(2) + 'px'); el.style.setProperty('--gd', d + 'ms'); el.classList.add('gl-h'); setTimeout(() => el.classList.remove('gl-h'), d + 30); } };
-  drift(); hg = setInterval(drift, 180); }
-function glitch(w, first) { hoverGlitch(false); window.SND && SND.glitch(); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
+const GLY = '01<>/{}[]=_;:#$*+', coding = new Map();
+/* hovering a universe: nothing moves; now and then a label's letters run through code glyphs, left to right, and come back */
+function hoverGlitch(on, now) { clearInterval(hg);
+  if (now) coding.forEach((o, el) => { clearInterval(el._gl); el._gl = 0; if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = o; coding.delete(el); });   /* the switch reads the real text, so restore it at once */
+  if (!on || CALM) return;
+  const pool = $$('#nav a, .hero-b > span:not(#rolesSw):not(.scroll), .hero-b a, .hero-r span').filter(el => { const r = el.getBoundingClientRect();
+    return el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.textContent.trim().length > 1 && r.width && r.top < innerHeight && r.bottom > 0; });
+  const code = el => { if (el._gl) return; const t = el.firstChild, o = t.nodeValue, n = o.length; let i = -1; coding.set(el, o);
+    el._gl = setInterval(() => { i++;
+      if (i > n + 1) { clearInterval(el._gl); el._gl = 0; coding.delete(el); if (el.firstChild === t) t.nodeValue = o; return; }
+      t.nodeValue = [...o].map((c, k) => c !== ' ' && k >= i - 2 && k <= i ? GLY[Math.random() * GLY.length | 0] : c).join(''); }, 34); };
+  const tick = () => { if (Math.random() < .8) { const el = pool[Math.random() * pool.length | 0]; if (el) code(el); } };
+  tick(); hg = setInterval(tick, 300); }
+function glitch(w, first) { hoverGlitch(false, true); window.SND && SND.glitch(); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
   /* 1. the text on screen corrupts into code and decodes again, word by word, as if the page were being recompiled */
   const nodes = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.nodeValue.trim(), el = n.parentElement;
     if (t.length < 2 || t.length > 42 || !el || el.closest('script, style, canvas, #pg, #pre, #glog, svg, #loader, #curtain, #rd, #toast, #menu')) return NodeFilter.FILTER_REJECT;
