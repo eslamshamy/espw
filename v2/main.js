@@ -441,7 +441,7 @@ function drawPts(t, y) {
   if (introT && !MAG.on) { elapsed += Math.min(100, now - (lastDraw || now));   /* holding the magnet pauses the scenes */ if (elapsed > (si < 0 ? SCATTER_MS : SEQ[si].ms)) go(si + 1); } lastDraw = now;
   dot += (dotTo - dot) * .05;
   MAG.m += ((MAG.on ? 1 : 0) - MAG.m) * (MAG.on ? .06 : .045); const mg = MAG.m > .02 && !CALM ? MAG.m : 0;
-  const D = clamp(y / (H * .8)), R = Math.min(105, W * .11), drift = si < 0 && !CALM, live = !!introT, since = now - stageT; let gone = false;
+  const D = clamp(y / (H * .8)), R = CALM ? Math.min(105, W * .11) : clamp(W * .1, 90, 125), drift   /* a wider reach than before, like the particle writer */ = si < 0 && !CALM, live = !!introT, since = now - stageT; let gone = false;
   const uni = SKIN, mx = moved && fine ? px : -999, my = moved && fine ? py + y : -999;
   if (PEEK.w) PEEK.k = PEEK.w; PEEK.m += ((PEEK.w ? 1 : 0) - PEEK.m) * (CALM ? 1 : .07); const pm = PEEK.m > .01 && PEEK.k !== uni ? PEEK.m : 0, pk = PEEK.k;
   for (let pass = 0; pass < 2; pass++) { pc.fillStyle = `rgb(${pass ? hot : ink})`;
@@ -453,8 +453,10 @@ function drawPts(t, y) {
           if (Math.random() < .1) { p.vx += (Math.random() - .5) * .7 * PEEK.m; p.vy += (Math.random() - .5) * .7 * PEEK.m; } }   /* and a few dots shiver */
         if (mg) { const ax = MAG.x - p.x, ay = MAG.y - p.y, a2 = ax * ax + ay * ay;   /* the magnet: a soft pull that fades with distance and stops just short of the pointer */
           if (a2 < 320 * 320 && a2 > 22 * 22) { const dd = Math.sqrt(a2), f = 1 - dd / 320; p.vx += ax / dd * f * .55 * mg; p.vy += ay / dd * f * .55 * mg; } }
-        else if (d2 < R * R) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / R; p.vx += dx / dd * f * f * 1.1; p.vy += dy / dd * f * f * 1.1; }
-        p.vx = (p.vx + (gx - p.x) * .007) * .88; p.vy = (p.vy + (gy - p.y) * .007) * .88; p.x += p.vx; p.y += p.vy; }
+        else if (d2 < R * R) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / R, s = CALM ? 1.1 : 8; p.vx += dx / dd * f * f * s; p.vy += dy / dd * f * f * s; if (!CALM) p.hv = 1; }   /* a hard push, as in the writer (dots there are shoved about 7x harder; the same strength here) */
+        /* dots the pointer has disturbed snap back on the writer's springy physics (stiff spring, light damping, so they overshoot and wobble), then ease back to the calm flow used for scene changes */
+        const hv = p.hv || 0; if (hv) p.hv = hv > .02 ? hv * .985 : 0; const k = .007 + .043 * hv, dmp = .88 - .04 * hv;
+        p.vx = (p.vx + (gx - p.x) * k) * dmp; p.vy = (p.vy + (gy - p.y) * k) * dmp; p.x += p.vx; p.y += p.vy; }
       if (p.a < .02) continue; pc.globalAlpha = p.a > .98 ? 1 : p.a;
       if (uni === 'design') { const c = p.cg ?? (p.cg = Math.random() * 12 | 0), z = dot * (.45 + 1.35 * Math.abs(p.ry) / 1.3); pc.fillStyle = c === 0 ? PRINT[0] : c === 1 ? PRINT[1] : c === 2 ? PRINT[2] : `rgb(${pass ? hot : ink})`;
         pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill(); }
