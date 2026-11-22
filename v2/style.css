@@ -1022,12 +1022,13 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 #cur.fly span { width: 14px; height: 14px; border-radius: 50%; }
 
 /* the universe switch */
-.uni-sw { display: inline-flex; align-items: center; gap: 0; }
+.uni-sw { position: absolute; top: 39px; inset-inline-start: calc(var(--pad) - 4px); display: inline-flex; align-items: center; gap: 0; }   /* tiny, just under the logo */
 .uni-sw button, .menu-uni button { --c: var(--blue); } .uni-sw [data-w=architecture], .menu-uni [data-w=architecture] { --c: var(--grn); }
 .uni-sw [data-w=design], .menu-uni [data-w=design] { --c: var(--red); } .uni-sw [data-w=research], .menu-uni [data-w=research] { --c: var(--yel); }
-.uni-sw button { display: grid; place-items: center; width: 24px; height: 34px; }
+.uni-sw button { display: grid; place-items: center; width: 13px; height: 14px; }
+#uniSw i { width: 5px; height: 5px; transform: scale(var(--s, 1)); transition: transform .18s ease-out, box-shadow .3s; }
 .uni-sw i, .menu-uni i { display: block; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 0 1px rgb(var(--ink) / .2); transition: transform .3s var(--io, ease), box-shadow .3s; }
-.uni-sw button:hover i, .uni-sw button:focus-visible i { transform: scale(1.35); }
+.uni-sw button:focus-visible i { --s: 1.8; }
 .uni-sw button.on i, .menu-uni button.on i { box-shadow: 0 0 0 2px rgb(var(--bg)), 0 0 0 3.5px rgb(var(--c)); }
 :root.blue .uni-sw [data-w=all] i, :root.blue .menu-uni [data-w=all] i { background: rgb(var(--ink)); }
 .menu-uni { display: none; }
@@ -1035,3 +1036,10 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
   .menu-uni { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
   .menu-uni button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border: 1px solid rgb(var(--bg) / .3); border-radius: 999px; }
   .menu-uni button.on { border-color: rgb(var(--c)); } }
+
+#uniSw button.on i { box-shadow: 0 0 0 1.5px rgb(var(--bg)), 0 0 0 2.5px rgb(var(--c)); }
+
+/* the words in flight on their way to becoming the dots */
+#flyW { position: fixed; inset: 0; z-index: 801; pointer-events: none; }
+#flyW span { position: absolute; top: 0; left: 0; display: grid; place-items: center; overflow: hidden; white-space: nowrap; visibility: hidden; will-change: transform; }
+#uniSw button { transition: opacity .25s; }

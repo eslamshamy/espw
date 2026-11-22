@@ -36,7 +36,7 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 /* hovering a universe word: the interface hums, a couple of labels twitch a fraction of a pixel */
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
-const PEEK = { w: '', m: 0, k: '' };
+const PEEK = { w: '', m: 0, k: '' }, FLY = [], WIDE = matchMedia('(min-width: 901px)');
 /* each universe's three halftone inks: greens for the architect, print colours for the designer, yellows for the researcher */
 const PEEKS = { architecture: ['rgb(22,132,92)', 'rgb(96,190,140)', 'rgb(12,80,56)'], design: ['rgb(230,59,31)', 'rgb(242,185,15)', 'rgb(31,63,216)'], research: ['rgb(242,185,15)', 'rgb(222,142,18)', 'rgb(150,108,8)'] };
 const GLY = '01<>/{}[]=_;:#$*+', coding = new Map(); let recompiling = false;
@@ -104,7 +104,7 @@ function render() {
 
   /* the universe switch: four dots in the header (and a labelled row in the phone menu), usable from anywhere on the page */
   [['#uniSw', false], ['#menuUni', true]].forEach(([sel, lab]) => { const el = $(sel); if (!el) return;
-    el.innerHTML = WHO.map((k, i) => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" aria-label="${T('who')[k]}" title="${T('who')[k]}  ·  ${i}"><i></i>${lab ? `<span>${T('who')[k]}</span>` : ''}</button>`).join('');
+    el.innerHTML = WHO.map((k, i) => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" aria-label="${T('who')[k]}" title="${T('who')[k]}  ·  ${i + 1}"><i></i>${lab ? `<span>${T('who')[k]}</span>` : ''}</button>`).join('');
     $$('button', el).forEach(b => b.addEventListener('click', e => { if (b.dataset.w !== who) jump(b.dataset.w, e); })); });
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
@@ -453,6 +453,22 @@ function frame(now) {
     if (idle > 0) { fly = Math.min(1, fly + dt / 1.6); const s = idle / 1000, e = fly * fly * (3 - 2 * fly);   /* eases out of the pointer's spot into the loop */
       const ax = W * (.5 + .3 * Math.sin(s * .42) + .07 * Math.sin(s * 1.27 + 2)), ay = H * (.42 + .17 * Math.sin(s * .61 + 1) + .05 * Math.cos(s * 1.9));
       px = realX + (ax - realX) * e; py = realY + (ay - realY) * e; if (!cur.classList.contains('fly')) { cur.classList.remove('link', 'tag'); cur.classList.add('fly'); } } }
+  /* scrolling out of the intro: the three universe words fly up and shrink into the three dots under the logo (and back when you return) */
+  if (WIDE.matches) { const p = clamp(y / (H * .32)), e = p * p * (3 - 2 * p), words = $$('#rolesSw button'), dots = $$('#uniSw button');
+    if (!FLY.length) { const box = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'flyW', className: 'mono' })); box.setAttribute('aria-hidden', 'true');
+      for (let i = 0; i < 3; i++) FLY.push(box.appendChild(document.createElement('span'))); }
+    const moving = p > 0 && p < 1 && !CALM;
+    words.forEach(b => b.style.opacity = p > 0 ? '0' : '');
+    dots.forEach((d, i) => { const show = i === 0 ? (CALM ? (p >= 1 ? 1 : 0) : e) : (p >= .999 || (CALM && p >= 1) ? 1 : 0); d.style.opacity = show; d.style.visibility = show > .05 ? '' : 'hidden'; });
+    FLY.forEach((f, i) => { const b = words[i], d = dots[i + 1]; if (!moving || !b || !d) { f.style.visibility = 'hidden'; return; }
+      const a = b.getBoundingClientRect(), z = d.getBoundingClientRect(), c = getComputedStyle(d).getPropertyValue('--c').trim().split(/\s+/).join(',');
+      if (f.textContent !== b.textContent) { f.textContent = b.textContent; const cs = getComputedStyle(b); f.style.font = cs.font; f.style.letterSpacing = cs.letterSpacing; f.style.textTransform = cs.textTransform; }
+      const wv = lerp(a.width, 5, e), hv = lerp(a.height, 5, e), x = lerp(a.left + a.width / 2, z.left + z.width / 2, e), yy = lerp(a.top + a.height / 2, z.top + z.height / 2, e) - Math.sin(e * Math.PI) * 36;
+      f.style.visibility = 'visible'; f.style.width = wv + 'px'; f.style.height = hv + 'px'; f.style.transform = `translate3d(${x - wv / 2}px,${yy - hv / 2}px,0)`;
+      f.style.borderRadius = (Math.min(wv, hv) / 2 * e) + 'px'; f.style.background = `rgba(${c},${Math.min(1, e * 1.4)})`; f.style.color = `rgba(${ink},${Math.max(0, 1 - e * 2.4)})`; }); }
+  if (fine && py < 160) $$('#uniSw button').forEach(d => { const r = d.getBoundingClientRect(), k = Math.max(0, 1 - Math.hypot(px - r.left - r.width / 2, py - r.top - r.height / 2) / 90);
+    d.style.setProperty('--s', (1 + 1.5 * k * k * (3 - 2 * k)).toFixed(3)); });   /* the switch under the logo swells as the pointer comes near */
+  else if (fine) $$('#uniSw button').forEach(d => d.style.removeProperty('--s'));
   cx = lerp(cx, px, fine ? .3 : 1); cy = lerp(cy, py, fine ? .3 : 1);
   cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; hx.style.transform = `translate3d(0,${py}px,0)`; vx.style.transform = `translate3d(${px}px,0,0)`;
   xy.style.transform = `translate3d(${px + (px > W - 120 ? -96 : 14)}px,${py + (py > H - 40 ? -24 : 14)}px,0)`;
@@ -497,10 +513,10 @@ requestAnimationFrame(frame);
 addEventListener('load', () => { measure(); buildTargets(false); });
 document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
 
-/* keyboard: 0 everything, 1 architect, 2 designer, 3 researcher (not while typing, nor in the playground or a post) */
+/* keyboard: 1 everything, 2 architect, 3 designer, 4 researcher (not while typing, nor in the playground or a post) */
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target;
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   const b = document.body; if (b.classList.contains('pg') || b.classList.contains('reading')) return;
-  const k = WHO[{ '0': 0, '1': 1, '2': 2, '3': 3 }[e.key]]; if (!k) return; e.preventDefault();
+  const k = WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
   if ($('#pre')) return answer(k); if (k !== who) jump(k); });
 })();
