@@ -87,7 +87,7 @@ let ink = '17,17,17', hot = '230,59,31';
 const readCols = () => { const s = getComputedStyle(root), g = n => s.getPropertyValue(n).trim().split(/\s+/).join(','), b = root.classList.contains('blue');
   ink = g('--ink'); hot = getComputedStyle(document.body).getPropertyValue('--hot').trim().split(/\s+/).join(',') || (b ? g('--yel') : g('--blue')); $('#themeT').textContent = T(b ? 'blueprint' : 'paper'); };
 try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); } catch (e) {}
-const wipe = (e, fn) => { root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); document.startViewTransition && !document.hidden ? document.startViewTransition(fn) : fn(); };
+const wipe = (e, fn) => { root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); document.startViewTransition && !document.hidden ? (vt => { ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {})); return vt; })(document.startViewTransition(fn)) : fn(); };
 $('#theme').addEventListener('click', e => wipe(e, () => { const b = root.classList.toggle('blue'); try { localStorage.setItem('sheet', b ? 'blue' : 'paper'); } catch (e) {} readCols(); }));
 $('#lang').addEventListener('click', e => { if (document.querySelector('meta[name=page-lang]')) { try { localStorage.setItem('lang', 'en'); } catch (e) {} location.href = location.pathname.replace(/\/ar\//, '/') + location.search + location.hash; return; }   /* an /ar/ address switches to its English twin */ wipe(e, () => { lang = rtl() ? 'en' : 'ar'; try { localStorage.setItem('lang', lang); } catch (e) {} render(); }); });
 
@@ -124,7 +124,7 @@ function render() {
     endcard.insertAdjacentHTML('beforebegin', `<article class="card" id="${p.slug}">
       <div class="num" dir="ltr">${pad(i + 1)}</div>
       <i class="u-bg" aria-hidden="true"><span class="u-cap">${capOf(p, i)}</span></i>
-      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}work/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
+      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}work/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
       <div class="info"><h3><span><b>${p.title[0]}</b></span><span><b>${p.title[1]}</b></span></h3>
         <dl class="mono"><div><dt>${T('cFor')}</dt><dd dir="ltr">${p.org}</dd></div><div><dt>${T('cYear')}</dt><dd dir="ltr">${p.years}</dd></div><div><dt>${T('cSheet')}</dt><dd dir="ltr">${pad(i + 1)} / ${pad(N)}</dd></div></dl>
         <p>${p.desc}</p></div></article>`);
@@ -545,10 +545,12 @@ requestAnimationFrame(frame);
 addEventListener('load', () => { measure(); buildTargets(false); });
 document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
 
+/* the number keys 1-4 switch universe; a visitor can turn them off in the menu (single-key shortcuts must be switchable, WCAG 2.1.4) */
+let SHORT = true; try { SHORT = localStorage.getItem('keys') !== 'off'; } catch (e) {}
 /* a tiny info bubble under whatever carries data-tip (the language and sheet buttons, the universe dots, the logo, the CV) */
 const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tip', className: 'mono' })); tip.setAttribute('role', 'tooltip');
 let tipT = 0, tipEl = null;
-const tipText = el => { const k = el.dataset.tip; if (k === 'verse') return `${T('verse')[el.dataset.w]}  ·  ${WHO.indexOf(el.dataset.w) + 1}`; if (k === 'theme') return T(root.classList.contains('blue') ? 'tipPaper' : 'tipBlue'); return T(k) || ''; };
+const tipText = el => { const k = el.dataset.tip; if (k === 'verse') return `${T('verse')[el.dataset.w]}${SHORT ? '  ·  ' + (WHO.indexOf(el.dataset.w) + 1) : ''}`; if (k === 'theme') return T(root.classList.contains('blue') ? 'tipPaper' : 'tipBlue'); return T(k) || ''; };
 const tipShow = el => { tip.textContent = tipText(el); const r = el.getBoundingClientRect(), w = tip.offsetWidth;
   tip.style.left = clamp(r.left + r.width / 2, w / 2 + 8, innerWidth - w / 2 - 8) + 'px'; tip.style.top = (r.bottom + 8) + 'px'; tip.classList.add('on'); };
 const tipHide = () => { clearTimeout(tipT); tip.classList.remove('on'); tipEl = null; };
@@ -557,10 +559,14 @@ document.addEventListener('focusin', e => { const el = e.target.closest && e.tar
 document.addEventListener('focusout', tipHide); addEventListener('scroll', tipHide, { passive: true });
 document.addEventListener('pointerdown', () => { if (tipEl) { const el = tipEl; tipHide(); tipEl = el; setTimeout(() => { if (tipEl === el && el.isConnected && el.matches(':hover')) tipShow(el); }, 500); } });   /* after a click, the bubble comes back with the new wording */
 
+const keysBtn = $('#keysBtn'), paintKeys = () => { keysBtn.textContent = T(SHORT ? 'keysOn' : 'keysOff'); keysBtn.setAttribute('aria-pressed', String(SHORT)); };
+keysBtn.addEventListener('click', () => { SHORT = !SHORT; try { localStorage.setItem('keys', SHORT ? 'on' : 'off'); } catch (e) {} paintKeys(); });
+document.addEventListener('langchange', paintKeys); paintKeys();
+
 /* keyboard: 1 everything, 2 architect, 3 designer, 4 researcher (not while typing, nor in the playground or a post) */
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target;
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   const b = document.body; if (b.classList.contains('pg') || b.classList.contains('reading')) return;
-  const k = WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
+  const k = SHORT && WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
   if ($('#pre')) return answer(k); if (k !== who) jump(k); });
 })();

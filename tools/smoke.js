@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+/* Browser smoke tests: serves the built site (dist/) and checks, in a real headless Chrome, the things that must never break.
+
+     node tools/smoke.js              run everything against dist/   (build first:  python3 tools/build.py)
+     node tools/smoke.js --only form  run just the checks whose name contains "form"
+     node tools/smoke.js --dist v2    test another folder
+
+   Needs Chrome installed (it is driven with puppeteer-core, nothing is downloaded). Exit code 1 if anything fails.
+   Missing project images / the CV file are reported as warnings, not failures: python3 tools/check.py already lists those content gaps. */
+const http = require('http'), fs = require('fs'), path = require('path');
+const puppeteer = require('puppeteer-core');
+const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; };
+const root = path.resolve(__dirname, '..', arg('--dist') || 'dist'), only = arg('--only');
+const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
+if (!CHROME) { console.error('Chrome not found. Set CHROME=/path/to/chrome'); process.exit(2); }
+if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('No index.html in ' + root + ' (run python3 tools/build.py first)'); process.exit(2); }
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
+const srv = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p);
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404, { 'content-type': 'text/html' }); return fs.existsSync(path.join(root, '404.html')) ? fs.createReadStream(path.join(root, '404.html')).pipe(res) : res.end('not found'); }
+  res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const results = [], warnings = new Set(); let browser, base;
+const ok = (c, msg) => { if (!c) throw new Error(msg); };
+const test = async (name, fn) => { if (only && !name.toLowerCase().includes(only.toLowerCase())) return; const t = Date.now();
+  try { await fn(); results.push([true, name]); console.log('  PASS  ' + name + '  (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); }
+  catch (e) { results.push([false, name, e.message]); console.log('  FAIL  ' + name + '\n        ' + e.message.split('\n')[0]); } };
+/* a fresh page: collects errors and failed requests */
+const open = async (url, { w = 1280, h = 800, mobile = false, ls = {} } = {}) => {
+  const ctx = await browser.createBrowserContext(), page = await ctx.newPage(); await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+  page.problems = []; page.ctx = ctx; await page.evaluateOnNewDocument(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, ls);
+  page.on('pageerror', e => page.problems.push('page error: ' + e.message.split('\n')[0]));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.problems.push('console error: ' + m.text().slice(0, 140)); });
+  page.on('response', r => { if (r.status() >= 400) { const u = r.url().replace(base, ''); if (/^\/(img\/|assets\/Eslam-ElShamy-CV)/.test(u)) warnings.add(r.status() + ' ' + u); else page.problems.push(r.status() + ' ' + u); } });
+  await page.goto(base + url, { waitUntil: 'load' }); await page.waitForFunction(() => document.body && !document.body.classList.contains('loading'), { timeout: 30000 }).catch(() => {}); await sleep(600); return page; };
+const done = async page => { const p = page.problems.slice(); await page.ctx.close(); return p; };
+const answer = async page => { await page.evaluate(() => { const a = document.querySelector('#pre [data-w=all]'); if (a) a.click(); }); await sleep(1600); };
+const accent = page => page.evaluate(() => document.body.dataset.accent);
+const waitFor = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, { timeout: ms }, arg);
+const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(path.join(root, 'blog', d, 'index.html')))[0]) || '';
+
+(async () => {
+  await new Promise(r => srv.listen(0, r)); base = 'http://localhost:' + srv.address().port;
+  browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
+  console.log('Smoke tests on ' + path.relative(process.cwd(), root) + '  (' + (await browser.version()) + ')\n');
+
+  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/work/imet/', '/ar/work/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', '/404.html'].filter(Boolean);
+  for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
+
+  await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES.filter(x => x !== '/404.html')) { const p = await open(u);
+    const r = await p.evaluate(() => ({ csp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'), h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, noAlt: [...document.images].filter(i => !i.hasAttribute('alt')).length,
+      inline: [...document.scripts].filter(s => !s.src && s.type !== 'application/ld+json').length, nameless: [...document.querySelectorAll('button, a[href]')].filter(e => !(e.textContent.trim() || e.getAttribute('aria-label') || e.title)).length }));
+    await p.ctx.close(); ok(r.csp && r.h1 === 1 && r.lang && !r.noAlt && !r.inline && !r.nameless, u + ' ' + JSON.stringify(r)); } });
+
+  await test('intro: the question screen goes away when you pick "everything"', async () => { const p = await open('/'); ok(await p.$('#pre'), 'no question screen'); await answer(p); ok(!(await p.$('#pre')), 'question still showing'); ok((await done(p)).length === 0, 'errors'); });
+
+  await test('universe switch: dots, click, keys 1-4, and the keys can be turned off', async () => { const p = await open('/'); await answer(p);
+    ok((await p.$$('#uniSw button')).length === 4, 'expected 4 dots');
+    await p.evaluate(() => document.querySelector('#uniSw [data-w=architecture]').click()); await waitFor(p, () => document.body.dataset.accent === 'architecture');
+    await sleep(1200); await p.keyboard.press('3'); await waitFor(p, () => document.body.dataset.accent === 'design'); await sleep(1200); await p.keyboard.press('1'); await waitFor(p, () => document.body.dataset.accent === 'all'); await sleep(1200);
+    await p.evaluate(() => { document.getElementById('menuBtn').click(); }); await sleep(900); await p.evaluate(() => document.getElementById('keysBtn').click()); ok(/off/i.test(await p.$eval('#keysBtn', e => e.textContent)), 'switch did not read off');
+    await p.keyboard.press('Escape'); await sleep(900); await p.keyboard.press('2'); await sleep(1800); ok((await accent(p)) === 'all', 'key 2 still switched while shortcuts are off');
+    await p.evaluate(() => { document.getElementById('menuBtn').click(); }); await sleep(700); await p.evaluate(() => document.getElementById('keysBtn').click()); await p.keyboard.press('Escape'); await sleep(900); await p.keyboard.press('2'); await waitFor(p, () => document.body.dataset.accent === 'architecture');
+    const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
+
+  await test('arrows move between sections (and back)', async () => { const p = await open('/'); await answer(p); const top = () => p.evaluate(() => Math.round(scrollY));
+    await p.keyboard.press('ArrowRight'); await waitFor(p, () => scrollY > 300, null, 12000); await sleep(2500); const y = await top(); const w = await p.evaluate(() => document.getElementById('work').offsetTop); ok(Math.abs(y - w) < 80, 'right arrow landed at ' + y + ', work starts at ' + w);
+    await p.keyboard.press('ArrowLeft'); await waitFor(p, () => scrollY < 40, null, 12000); ok((await done(p)).length === 0, 'errors'); });
+
+  await test('language switch: Arabic is right-to-left and back', async () => { const p = await open('/'); await answer(p);
+    await p.evaluate(() => document.getElementById('lang').click()); await waitFor(p, () => document.documentElement.dir === 'rtl'); ok(await p.evaluate(() => document.documentElement.lang === 'ar'), 'lang not ar');
+    await sleep(800); await p.evaluate(() => document.getElementById('lang').click()); await waitFor(p, () => document.documentElement.dir === 'ltr'); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
+
+  await test('sheet colour toggles', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('theme').click()); await waitFor(p, () => document.documentElement.classList.contains('blue')); ok((await done(p)).length === 0, 'errors'); });
+
+  await test('info bubble shows on hover', async () => { const p = await open('/'); await answer(p); await p.hover('#lang'); await waitFor(p, () => document.getElementById('tip').classList.contains('on')); ok(/arabic/i.test(await p.$eval('#tip', e => e.textContent)), 'wrong text'); await done(p); });
+
+  await test('contact form: bad email is refused, the trap field is silent, nothing navigates', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('contact').scrollIntoView()); await sleep(1200);
+    const url0 = p.url(); await p.type('#form [name=message]', 'Hello there'); await p.type('#form [name=email]', 'not-an-email'); await p.evaluate(() => document.getElementById('form').requestSubmit());
+    await waitFor(p, () => /email/i.test(document.querySelector('#send span').textContent)); await sleep(500);
+    await p.evaluate(() => { const f = document.getElementById('form'); f.email.value = ''; f._gotcha.value = 'bot'; f.requestSubmit(); }); await waitFor(p, () => /thank/i.test(document.querySelector('#send span').textContent)); ok(p.url() === url0, 'page navigated'); await done(p); });
+
+  await test('blog: a booklet opens the reader and Escape closes it', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('blog').scrollIntoView()); await sleep(1500);
+    await p.evaluate(() => document.querySelector('#blog .bk').click()); await waitFor(p, () => !document.getElementById('rd').hidden); ok(await p.$eval('#rd h1', e => e.textContent.trim().length > 2), 'empty title');
+    await p.keyboard.press('Escape'); await waitFor(p, () => document.getElementById('rd').hidden); ok((await done(p)).length === 0, 'errors'); });
+
+  await test('playground: opens, the writer types, the canvas adds forms, the 3310 shows', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('pgTab').click()); await waitFor(p, () => document.body.classList.contains('pg'));
+    await p.type('.pg-in', 'hi'); await sleep(900); ok(/^\d+\s/.test(await p.$eval('#pgHud', e => e.textContent)), 'writer hud: ' + await p.$eval('#pgHud', e => e.textContent));
+    await p.evaluate(() => document.querySelectorAll('#pgTabs button')[1].click()); await sleep(900); const n0 = parseInt(await p.$eval('#pgHud', e => e.textContent));
+    await p.evaluate(() => [...document.querySelectorAll('.pg-btn')].find(b => /add a form/i.test(b.textContent)).click()); await sleep(600); ok(parseInt(await p.$eval('#pgHud', e => e.textContent)) === n0 + 1, 'form not added');
+    await p.evaluate(() => document.querySelector('#pgVer [data-v="2"]').click()); await sleep(2500); ok(await p.$eval('#pgPK', e => !e.hidden), '3310 canvas hidden');
+    await p.keyboard.press('Escape'); await waitFor(p, () => !document.body.classList.contains('pg')); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
+
+  await test('projects page lists everything and the filters work', async () => { const p = await open('/projects.html'); const n = (await p.$$('.pc-frame')).length; ok(n >= 20, 'only ' + n + ' projects');
+    await p.evaluate(() => document.querySelector('.chipf:nth-child(2), #filters button:nth-child(2)').click()); await sleep(1200); const shown = await p.evaluate(() => document.querySelectorAll('.pc-frame:not([hidden]), .pc:not([hidden]) .pc-frame').length); ok(shown > 0 && shown < n + 1, 'filter shows ' + shown); await done(p); });
+
+  await test('case study: title, pictures and the share link', async () => { const p = await open('/work/imet/'); ok(await p.$eval('h1', e => e.textContent.trim().length > 5), 'no title'); ok((await p.$$('#cs img')).length > 3, 'few images'); ok(await p.$('#csShare'), 'no share button');
+    ok(await p.evaluate(() => /\/work\/imet\//.test(document.querySelector('link[rel=canonical]').href)), 'canonical'); ok((await done(p)).length === 0, 'errors'); });
+
+  for (const u of ['/', '/projects.html', '/work/imet/', '/ar/']) await test('phone width: no sideways scrolling on ' + u, async () => { const p = await open(u, { w: 390, h: 844, mobile: true }); await answer(p);
+    for (const f of [0, .3, .6, 1]) { await p.evaluate(f => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(500); const r = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(r[0] <= r[1], 'page is ' + r[0] + ' px wide in a ' + r[1] + ' px screen'); } await done(p); });
+
+  await test('phone menu has the universe row and the shortcuts switch', async () => { const p = await open('/', { w: 390, h: 844, mobile: true }); await answer(p); await p.evaluate(() => document.getElementById('menuBtn').click()); await sleep(1000);
+    ok((await p.$$('#menuUni button')).length === 4, 'expected 4 universe buttons'); ok(await p.$('#keysBtn'), 'no shortcuts switch'); await done(p); });
+
+  await browser.close(); srv.close();
+  const fails = results.filter(r => !r[0]);
+  if (warnings.size) console.log('\n  warnings (content gaps, see tools/check.py):\n    ' + [...warnings].join('\n    '));
+  console.log('\n' + (results.length - fails.length) + ' passed, ' + fails.length + ' failed'); process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error('smoke tests crashed:', e); process.exit(2); });

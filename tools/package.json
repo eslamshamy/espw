@@ -1,1 +1,13 @@
-{"name":"eslamverse-build","private":true,"dependencies":{"esbuild":"^0.21.5"}}
+{
+  "name": "eslamverse-build",
+  "private": true,
+  "dependencies": {
+    "esbuild": "^0.21.5"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  },
+  "scripts": {
+    "smoke": "node smoke.js"
+  }
+}

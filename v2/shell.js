@@ -9,7 +9,7 @@ let lang = 'en'; try { if (localStorage.getItem('lang') === 'ar') lang = 'ar'; i
 const T = k => I18N[lang][k], rtl = () => lang === 'ar', subs = [];
 const apply = () => { root.lang = lang; root.dir = rtl() ? 'rtl' : 'ltr'; $$('[data-i18n]').forEach(el => el.textContent = T(el.dataset.i18n));
   const tt = $('#themeT'); if (tt) tt.textContent = T(root.classList.contains('blue') ? 'blueprint' : 'paper'); subs.forEach(f => f()); };
-const wipe = (e, fn) => { root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); document.startViewTransition && !document.hidden ? document.startViewTransition(fn) : fn(); };
+const wipe = (e, fn) => { root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); document.startViewTransition && !document.hidden ? (vt => { ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {})); return vt; })(document.startViewTransition(fn)) : fn(); };
 $('#theme').addEventListener('click', e => wipe(e, () => { const b = root.classList.toggle('blue'); try { localStorage.setItem('sheet', b ? 'blue' : 'paper'); } catch (e) {} apply(); }));
 $('#lang').addEventListener('click', e => { if (document.querySelector('meta[name=page-lang]')) { try { localStorage.setItem('lang', 'en'); } catch (e) {} location.href = location.pathname.replace(/\/ar\//, '/') + location.search + location.hash; return; }   /* an /ar/ address switches to its English twin */ wipe(e, () => { lang = rtl() ? 'en' : 'ar'; try { localStorage.setItem('lang', lang); } catch (e) {} apply(); }); });
 

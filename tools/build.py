@@ -72,6 +72,7 @@ FEED_NOTE = 'off'
 if CFG.get('blogFeed'):
     feed, FEED_NOTE = blogfeed.load(CFG['blogFeed'], os.path.join(ROOT, 'tools', '.cache'))
     if feed is not None:
+        for sk in feed.get('skipped', []): print('  note     blog doc "%s" is not published: %s' % (sk.get('name'), sk.get('reason')))
         docs = blogfeed.convert(feed, 'img/blog', Image)
         for p in docs:
             if not re.match(r'^\d{4}-\d{2}-\d{2}$', p['date']): p['date'] = (p.get('updated') or TODAY)[:10]

@@ -43,7 +43,7 @@ From then on the script checks the folder every 15 minutes. When a published doc
 the site rebuilds by itself; the post appears a minute or two later. To publish right away, run **publishNow** in the script.
 
 Notes:
-- Only docs without `Status: draft` are sent to the site. Drafts never leave your Drive.
+- A doc goes on the site only when it has the line `Status: published`. Anything else (no Status line, or `draft`) is left out, so an unfinished doc can never go live by accident. The build prints which docs were left out and why.
 - If you change the script later, use **Deploy → Manage deployments → edit → New version** so the URL stays the same.
 - If Google can't be reached during a build, the last posts that worked are used, so the blog never goes empty.
 - `v2/posts-data.js` still works for posts written by hand. Its draft placeholders disappear once your first doc is published.
@@ -82,6 +82,22 @@ The build then adds the script to every public page and allows only that service
 3. In Netlify → **Domain management**, add `eslamshamy.com` and follow its DNS steps. HTTPS is automatic.
 
 Every push now rebuilds and publishes the site. The security headers in `_headers` are applied automatically.
+
+## Checking that nothing broke
+
+After a change, build and then run the browser tests. They open the real built site in headless Chrome (needs Chrome installed) and check the pages
+load without errors, the universe switch and keys, the arrow keys, language and sheet switches, the contact form's protections, the blog reader,
+the playground, the projects filters, and that nothing scrolls sideways on a phone:
+
+```
+python3 tools/build.py
+cd tools && npm install        # once; installs the test driver
+node smoke.js                  # all checks   (node smoke.js --only form  runs just some)
+```
+
+Missing project images and the CV file show as warnings (`python3 tools/check.py` lists those content gaps); everything else must pass.
+
+To keep the stylesheet tidy, `python3 tools/prune-css.py` lists rules that can never match anything on the site, and `--write` removes them.
 
 ## Before publishing
 

@@ -10,13 +10,14 @@
  *      From then on, a published doc you finish editing goes live within about 15 minutes.
  *
  * Writing a post: see tools/google-docs/TEMPLATE.md. In short:
- *   - Optional lines at the very top:  Tag: Research   Date: 2026-11-20   Slug: my-post   Status: draft
+ *   - Optional lines at the very top:  Tag: Research   Date: 2026-11-20   Slug: my-post   Status: published
  *   - The doc's "Title" style is the title, its "Subtitle" style is the summary (TL;DR).
  *   - Headings, paragraphs, bullet lists, bold, italic, links and images all carry over.
  *     Image captions come from the image's alt text (right-click → Alt text).
  *   - A quote: start the paragraph with ">" or indent it.
  *   - Arabic: add a second tab named "Arabic" (or "العربية") written the same way.
- *   - Status: draft keeps a doc off the site. Docs whose name starts with "_" are ignored too.
+ *   - A doc goes on the site ONLY when it has the line  Status: published.  Without it (or with Status: draft) it stays in your Drive,
+ *     so a half-written doc can never go live by accident. Docs whose name starts with "_" are ignored too.
  */
 const FOLDER_ID = 'PASTE_YOUR_FOLDER_ID_HERE';
 const BUILD_HOOK = '';     // e.g. https://api.netlify.com/build_hooks/xxxxxxxx — leave empty to publish by hand
@@ -24,7 +25,8 @@ const TOKEN = '';          // optional: if set, add  ?key=<TOKEN>  to the feed U
 
 function doGet(e) {
   if (TOKEN && (!e || !e.parameter || e.parameter.key !== TOKEN)) return json_({ error: 'forbidden' });
-  return json_({ generated: new Date().toISOString(), posts: readPosts_(true) });
+  const r = readPosts_(true);
+  return json_({ generated: new Date().toISOString(), posts: r.posts, skipped: r.skipped });   // skipped: docs left out, and why (the build prints them)
 }
 
 /* ---------- publishing automatically: called every 15 minutes by the trigger setup() makes */
@@ -57,7 +59,7 @@ function docs_() {
 
 /* ---------- reading the docs */
 function readPosts_(withImages) {
-  const posts = [];
+  const posts = [], skipped = [];
   docs_().forEach(file => {
     try {
       const doc = DocumentApp.openById(file.getId());
@@ -70,7 +72,8 @@ function readPosts_(withImages) {
       } else enBody = doc.getBody();
       const images = {}, en = readBody_(enBody, images, withImages), ar = arBody ? readBody_(arBody, images, withImages) : null;
       const meta = Object.assign({}, ar ? ar.meta : {}, en.meta);
-      if (/draft/i.test(meta.status || '')) return;
+      const status = (meta.status || '').trim();
+      if (!/^(published|publish|live|public|منشور)(\s|$)/i.test(status)) { skipped.push({ name: file.getName(), reason: status ? 'Status is "' + status + '"' : 'no "Status: published" line' }); return; }
       const title = en.title || file.getName();
       posts.push({
         id: file.getId(),
@@ -84,9 +87,9 @@ function readPosts_(withImages) {
         bodyAr: ar ? ar.blocks : null,
         images: images
       });
-    } catch (err) { console.error('Skipped "' + file.getName() + '": ' + err); }
+    } catch (err) { console.error('Skipped "' + file.getName() + '": ' + err); skipped.push({ name: file.getName(), reason: 'could not be read: ' + err }); }
   });
-  return posts;
+  return { posts: posts, skipped: skipped };
 }
 function flatTabs_(tabs) { let out = []; tabs.forEach(t => { out.push(t); if (t.getChildTabs) out = out.concat(flatTabs_(t.getChildTabs())); }); return out; }
 

@@ -1,6 +1,6 @@
 # Netlify builds the site on every push (and whenever the Google Docs blog asks for it through a build hook).
 [build]
-  command = "pip install -r tools/requirements.txt && npm ci --prefix tools && python3 tools/build.py"
+  command = "pip install -r tools/requirements.txt && npm ci --omit=dev --prefix tools && python3 tools/build.py"
   publish = "dist"
 
 [build.environment]

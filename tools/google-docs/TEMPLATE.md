@@ -1,11 +1,11 @@
 # Writing a blog post in Google Docs
 
-Every Google Doc in your blog folder becomes a post. A doc looks like this:
+A Google Doc in your blog folder becomes a post only when it carries the line `Status: published`. A doc looks like this:
 
 ```
 Tag: Research                         ← optional lines at the very top
 Date: 2026-11-20                         (leave out Date to use the day you created the doc)
-Status: draft                            (remove this line, or write "published", to put it online)
+Status: published                        (REQUIRED to go online; leave it out, or write "draft", to keep the doc private)
 
 Designing with uncertainty            ← Format → Paragraph styles → Title
 When we rebuild a lost city with AI,  ← Subtitle style: the summary shown as TL;DR
@@ -28,7 +28,7 @@ Your paragraphs, with bold, italic and links.
 |---|---|---|
 | `Tag:` | The label on the booklet, e.g. Research, Architecture | “Notes” |
 | `Date:` | Publication date, written `YYYY-MM-DD` | The day the doc was created |
-| `Status: draft` | Keeps the doc off the site | The doc is published |
+| `Status: published` | Puts the doc on the site. Without it the doc stays private | The doc is **not** published |
 | `Slug:` | The address: `eslamshamy.com/blog/<slug>/` | Made from the title |
 | `Summary:` | The TL;DR, if you'd rather not use the Subtitle style | First Subtitle paragraph |
 
@@ -47,4 +47,5 @@ Arabic site see the English text.
 - Images are resized for the web automatically; any size is fine.
 - Each post gets a share picture made from its first image (or a plain card if it has none).
 - The reading time is counted for you.
-- Deleting a doc (or setting it back to draft) removes the post on the next build.
+- Deleting a doc, or changing its Status away from `published`, removes the post on the next build.
+- The build lists every doc it left out and why, so you can see at a glance what is waiting.
