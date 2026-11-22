@@ -232,12 +232,33 @@ let trackW = 0, workTop = 0, span = 1, activeCard = -2, tx = 0;
 function measure() { W = innerWidth; H = innerHeight; trackW = track.scrollWidth; span = Math.max(1, trackW - W); work.style.height = span + H + 'px'; workTop = work.offsetTop; }
 let rsT; addEventListener('resize', () => { measure(); clearTimeout(rsT); rsT = setTimeout(() => buildTargets(false), 200); });
 const cardY = i => { const c = cards[i].el.getBoundingClientRect(), t = track.getBoundingClientRect(), d = rtl() ? t.right - c.right : c.left - t.left; return workTop + clamp(d - (W - c.width) / 2, 0, span); };
+/* the sections in reading order, for the arrow keys */
+const SECS = ['hero', 'work', 'experience', 'research', 'blog', 'about', 'contact'].map(id => document.getElementById(id));
+const secDest = el => { const pt = ['hero', 'work', 'contact'].includes(el.id) ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0) - 84; return el.id === 'hero' ? 0 : Math.max(0, el.offsetTop + pt); };   /* same landing spot as the menu links */
+const secNow = () => { let k = 0; SECS.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .45) k = i; }); return k; };
+let secLast = { i: 0, t: -9999 };
+const secGo = d => { const base = performance.now() - secLast.t < 1100 ? secLast.i : secNow(), i = clamp(base + d, 0, SECS.length - 1);   /* quick repeated presses add up, even while the page is still gliding */
+  secLast = { i, t: performance.now() }; scrollTo({ top: secDest(SECS[i]), behavior: 'smooth' }); };
+window.SECNAV = { go: secGo };
+const blogShown = () => { const r = $('#blog').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
+/* left / right arrows: previous / next section (mirrored in Arabic). Inside the project reel they step through the projects first and carry on into the next
+   section at either end; in the blog the same happens with the booklets (blog.js) */
 addEventListener('keydown', e => {
   if (e.key === 'Escape') return setMenu(false);
-  if (document.body.classList.contains('pg') || (e.target.closest && e.target.closest('input, textarea'))) return;
-  const y = scrollY; if (y < workTop - 10 || y > workTop + span + 10) return;
-  let d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); if (rtl()) d = -d;
-  const i = Math.max(-1, activeCard) + d; if (i < 0) scrollTo({ top: workTop, behavior: 'smooth' }); else if (i < N) scrollTo({ top: cardY(i), behavior: 'smooth' });
+  const b = document.body, t = e.target;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || !b.classList.contains('ready') || b.classList.contains('pg') || b.classList.contains('reading') || b.classList.contains('menu')
+    || (t.closest && t.closest('input, textarea, select, [contenteditable=true]'))) return;
+  let d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; if (rtl()) d = -d;
+  if (blogShown()) return;   /* the blog deck handles its own arrows */
+  e.preventDefault(); const y = scrollY;
+  if (y >= workTop - 10 && y <= workTop + span + 10) {
+    let i = Math.max(-1, activeCard) + d;
+    while (i >= 0 && i < N && Math.abs(cardY(i) - y) < 12) i += d;   /* the last cards share one end position: skip any press that wouldn't move */
+    if (i < 0) { if (y > workTop + 10) scrollTo({ top: workTop, behavior: 'smooth' }); else secGo(-1); }   /* back to the first project, then out to the intro */
+    else if (i < N) scrollTo({ top: cardY(i), behavior: 'smooth' });
+    else secGo(1);   /* past the last project: on to Experience */
+    return; }
+  secGo(d);
 });
 let dragging = false, wasDrag = false, dragX = 0, dragMoved = 0;
 pin.addEventListener('pointerdown', e => { if (e.button) return; dragging = true; wasDrag = false; dragX = e.clientX; dragMoved = 0; pin.classList.add('drag'); });

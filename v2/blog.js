@@ -43,7 +43,10 @@ deck.addEventListener('pointerdown', e => { down = true; sx = e.clientX; moved =
 addEventListener('pointermove', e => { if (down) moved = Math.abs(e.clientX - sx); });
 addEventListener('pointerup', e => { if (!down) return; down = false; const d = (e.clientX - sx) * (rtl() ? -1 : 1); if (Math.abs(d) > 60) go(cur + (d < 0 ? 1 : -1)); setTimeout(() => moved = 0, 0); });
 addEventListener('keydown', e => { if (open >= 0) { if (e.key === 'Escape') closePost(); return; } if (!inView()) return;
-  if (e.key === 'ArrowRight') go(cur + (rtl() ? -1 : 1)); if (e.key === 'ArrowLeft') go(cur + (rtl() ? 1 : -1)); if (e.key === 'Enter' && document.activeElement === document.body) openPost(cur, $(`.bk[data-i="${cur}"]`, deck)); });
+  if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !(e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable=true]'))) {
+    const d = (e.key === 'ArrowRight' ? 1 : -1) * (rtl() ? -1 : 1), n = cur + d; e.preventDefault();
+    if (n < 0 || n > POSTS.length - 1) { if (window.SECNAV) SECNAV.go(d); } else go(n); }   /* past the first or last booklet the arrow carries on to the neighbouring section */
+  if (e.key === 'Enter' && document.activeElement === document.body) openPost(cur, $(`.bk[data-i="${cur}"]`, deck)); });
 
 /* the reader */
 function fill(i) { const p = POSTS[i]; let h = 0;
