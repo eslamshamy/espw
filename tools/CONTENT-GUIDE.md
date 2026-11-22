@@ -36,7 +36,7 @@ You write each post as a Google Doc in one Drive folder. How to format a post: `
 3. **Deploy → New deployment →** gear icon → **Web app**. *Execute as:* Me. *Who has access:* Anyone. **Deploy**, allow the
    permissions it asks for (it reads that folder only when asked), and copy the **Web app URL**.
 4. Paste that URL into `tools/site.config.json`:  `"blogFeed": "https://script.google.com/macros/s/…/exec"`  and push.
-5. **Automatic publishing:** in Netlify → Site configuration → Build & deploy → **Build hooks** → *Add build hook* (name it “Google Docs”).
+5. **Automatic publishing:** make a build hook for your host: on Cloudflare Pages, project → Settings → Builds → **Deploy hooks**; on Netlify, Site configuration → Build & deploy → **Build hooks** (name it “Google Docs”).
    Copy its URL into `BUILD_HOOK` in the script, save, then pick **setup** in the function menu at the top and press **Run** once.
 
 From then on the script checks the folder every 15 minutes. When a published doc has changed and you've stopped editing it,
@@ -73,16 +73,28 @@ If you want to count visits without cookies, use a privacy-friendly service and 
 The build then adds the script to every public page and allows only that service in the security policy.
 **Update `datenschutz.html` to mention it.** Leave it `null` to stay fully tracking-free.
 
-## Putting it online (Netlify)
+## Putting it online (Cloudflare Pages)
 
-1. Make a free GitHub account, create an empty **private** repository, and push this folder to it
-   (GitHub shows the two commands after you create it).
-2. Make a free Netlify account → **Add new site → Import an existing project →** GitHub → pick the repository.
-   Netlify reads `netlify.toml`: nothing to fill in. Deploy.
-3. In Netlify → **Domain management**, add `eslamshamy.com` and follow its DNS steps. HTTPS is automatic.
+1. Make a free GitHub account, create an empty **private** repository and push this folder to it (GitHub shows the commands after you create it).
+2. Make a free Cloudflare account → **Workers & Pages → Create → Pages → Connect to Git**, pick the repository and set:
+   - Framework preset: **None**
+   - Build command: `python3 -m pip install -r tools/requirements.txt && npm ci --omit=dev --prefix tools && python3 tools/build.py`
+   - Build output directory: `dist`
+   - The file `.node-version` in the repository already asks for Node 22. If the build complains about Node, also add the environment variable `NODE_VERSION` = `22`.
 
-Every push now rebuilds and publishes the site. The security headers in `_headers` are applied automatically.
+   Deploy. You get an address like `your-project.pages.dev`. Look the site over there before you touch your domain. (For a first look without GitHub you can also use **Create → Pages → Upload assets** and drag the `dist` folder in.)
+3. Leave the project's **Web Analytics** switch off. The site is built to run without analytics, and its privacy text says so.
+4. Your domain, last. The site's address is `www.eslamshamy.com`: in the project open **Custom domains → Set up a domain** and add it.
+   - If the domain's DNS is managed somewhere else, add a **CNAME** record `www` → `your-project.pages.dev` there (replacing the record that points to Carrd), and make the bare `eslamshamy.com` forward to `https://www.eslamshamy.com` (most registrars call it “URL forwarding” or “redirect”).
+   - Or move the domain's DNS to Cloudflare (free): add the site in Cloudflare, check that every record was imported, then change the nameservers at your registrar. Then both `eslamshamy.com` and `www` can be added to the project. Cloudflare needs this for a bare domain.
+   - **Keep your MX and TXT records.** They carry your email.
+5. Every push to `main` now rebuilds and publishes the site. For the Google Docs blog, create a **deploy hook** (project → Settings → Builds → Deploy hooks) and paste its URL into `BUILD_HOOK` in the script.
 
+Cloudflare Pages serves `projects.html` as `/projects` (and redirects the old form). The site already uses those addresses in its canonical links and sitemap.
+Security headers and caching come from the `_headers` file, which Cloudflare reads as it is. The test run `node smoke.js --clean-urls` checks the whole site under these address rules.
+
+### Netlify instead
+Make a free Netlify account → **Add new site → Import an existing project → GitHub** and pick the repository. It reads `netlify.toml` itself, so nothing needs filling in. Note that Netlify's free plan may show a “Powered by Netlify” badge on new sites.
 ## Impressum and Datenschutz
 
 Both pages are written by the build from the `legal` block in `tools/site.config.json` and from the settings that change what the site does

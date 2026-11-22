@@ -12,7 +12,7 @@
     "vatId": "",
     "professionalInfo": "",
     "authority": "",
-    "hosting": "",
+    "hosting": "cloudflare",
     "modelCredit": "",
     "formProvider": {
       "name": "",

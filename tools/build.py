@@ -216,7 +216,7 @@ for c in CASES:
 def ar_twin(src, path, title, desc):
     pg = open(src).read().replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
     pg = pg.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<base href="../">\n<meta name="page-lang" content="ar">\n', 1)
-    url = '%s/ar/%s' % (SITE, path)
+    url = '%s/ar/%s' % (SITE, re.sub(r'\.html$', '', path))      # without .html: hosts such as Cloudflare Pages redirect /projects.html to /projects
     pg = re.sub(r'<title>.*?</title>', lambda m: '<title>%s</title>' % esc(title), pg)
     pg = re.sub(r'<meta name="description" content="[^"]*">', lambda m: '<meta name="description" content="%s">' % esc(desc), pg)
     for pat, val in (('property="og:title"', title), ('property="og:description"', desc), ('property="og:url"', url), ('name="twitter:title"', title), ('name="twitter:description"', desc)):
@@ -245,7 +245,7 @@ if not os.path.exists('assets/nokia3310.bin') or os.path.getmtime('assets/nokia3
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'pack-model.js'), 'assets/nokia3310.obj', 'assets/nokia3310.bin'], check=True)
 
 # ---------------- 6. sitemap, robots, headers
-urls = [('', 1.0), ('ar/', .9), ('projects.html', .8), ('ar/projects.html', .7)] + [(u % c['id'], .6) for c in CASES for u in ('work/%s/', 'ar/work/%s/')] + \
+urls = [('', 1.0), ('ar/', .9), ('projects', .8), ('ar/projects', .7)] + [(u % c['id'], .6) for c in CASES for u in ('work/%s/', 'ar/work/%s/')] + \
        [(u % p['slug'], .5) for p in POSTS if not p.get('draft') for u in (('blog/%s/', 'ar/blog/%s/') if p.get('hasAr') else ('blog/%s/',))]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%.1f</priority></url>\n' % (SITE, u, TODAY, pr) for u, pr in urls) + '</urlset>\n')

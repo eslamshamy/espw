@@ -20,7 +20,7 @@
  *     so a half-written doc can never go live by accident. Docs whose name starts with "_" are ignored too.
  */
 const FOLDER_ID = 'PASTE_YOUR_FOLDER_ID_HERE';
-const BUILD_HOOK = '';     // e.g. https://api.netlify.com/build_hooks/xxxxxxxx — leave empty to publish by hand
+const BUILD_HOOK = '';     // a Cloudflare Pages deploy hook or a Netlify build hook URL — leave empty to publish by hand
 const TOKEN = '';          // optional: if set, add  ?key=<TOKEN>  to the feed URL in site.config.json
 
 function doGet(e) {

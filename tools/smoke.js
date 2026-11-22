@@ -4,6 +4,7 @@
      node tools/smoke.js              run everything against dist/   (build first:  python3 tools/build.py)
      node tools/smoke.js --only form  run just the checks whose name contains "form"
      node tools/smoke.js --dist v2    test another folder
+     node tools/smoke.js --clean-urls serve addresses the way Cloudflare Pages does (without .html)
 
    Needs Chrome installed (it is driven with puppeteer-core, nothing is downloaded). Exit code 1 if anything fails.
    Missing project images / the CV file are reported as warnings, not failures: python3 tools/check.py already lists those content gaps. */
@@ -15,7 +16,12 @@ const CHROME = process.env.CHROME || ['/Applications/Google Chrome.app/Contents/
 if (!CHROME) { console.error('Chrome not found. Set CHROME=/path/to/chrome'); process.exit(2); }
 if (!fs.existsSync(path.join(root, 'index.html'))) { console.error('No index.html in ' + root + ' (run python3 tools/build.py first)'); process.exit(2); }
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json', '.xml': 'application/xml', '.txt': 'text/plain', '.bin': 'application/octet-stream' };
-const srv = http.createServer((req, res) => { let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p);
+const CLEAN = process.argv.includes('--clean-urls');   // behave like Cloudflare Pages: /x.html -> /x (308), /dir -> /dir/, and /x serves x.html
+const srv = http.createServer((req, res) => { const [rawPath, query] = req.url.split('?'); let p = decodeURIComponent(rawPath); const qs = query ? '?' + query : '';
+  if (CLEAN) { const go = to => { res.writeHead(308, { location: to + qs }); res.end(); };
+    if (p.endsWith('/index.html')) return go(p.slice(0, -'index.html'.length)); if (p.endsWith('.html')) return go(p.slice(0, -5));
+    if (!path.extname(p) && !p.endsWith('/')) { const d = path.join(root, p); if (fs.existsSync(d) && fs.statSync(d).isDirectory() && fs.existsSync(path.join(d, 'index.html'))) return go(p + '/'); if (fs.existsSync(d + '.html')) p += '.html'; } }
+  if (p.endsWith('/')) p += 'index.html'; const f = path.join(root, p);
   if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404, { 'content-type': 'text/html' }); return fs.existsSync(path.join(root, '404.html')) ? fs.createReadStream(path.join(root, '404.html')).pipe(res) : res.end('not found'); }
   res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res); });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
