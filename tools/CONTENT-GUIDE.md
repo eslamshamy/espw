@@ -84,10 +84,13 @@ The build then adds the script to every public page and allows only that service
 
    Deploy. You get an address like `your-project.pages.dev`. Look the site over there before you touch your domain. (For a first look without GitHub you can also use **Create → Pages → Upload assets** and drag the `dist` folder in.)
 3. Leave the project's **Web Analytics** switch off. The site is built to run without analytics, and its privacy text says so.
-4. Your domain, last. The site's address is `www.eslamshamy.com`: in the project open **Custom domains → Set up a domain** and add it.
-   - If the domain's DNS is managed somewhere else, add a **CNAME** record `www` → `your-project.pages.dev` there (replacing the record that points to Carrd), and make the bare `eslamshamy.com` forward to `https://www.eslamshamy.com` (most registrars call it “URL forwarding” or “redirect”).
-   - Or move the domain's DNS to Cloudflare (free): add the site in Cloudflare, check that every record was imported, then change the nameservers at your registrar. Then both `eslamshamy.com` and `www` can be added to the project. Cloudflare needs this for a bare domain.
-   - **Keep your MX and TXT records.** They carry your email.
+4. Your domain, last. **Both `eslamshamy.com` and `www.eslamshamy.com` will work.** `www.eslamshamy.com` is the main address (it is the one written into the site's canonical links, sitemap and social previews, see `domain` in `tools/site.config.json`), and the bare `eslamshamy.com` forwards to it, so search engines see one site.
+   - **Easiest: put the domain's DNS on Cloudflare** (free). Add the site in Cloudflare, check that every existing record was imported (above all MX and TXT: they carry your email), then change the nameservers at your registrar. If you are registering the domain now, Cloudflare Registrar does this for you.
+   - In the Pages project open **Custom domains → Set up a domain** and add **both** `www.eslamshamy.com` and `eslamshamy.com`. Cloudflare creates the DNS records and the certificates.
+   - Then make the bare address forward: in the domain's **Rules → Redirect Rules → Create rule**, “When the hostname equals `eslamshamy.com`”, redirect to the dynamic address `concat("https://www.eslamshamy.com", http.request.uri.path)` with status **301**, keeping the query string. (Cloudflare's wording of these screens changes now and then: look for “Redirect Rules”.)
+   - **Without moving DNS:** add a CNAME `www` → `your-project.pages.dev` at your current DNS provider (replacing the record that points to Carrd) and add `www.eslamshamy.com` in the Pages project; then make the bare `eslamshamy.com` forward to `https://www.eslamshamy.com` with your registrar's “URL forwarding” / “redirect” feature. Cloudflare Pages needs the domain's DNS on Cloudflare for a bare domain, so this is the only way to get both working without moving it.
+   - **Keep your MX and TXT records** in every case.
+   - To make the bare address the main one instead, change `domain` in `tools/site.config.json` to `https://eslamshamy.com` and swap the two addresses above.
 5. Every push to `main` now rebuilds and publishes the site. For the Google Docs blog, create a **deploy hook** (project → Settings → Builds → Deploy hooks) and paste its URL into `BUILD_HOOK` in the script.
 
 Cloudflare Pages serves `projects.html` as `/projects` (and redirects the old form). The site already uses those addresses in its canonical links and sitemap.
