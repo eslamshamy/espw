@@ -1061,7 +1061,7 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 .vnav a { position: relative; z-index: 1; } .vnav a.on, .vnav a.on:hover { background: transparent; color: rgb(var(--bg)); transition: background .25s, color .3s .08s; }
 
 /* the highlight blob is moved by nav.js springs; the text colour follows how much of each link the blob covers (--o) */
-.vnav-blob { transition: opacity .3s; will-change: left, width, transform; }
+.vnav-blob { transition: opacity .3s; will-change: left, width; transform: none; }
 @supports (color: color-mix(in srgb, red, blue)) {
   .vnav a, .vnav a.on, .vnav a.on:hover { color: color-mix(in srgb, rgb(var(--bg)) calc(var(--o, 0) * 100%), rgb(var(--ink))); transition: background .25s; }
 }
