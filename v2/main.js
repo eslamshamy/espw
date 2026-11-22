@@ -406,16 +406,18 @@ function buildTargets(soft) {
   if (soft) setTimeout(() => getTargets(si + 1 >= SEQ.length ? LOOP_TO : si + 1), 1500);
 }
 function go(i) { si = i >= SEQ.length ? LOOP_TO : i; elapsed = 0; buildTargets(true); }
-/* pressing on the intro: the dots lean toward the pointer like iron filings to a magnet (a click gives a brief tug, holding keeps it); a double click still skips ahead */
-const MAG = { on: false, x: 0, y: 0, m: 0 };
+/* on the intro: a click moves to the next scene; press and hold, and the dots lean toward the pointer like iron filings to a magnet */
+const MAG = { on: false, x: 0, y: 0, m: 0, t: 0, sx: 0, sy: 0, hold: 0 };
 const magAt = e => { MAG.x = e.clientX; MAG.y = e.clientY + scrollY; };
-pts.addEventListener('pointerdown', e => { magAt(e); MAG.on = true; MAG.m = Math.max(MAG.m, .35); });
-addEventListener('pointermove', e => { if (MAG.on) magAt(e); }, { passive: true });
-['pointerup', 'pointercancel'].forEach(t => addEventListener(t, () => { MAG.on = false; }));
-pts.addEventListener('dblclick', () => { if (introT) go(si + 1); });
+pts.addEventListener('pointerdown', e => { magAt(e); MAG.sx = e.clientX; MAG.sy = e.clientY; MAG.t = performance.now(); clearTimeout(MAG.hold);
+  MAG.hold = setTimeout(() => { MAG.hold = 0; MAG.on = true; }, 220); });   /* only a press held this long becomes the magnet */
+addEventListener('pointermove', e => { if (MAG.on || MAG.hold) magAt(e); }, { passive: true });
+addEventListener('pointerup', e => { const short = !!MAG.hold; clearTimeout(MAG.hold); MAG.hold = 0; MAG.on = false;
+  if (short && e.target === pts && Math.hypot(e.clientX - MAG.sx, e.clientY - MAG.sy) < 8 && introT) go(si + 1); });
+addEventListener('pointercancel', () => { clearTimeout(MAG.hold); MAG.hold = 0; MAG.on = false; });
 function drawPts(t, y) {
   const hh = pts.height / pdpr, now = performance.now(); pc.setTransform(pdpr, 0, 0, pdpr, 0, 0); pc.clearRect(0, 0, W, hh);
-  if (introT) { elapsed += Math.min(100, now - (lastDraw || now)); if (elapsed > (si < 0 ? SCATTER_MS : SEQ[si].ms)) go(si + 1); } lastDraw = now;
+  if (introT && !MAG.on) { elapsed += Math.min(100, now - (lastDraw || now));   /* holding the magnet pauses the scenes */ if (elapsed > (si < 0 ? SCATTER_MS : SEQ[si].ms)) go(si + 1); } lastDraw = now;
   dot += (dotTo - dot) * .05;
   MAG.m += ((MAG.on ? 1 : 0) - MAG.m) * (MAG.on ? .06 : .045); const mg = MAG.m > .02 && !CALM ? MAG.m : 0;
   const D = clamp(y / (H * .8)), R = Math.min(105, W * .11), drift = si < 0 && !CALM, live = !!introT, since = now - stageT; let gone = false;

@@ -1055,3 +1055,7 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 #uniSw i, #uniSw button.on i { box-shadow: none; }
 #uniSw i { opacity: calc(.42 + (var(--s, 1) - 1) * .5); transition: transform .18s ease-out, opacity .2s; }
 #uniSw button.on i, #uniSw button:focus-visible i { opacity: 1; }
+
+/* the nav highlight is a single blob that flows between the links */
+.vnav-blob { position: absolute; top: 4px; bottom: 4px; left: 0; right: 100%; z-index: 0; border-radius: 999px; background: rgb(var(--ink)); opacity: 0; pointer-events: none; transform-origin: center; }
+.vnav a { position: relative; z-index: 1; } .vnav a.on, .vnav a.on:hover { background: transparent; color: rgb(var(--bg)); transition: background .25s, color .3s .08s; }
