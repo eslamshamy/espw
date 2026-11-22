@@ -914,9 +914,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .roles-sw button { opacity: .78; } .roles-sw.picked button { opacity: .62; }
 .legal { margin-inline-start: auto; opacity: .85; } .legal a:hover { text-decoration: underline; }
 /* ---- the sound button ---- */
-#snd { position: relative; width: 34px; height: 34px; border: 1px solid rgb(var(--ink) / .3); border-radius: 50%; font-size: 14px; line-height: 1; opacity: .85; transition: opacity .2s, background .2s, color .2s; }
-#snd:hover { opacity: 1; } #snd.on { background: rgb(var(--hot)); border-color: rgb(var(--hot-t)); color: rgb(var(--bg)); opacity: 1; }
-#snd:not(.on)::after { content: ''; position: absolute; left: 7px; right: 7px; top: 50%; height: 1.5px; background: currentColor; transform: rotate(-35deg); }
 /* ---- native page-to-page transitions where the browser supports them (the column curtain stays as the fallback) ---- */
 @view-transition { navigation: auto; }
 ::view-transition-old(root) { animation: .26s ease both vtOut; } ::view-transition-new(root) { animation: .42s ease both vtIn; }
@@ -939,7 +936,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 /* ---- phones ---- */
 @media (max-width: 767px) {
   #nav { padding-inline: 14px; } .nav-r { gap: 6px; }
-  #snd { display: none; }                                   /* the sound switch moves into the menu */
   #theme { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px; } #theme #themeT { display: none; }
   #lang { width: 44px; height: 44px; } #menuBtn { min-height: 44px; padding-inline: 14px; }
   .menu-in a { font-size: clamp(34px, 10.2vw, 56px); } [lang=ar] .menu-in a { font-size: clamp(30px, 9.2vw, 52px); }
@@ -947,7 +943,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
   .menu-foot a, .menu-foot button { display: inline-flex; align-items: center; min-height: 44px; }
   .who, .hero-b { padding-bottom: env(safe-area-inset-bottom); }
 }
-#sndM { opacity: .85; } #sndM:hover { color: rgb(var(--yel)); }
 /* touch screens: everything you can tap is at least 44 px */
 @media (pointer: coarse) {
   .mark { padding: 14px 0; } .roles-sw button { padding: 15px 6px; } .roles-sw { margin: -15px 0; }
@@ -986,7 +981,11 @@ body[data-accent=research] { --hot-t: 138 98 0; } body[data-accent=design] { --h
 
 /* hovering a universe word: a quiet preview, no shake, no glitch.
    The word opens up and takes its universe's colour, the others step back, and a line in that colour draws under it. */
-body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none !important; }
+body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none; }
+/* arriving on a universe word: one tiny shake of the header and the hero, then still */
+@keyframes tinyshake { 0%, 100% { translate: 0 0; } 18% { translate: -1.2px .5px; } 36% { translate: 1.1px -.5px; } 54% { translate: -.7px .3px; } 72% { translate: .5px -.2px; } 88% { translate: -.2px 0; } }
+body.peek.shake #nav, body.peek.shake #hero { animation: tinyshake .32s linear; }
+@media (prefers-reduced-motion: reduce) { body.peek.shake #nav, body.peek.shake #hero { animation: none; } }
 .gl-h { animation: glide var(--gd, .7s) cubic-bezier(.45, 0, .2, 1) both; }   /* eases out and back: no jumps */
 @keyframes glide { 0%, 100% { translate: 0 0; text-shadow: 0 0 rgb(var(--red) / 0), 0 0 rgb(var(--blue) / 0); }
   45% { translate: var(--gx, .8px) var(--gy, 0); text-shadow: var(--gc, .7px) 0 rgb(var(--red) / .45), calc(var(--gc, .7px) * -1) 0 rgb(var(--blue) / .45); } }   /* the interface twitches while a universe is hovered */

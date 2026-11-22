@@ -37,29 +37,31 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
 const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
-const GLY = '01<>/{}[]=_;:#$*+', coding = new Map();
+const GLY = '01<>/{}[]=_;:#$*+', coding = new Map(); let recompiling = false;
+let shT = 0; const shake = () => { if (CALM) return; const b = document.body; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); clearTimeout(shT); shT = setTimeout(() => b.classList.remove('shake'), 340); };
 /* hovering a universe: nothing moves; now and then a label's letters run through code glyphs, left to right, and come back */
 function hoverGlitch(on, now) { clearInterval(hg);
   if (now) coding.forEach((o, el) => { clearInterval(el._gl); el._gl = 0; if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = o; coding.delete(el); });   /* the switch reads the real text, so restore it at once */
   if (!on || CALM) return;
-  const pool = $$('#nav a, .hero-b > span:not(#rolesSw):not(.scroll), .hero-b a, .hero-r span').filter(el => { const r = el.getBoundingClientRect();
+  const pool = $$('#nav a, .hero-b > span:not(#rolesSw), .hero-b a, .hero-r span, #rolesSw button').filter(el => { const r = el.getBoundingClientRect();
     return el.childNodes.length === 1 && el.firstChild.nodeType === 3 && el.textContent.trim().length > 1 && r.width && r.top < innerHeight && r.bottom > 0; });
-  const code = el => { if (el._gl) return; const t = el.firstChild, o = t.nodeValue, n = o.length; let i = -1; coding.set(el, o);
+  const code = el => { if (el._gl || recompiling) return;   /* never while the page is recompiling: it would save half-scrambled text as the original */
+    const t = el.firstChild, o = t.nodeValue, n = o.length; let i = -1; coding.set(el, o);
     el._gl = setInterval(() => { i++;
       if (i > n + 1) { clearInterval(el._gl); el._gl = 0; coding.delete(el); if (el.firstChild === t) t.nodeValue = o; return; }
       t.nodeValue = [...o].map((c, k) => c !== ' ' && k >= i - 2 && k <= i ? GLY[Math.random() * GLY.length | 0] : c).join(''); }, 34); };
   const tick = () => { if (Math.random() < .8) { const el = pool[Math.random() * pool.length | 0]; if (el) code(el); } };
   tick(); hg = setInterval(tick, 300); }
-function glitch(w, first) { hoverGlitch(false, true); window.SND && SND.glitch(); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
+function glitch(w, first) { hoverGlitch(false, true); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
   /* 1. the text on screen corrupts into code and decodes again, word by word, as if the page were being recompiled */
   const nodes = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.nodeValue.trim(), el = n.parentElement;
     if (t.length < 2 || t.length > 42 || !el || el.closest('script, style, canvas, #pg, #pre, #glog, svg, #loader, #curtain, #rd, #toast, #menu')) return NodeFilter.FILTER_REJECT;
     const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
-  const run = () => { nodes.length = 0; while (tw.nextNode() && nodes.length < 90) nodes.push({ n: tw.currentNode, o: tw.currentNode.nodeValue, d: Math.random() * .35 });
+  const run = () => { recompiling = true; nodes.length = 0; while (tw.nextNode() && nodes.length < 90) nodes.push({ n: tw.currentNode, o: tw.currentNode.nodeValue, d: Math.random() * .35 });
     const t0 = performance.now(), D = 620;
     (function f(now) { const p = Math.min(1, (now - t0) / D);
       nodes.forEach(q => { if (!q.n.isConnected) return; const k = (p - q.d) / .55, s = q.o; q.n.nodeValue = k >= 1 ? s : [...s].map((c, i) => c === ' ' || k > i / s.length ? c : GL[Math.random() * GL.length | 0]).join(''); });
-      if (p < 1) requestAnimationFrame(f); else nodes.forEach(q => { if (q.n.isConnected) q.n.nodeValue = q.o; }); })(t0); };
+      if (p < 1) requestAnimationFrame(f); else { nodes.forEach(q => { if (q.n.isConnected) q.n.nodeValue = q.o; }); recompiling = false; } })(t0); };
   /* 2. a few elements twitch a pixel with a thin colour fringe */
   const pool = $$('#nav a, #nav button, .hero-b span, .hero-b a, h1, h2, h3, .mono').filter(el => { const r = el.getBoundingClientRect(); return r.width && r.top < innerHeight && r.bottom > 0; });
   let ticks = 0; const jit = setInterval(() => { $$('.gl-j').forEach(el => el.classList.remove('gl-j')); if (++ticks > 7) return clearInterval(jit);
@@ -98,7 +100,7 @@ function render() {
 
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
-  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
+  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); shake(); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
     b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
   const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>

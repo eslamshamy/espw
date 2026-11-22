@@ -34,7 +34,7 @@ function lay() { const n = POSTS.length, s = rtl() ? -1 : 1;
     b.style.transform = k < 0 ? `translate3d(${s * -130}%, 8%, 0) rotate(${s * -14}deg)` : `translate3d(${s * k * 34}px, ${-k * 22}px, 0) rotate(${s * k * 3.2}deg) scale(${1 - k * .055})`;
     b.style.opacity = k < 0 ? 0 : k > 3 ? 0 : 1 - k * .14; b.style.pointerEvents = k < 0 || k > 3 ? 'none' : ''; });
   $('#dCnt').textContent = pad(cur + 1) + ' / ' + pad(n); $('#dPrev').disabled = cur === 0; $('#dNext').disabled = cur === n - 1; }
-const go = i => { const n = clamp(i, 0, POSTS.length - 1); if (n !== cur && window.SND) SND.flip(); cur = n; lay(); };
+const go = i => { const n = clamp(i, 0, POSTS.length - 1); cur = n; lay(); };
 $('#dPrev').addEventListener('click', () => go(cur - 1)); $('#dNext').addEventListener('click', () => go(cur + 1));
 let wl = 0; deck.addEventListener('wheel', e => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; const d = e.deltaX; if (Math.abs(d) < 12) return; e.preventDefault();
   const now = performance.now(); if (now - wl < 420) return; wl = now; go(cur + (d > 0 ? 1 : -1)); }, { passive: false });
