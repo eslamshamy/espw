@@ -238,8 +238,9 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
 
   /* the real 3310: the model is in metres, lying on its back with the top towards -z; stand it up and scale it to the scene */
   model(T3, root, part, mat, tex) { const S = 29.3, g = new T3.Group(); this.focusY = .68; g.rotation.x = Math.PI / 2; g.scale.setScalar(S); g.position.set(0, -.0805 * S, -.015 * S); this.dev.add(g);
-    const M = { housing: new T3.MeshPhysicalMaterial({ color: '#29324a', roughness: .3, metalness: .08, clearcoat: 1, clearcoatRoughness: .08, reflectivity: .6 }), face: mat('#c4c9cd', { roughness: .28, metalness: .35 }), trim: mat('#121212', { roughness: .45 }), chrome: mat('#d6dadd', { metalness: .85, roughness: .22 }),
-      gold: mat('#c9952b', { metalness: .9, roughness: .3 }), frame: mat('#1b1d20'), key: mat('#e4e7ea', { roughness: .22, metalness: .25 }), nav: mat('#eceef0', { roughness: .2, metalness: .25 }), side: mat('#c2c7cc', { roughness: .26, metalness: .3 }) };
+    /* almost matte, like the real phone's soft-touch plastic: no clear coat, rough keys, only a faint sheen on the chrome */
+    const M = { housing: mat('#29324a', { roughness: .84, metalness: .02 }), face: mat('#c4c9cd', { roughness: .66, metalness: .12 }), trim: mat('#121212', { roughness: .8 }), chrome: mat('#d6dadd', { metalness: .55, roughness: .5 }),
+      gold: mat('#c9952b', { metalness: .6, roughness: .55 }), frame: mat('#1b1d20', { roughness: .85 }), key: mat('#e4e7ea', { roughness: .7, metalness: .04 }), nav: mat('#eceef0', { roughness: .66, metalness: .04 }), side: mat('#c2c7cc', { roughness: .7, metalness: .06 }) };
     M.backbadge = M.trim;
     const lc = document.createElement('canvas'); lc.width = 520; lc.height = 300; this.lx = lc.getContext('2d'); this.ltex = new T3.CanvasTexture(lc); this.ltex.anisotropy = 4; M.lens = new T3.MeshBasicMaterial({ map: this.ltex });
     const OFF = { housing: -2.6, gold: -2.6, backbadge: -2.6, frame: -.25, face: 1.1, trim: 1.1, lens: 1.75, chrome: 2.2 }, KEY = { star: '*', hash: '#' };
