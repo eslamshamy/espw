@@ -321,7 +321,7 @@ for hp in all_html:
         attrs = ''.join(' %s%s' % (k, '="%s"' % esc(v) if v != '' else '') for k, v in (AN.get('attrs') or {}).items())
         t = t.replace('</head>', '<script src="%s"%s></script>\n</head>' % (esc(AN['src']), attrs), 1)
     def rep(m):
-        target = os.path.normpath(os.path.join(base, m.group(2)))
+        target = os.path.normpath(m.group(2)[1:] if m.group(2).startswith('/') else os.path.join(base, m.group(2)))   # root-relative addresses (the 404 page) resolve from the site root
         if m.group(2).endswith('pg-loader.js'): target = os.path.normpath(os.path.join(base, 'playground.js'))      # the loader passes this hash on to the playground it loads
         return '%s="%s?v=%s"' % (m.group(1), m.group(2), fhash(target)) if os.path.exists(target) else m.group(0)
     t = re.sub(r'(href|src)="([^"?]+)\?v=\d+"', rep, t)

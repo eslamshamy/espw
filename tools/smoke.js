@@ -25,12 +25,13 @@ const test = async (name, fn) => { if (only && !name.toLowerCase().includes(only
   try { await fn(); results.push([true, name]); console.log('  PASS  ' + name + '  (' + ((Date.now() - t) / 1000).toFixed(1) + 's)'); }
   catch (e) { results.push([false, name, e.message]); console.log('  FAIL  ' + name + '\n        ' + e.message.split('\n')[0]); } };
 /* a fresh page: collects errors and failed requests */
-const open = async (url, { w = 1280, h = 800, mobile = false, ls = {} } = {}) => {
+const NF = '/no-such-page/x?y=1';
+const open = async (url, { w = 1280, h = 800, mobile = false, ls = {}, expect404 = false } = {}) => {
   const ctx = await browser.createBrowserContext(), page = await ctx.newPage(); await page.setViewport({ width: w, height: h, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
   page.problems = []; page.ctx = ctx; await page.evaluateOnNewDocument(o => { for (const [k, v] of Object.entries(o)) localStorage.setItem(k, v); }, ls);
   page.on('pageerror', e => page.problems.push('page error: ' + e.message.split('\n')[0]));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.problems.push('console error: ' + m.text().slice(0, 140)); });
-  page.on('response', r => { if (r.status() >= 400) { const u = r.url().replace(base, ''); if (/^\/(img\/|assets\/Eslam-ElShamy-CV)/.test(u)) warnings.add(r.status() + ' ' + u); else page.problems.push(r.status() + ' ' + u); } });
+  page.on('response', r => { if (r.status() >= 400) { const u = r.url().replace(base, ''); if (expect404 && r.url() === base + url) return; if (/^\/(img\/|assets\/Eslam-ElShamy-CV)/.test(u)) warnings.add(r.status() + ' ' + u); else page.problems.push(r.status() + ' ' + u); } });
   await page.goto(base + url, { waitUntil: 'load' }); await page.waitForFunction(() => document.body && !document.body.classList.contains('loading'), { timeout: 30000 }).catch(() => {}); await sleep(600); return page; };
 const done = async page => { const p = page.problems.slice(); await page.ctx.close(); return p; };
 const answer = async page => { await page.evaluate(() => { const a = document.querySelector('#pre [data-w=all]'); if (a) a.click(); }); await sleep(1600); };
@@ -43,13 +44,24 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
   console.log('Smoke tests on ' + path.relative(process.cwd(), root) + '  (' + (await browser.version()) + ')\n');
 
-  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/work/imet/', '/ar/work/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', '/404.html'].filter(Boolean);
-  for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
+  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/work/imet/', '/ar/work/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', NF].filter(Boolean);
+  for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u, { expect404: u === NF }); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
 
-  await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES.filter(x => x !== '/404.html')) { const p = await open(u);
+  await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES) { const p = await open(u, { expect404: u === NF });
     const r = await p.evaluate(() => ({ csp: !!document.querySelector('meta[http-equiv="Content-Security-Policy"]'), h1: document.querySelectorAll('h1').length, lang: document.documentElement.lang, noAlt: [...document.images].filter(i => !i.hasAttribute('alt')).length,
       inline: [...document.scripts].filter(s => !s.src && s.type !== 'application/ld+json').length, nameless: [...document.querySelectorAll('button, a[href]')].filter(e => !(e.textContent.trim() || e.getAttribute('aria-label') || e.title)).length }));
     await p.ctx.close(); ok(r.csp && r.h1 === 1 && r.lang && !r.noAlt && !r.inline && !r.nameless, u + ' ' + JSON.stringify(r)); } });
+
+  await test('404 page: says "Page not found", shows the requested address, the shapes can be thrown and rearranged', async () => { const p = await open(NF, { expect404: true });
+    ok(/^Page not found/.test(await p.title()), 'title: ' + await p.title()); ok(/page\s+not\s+found/i.test(await p.$eval('h1', e => e.textContent)), 'no heading'); ok((await p.$eval('#path', e => e.textContent)).includes('/no-such-page/x?y=1'), 'address not shown');
+    ok((await p.$$('#links a')).length === 7, 'expected 7 links'); const pos = () => p.$$eval('.sh', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }));
+    const a = await pos(); ok(a.length === 6, 'expected 6 shapes');
+    await p.mouse.move(a[0][0], a[0][1]); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(a[0][0] - 20 * i, a[0][1] + 8 * i); await sleep(16); } await p.mouse.up(); await sleep(700);
+    const b = await pos(); ok(Math.abs(b[0][0] - a[0][0]) > 60, 'the dragged shape did not move: ' + a[0] + ' -> ' + b[0]);
+    await p.mouse.click(40, 780); await sleep(80); await p.mouse.click(40, 780); await sleep(1500); const c = await pos(); ok(c.filter((q, i) => Math.abs(q[0] - b[i][0]) + Math.abs(q[1] - b[i][1]) > 30).length >= 4, 'double click did not rearrange');
+    await done(p); const q = await open(NF, { expect404: true, ls: { lang: 'ar' } }); ok(await q.evaluate(() => document.documentElement.dir === 'rtl' && document.querySelector('h1').textContent.includes('\u0627\u0644\u0635\u0641\u062d\u0629')), 'Arabic version'); const bad = await done(q); ok(!bad.length, bad.join(' | ')); });
+
+  await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), document.getElementById('experience').offsetTop]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); ok(!(await p.evaluate(() => document.body.classList.contains('pre'))), 'the question screen was shown'); await done(p); });
 
   await test('intro: the question screen goes away when you pick "everything"', async () => { const p = await open('/'); ok(await p.$('#pre'), 'no question screen'); await answer(p); ok(!(await p.$('#pre')), 'question still showing'); ok((await done(p)).length === 0, 'errors'); });
 

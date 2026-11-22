@@ -17,7 +17,7 @@ const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WHO = ['all', 'architecture', 'design', 'research']; let who = 'all';
 let asked = false;
 try { const q = new URLSearchParams(location.search).get('for'); if (WHO.includes(q)) localStorage.setItem('for', q); const s = localStorage.getItem('for'); if (WHO.includes(s)) { who = s; asked = true; } } catch (e) { asked = true; }
-if (/^#blog\//.test(location.hash)) asked = true;
+if (/^#(blog\/|(work|experience|research|blog|about|contact)$)/.test(location.hash)) asked = true;   /* a link to a section skips the question */
 if (!asked) document.body.classList.add('pre');
 document.body.dataset.accent = who;   /* a universe only changes the accent colour */
 const LEAD = { architecture: ['bahrain', 'murrine', 'biomorphic', 'mosque', 'newhope'], design: ['bauhausifier', 'rajhi', 'compredict', 'logos', 'misaha'], research: ['imet', 'memory', 'newlands', 'bahrain', 'newhope'] };
@@ -240,6 +240,8 @@ let secLast = { i: 0, t: -9999 };
 const secGo = d => { const base = performance.now() - secLast.t < 1100 ? secLast.i : secNow(), i = clamp(base + d, 0, SECS.length - 1);   /* quick repeated presses add up, even while the page is still gliding */
   secLast = { i, t: performance.now() }; scrollTo({ top: secDest(SECS[i]), behavior: 'smooth' }); };
 window.SECNAV = { go: secGo };
+/* /#experience, /#blog ... open straight at that section once the page is ready (shared links, the 404 page's shortcuts) */
+{ const el = SECS.find(x => x.id === location.hash.slice(1)); if (el && el.id !== 'hero') { const t = setInterval(() => { if (document.body.classList.contains('ready')) { clearInterval(t); setTimeout(() => scrollTo({ top: secDest(el), behavior: 'instant' }), 350); } }, 100); } }
 const blogShown = () => { const r = $('#blog').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
 /* left / right arrows: previous / next section (mirrored in Arabic). Inside the project reel they step through the projects first and carry on into the next
    section at either end; in the blog the same happens with the booklets (blog.js) */
