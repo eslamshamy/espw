@@ -104,7 +104,7 @@ function render() {
 
   /* the universe switch: four dots in the header (and a labelled row in the phone menu), usable from anywhere on the page */
   [['#uniSw', false], ['#menuUni', true]].forEach(([sel, lab]) => { const el = $(sel); if (!el) return;
-    el.innerHTML = WHO.map((k, i) => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" aria-label="${T('who')[k]}" title="${T('who')[k]}  ·  ${i + 1}"><i></i>${lab ? `<span>${T('who')[k]}</span>` : ''}</button>`).join('');
+    el.innerHTML = WHO.map((k, i) => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" aria-label="${T('who')[k]}"${lab ? '' : ' data-tip="verse"'}><i></i>${lab ? `<span>${T('who')[k]}</span>` : ''}</button>`).join('');
     $$('button', el).forEach(b => b.addEventListener('click', e => { if (b.dataset.w !== who) jump(b.dataset.w, e); })); });
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
@@ -512,6 +512,18 @@ function frame(now) {
 requestAnimationFrame(frame);
 addEventListener('load', () => { measure(); buildTargets(false); });
 document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
+
+/* a tiny info bubble under whatever carries data-tip (the language and sheet buttons, the universe dots, the logo, the CV) */
+const tip = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'tip', className: 'mono' })); tip.setAttribute('role', 'tooltip');
+let tipT = 0, tipEl = null;
+const tipText = el => { const k = el.dataset.tip; if (k === 'verse') return `${T('verse')[el.dataset.w]}  ·  ${WHO.indexOf(el.dataset.w) + 1}`; if (k === 'theme') return T(root.classList.contains('blue') ? 'tipPaper' : 'tipBlue'); return T(k) || ''; };
+const tipShow = el => { tip.textContent = tipText(el); const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+  tip.style.left = clamp(r.left + r.width / 2, w / 2 + 8, innerWidth - w / 2 - 8) + 'px'; tip.style.top = (r.bottom + 8) + 'px'; tip.classList.add('on'); };
+const tipHide = () => { clearTimeout(tipT); tip.classList.remove('on'); tipEl = null; };
+document.addEventListener('pointerover', e => { if (!fine) return; const el = e.target.closest && e.target.closest('[data-tip]'); if (el === tipEl) return; clearTimeout(tipT); tip.classList.remove('on'); tipEl = el; if (el) tipT = setTimeout(() => tipShow(el), 260); });
+document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && el.matches(':focus-visible')) { tipEl = el; tipShow(el); } });
+document.addEventListener('focusout', tipHide); addEventListener('scroll', tipHide, { passive: true });
+document.addEventListener('pointerdown', () => { if (tipEl) { const el = tipEl; tipHide(); tipEl = el; setTimeout(() => { if (tipEl === el && el.isConnected && el.matches(':hover')) tipShow(el); }, 500); } });   /* after a click, the bubble comes back with the new wording */
 
 /* keyboard: 1 everything, 2 architect, 3 designer, 4 researcher (not while typing, nor in the playground or a post) */
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target;

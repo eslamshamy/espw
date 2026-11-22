@@ -1043,3 +1043,15 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 #flyW { position: fixed; inset: 0; z-index: 801; pointer-events: none; }
 #flyW span { position: absolute; top: 0; left: 0; display: grid; place-items: center; overflow: hidden; white-space: nowrap; visibility: hidden; will-change: transform; }
 #uniSw button { transition: opacity .25s; }
+
+/* the info bubble */
+#tip { position: fixed; top: 0; left: 0; z-index: 950; pointer-events: none; padding: 6px 9px 5px; border-radius: 7px; background: rgb(var(--ink)); color: rgb(var(--bg));
+  font-size: 10px; letter-spacing: .07em; text-transform: uppercase; white-space: nowrap; opacity: 0; transform: translate(-50%, -3px); transition: opacity .18s, transform .22s cubic-bezier(.2, .7, .2, 1); }
+#tip::before { content: ''; position: absolute; left: 50%; top: -3px; width: 7px; height: 7px; margin-left: -3.5px; background: inherit; border-radius: 1px; transform: rotate(45deg); }
+#tip.on { opacity: 1; transform: translate(-50%, 0); }
+[lang=ar] #tip { font-family: 'Readex Pro', sans-serif; font-size: 11px; letter-spacing: 0; text-transform: none; }
+@media (hover: none), (pointer: coarse) { #tip { display: none; } }
+/* the dots, flat and clean: no rings or shadows; the others rest a little lighter and come up to full colour as they grow */
+#uniSw i, #uniSw button.on i { box-shadow: none; }
+#uniSw i { opacity: calc(.42 + (var(--s, 1) - 1) * .5); transition: transform .18s ease-out, opacity .2s; }
+#uniSw button.on i, #uniSw button:focus-visible i { opacity: 1; }
