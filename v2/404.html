@@ -25,8 +25,6 @@
 
   header { position: fixed; top: 0; left: 0; right: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 var(--pad); }
   .mark { font: 800 21px/1 'Archivo', sans-serif; letter-spacing: -.02em; } .mark span { color: rgb(var(--hot)); }
-  .home { display: inline-flex; align-items: center; min-height: 36px; padding: 0 15px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
-  .home:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
 
   /* the composition: five Bauhaus forms and a ring, sized from the shorter side of the window; the script moves them */
   .board { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
@@ -46,18 +44,18 @@
   [lang=ar] h1 { font-family: 'Readex Pro', 'Archivo', sans-serif; font-weight: 700; line-height: 1.12; letter-spacing: 0; font-size: clamp(44px, 9vw, 130px); }
   h1 span { display: block; } h1 span:last-child { color: rgb(var(--hot)); }
   .msg { max-width: 30ch; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.5; opacity: .8; }
-  .path { margin-top: 16px; opacity: .55; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-  .links a { padding: 9px 14px; border: 1px solid rgb(var(--ink) / .35); border-radius: 999px; transition: background .25s, color .25s, border-color .25s; }
-  .links a:hover, .links a:focus-visible { background: rgb(var(--ink)); color: rgb(var(--bg)); border-color: rgb(var(--ink)); }
+  .links a { padding: 13px 22px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
+  .links a:hover, .links a:focus-visible { background: rgb(var(--ink)); color: rgb(var(--bg)); }
+  .links a.primary { background: rgb(var(--ink)); color: rgb(var(--bg)); } .links a.primary:hover, .links a.primary:focus-visible { background: transparent; color: rgb(var(--ink)); }
   .hint { position: fixed; z-index: 3; left: 50%; bottom: 18px; transform: translateX(-50%); opacity: .55; pointer-events: none; white-space: nowrap; }
   [dir=rtl] main { left: auto; right: var(--pad); text-align: right; }
-  @media (pointer: coarse) { .links a, .home { min-height: 44px; display: inline-flex; align-items: center; } }
+  @media (pointer: coarse) { .links a { min-height: 44px; display: inline-flex; align-items: center; } }
   @media (max-width: 760px) { main { top: 84px; transform: none; max-width: calc(100% - 2 * var(--pad)); } h1 { font-size: clamp(46px, 17vw, 100px); } .hint { white-space: normal; text-align: center; width: calc(100% - 2 * var(--pad)); } }
 </style>
 </head>
 <body>
-<header><a class="mark" href="/" dir="ltr" aria-label="Home">E<span>/</span>S</a><a class="home mono" href="/" id="homeBtn">← Home</a></header>
+<header><a class="mark" href="/" dir="ltr" aria-label="Home">E<span>/</span>S</a></header>
 <div class="board" id="board" aria-hidden="true">
   <i class="sh" data-k="circle" style="--x:74;--y:36"></i><i class="sh" data-k="square" style="--x:60;--y:70"></i><i class="sh" data-k="tri" style="--x:88;--y:72"></i><i class="sh" data-k="half" style="--x:87;--y:16"></i><i class="sh" data-k="bar" style="--x:64;--y:13"></i><i class="sh" data-k="ring" style="--x:55;--y:32"></i>
 </div>
@@ -65,9 +63,8 @@
   <p class="mono code" id="code">Error 404</p>
   <h1 id="title"><span>Page</span> <span>not</span> <span>found</span></h1>
   <p class="msg" id="msg">The page you’re looking for doesn’t exist or may have moved.</p>
-  <p class="mono path" id="path"></p>
-  <nav class="links mono" id="links" aria-label="Try one of these instead">
-    <a href="/">Home</a><a href="/projects.html">All projects</a><a href="/#experience">Experience</a><a href="/#research">Research</a><a href="/#blog">Blog</a><a href="/#about">About</a><a href="/#contact">Contact</a>
+  <nav class="links mono" id="links" aria-label="Where to next">
+    <a href="/">Home</a><a class="primary" href="/#contact">Send me a message</a>
   </nav>
 </main>
 <p class="hint mono" id="hint">Drag the shapes · double click to rearrange</p>

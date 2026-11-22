@@ -52,9 +52,9 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
       inline: [...document.scripts].filter(s => !s.src && s.type !== 'application/ld+json').length, nameless: [...document.querySelectorAll('button, a[href]')].filter(e => !(e.textContent.trim() || e.getAttribute('aria-label') || e.title)).length }));
     await p.ctx.close(); ok(r.csp && r.h1 === 1 && r.lang && !r.noAlt && !r.inline && !r.nameless, u + ' ' + JSON.stringify(r)); } });
 
-  await test('404 page: says "Page not found", shows the requested address, the shapes can be thrown and rearranged', async () => { const p = await open(NF, { expect404: true });
-    ok(/^Page not found/.test(await p.title()), 'title: ' + await p.title()); ok(/page\s+not\s+found/i.test(await p.$eval('h1', e => e.textContent)), 'no heading'); ok((await p.$eval('#path', e => e.textContent)).includes('/no-such-page/x?y=1'), 'address not shown');
-    ok((await p.$$('#links a')).length === 7, 'expected 7 links'); const pos = () => p.$$eval('.sh', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }));
+  await test('404 page: says "Page not found", offers Home and "Send me a message", the shapes can be thrown and rearranged', async () => { const p = await open(NF, { expect404: true });
+    ok(/^Page not found/.test(await p.title()), 'title: ' + await p.title()); ok(/page\s+not\s+found/i.test(await p.$eval('h1', e => e.textContent)), 'no heading'); ok(!(await p.$('#path, #homeBtn')), 'the extra address line or top-right button is still there');
+    const L = await p.$$eval('#links a', as => as.map(a => a.textContent.trim() + ' > ' + a.getAttribute('href'))); ok(L.length === 2 && /^Home/.test(L[0]) && /^Send me a message > \/#contact$/.test(L[1]), 'links: ' + L.join(' | ')); const pos = () => p.$$eval('.sh', els => els.map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]; }));
     const a = await pos(); ok(a.length === 6, 'expected 6 shapes');
     await p.mouse.move(a[0][0], a[0][1]); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(a[0][0] - 20 * i, a[0][1] + 8 * i); await sleep(16); } await p.mouse.up(); await sleep(700);
     const b = await pos(); ok(Math.abs(b[0][0] - a[0][0]) > 60, 'the dragged shape did not move: ' + a[0] + ' -> ' + b[0]);

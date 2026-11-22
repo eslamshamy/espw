@@ -9,15 +9,13 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 let ar = /^\/ar(\/|$)/.test(location.pathname);
 try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); if (localStorage.getItem('lang') === 'ar') ar = true;
   const acc = { architecture: '22 132 92', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
-const base = ar ? '/ar/' : '/', REQ = ar ? 'العنوان المطلوب' : 'Requested';
+const base = ar ? '/ar/' : '/';
 if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة — إسلام الشامي';
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
-  $('hint').textContent = 'اسحب الأشكال · انقر مرتين لإعادة ترتيبها'; $('homeBtn').textContent = 'الرئيسية →'; $('links').setAttribute('aria-label', 'جرّب أحد هذه الروابط'); }
-const names = ar ? ['الرئيسية', 'كل المشاريع', 'الخبرة', 'الأبحاث', 'المدونة', 'نبذة', 'تواصل'] : null;
-[...$('links').children].forEach((a, i) => { a.href = [base, base + 'projects.html', base + '#experience', base + '#research', base + '#blog', base + '#about', base + '#contact'][i]; if (names) a.textContent = names[i]; });
-$('homeBtn').href = base; document.querySelector('.mark').href = base;
-{ const p = (location.pathname + location.search).slice(0, 90), bdi = document.createElement('bdi'); bdi.dir = 'ltr'; bdi.textContent = p;   /* shown as plain text, never as markup */
-  $('path').append(REQ + ': ', bdi); }
+  $('hint').textContent = 'اسحب الأشكال · انقر مرتين لإعادة ترتيبها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
+const names = ar ? ['الرئيسية', 'أرسل لي رسالة'] : null;
+[...$('links').children].forEach((a, i) => { a.href = [base, base + '#contact'][i]; if (names) a.textContent = names[i]; });
+document.querySelector('.mark').href = base;
 
 /* ---- the shapes ---- */
 const board = $('board'), W0 = () => innerWidth, H0 = () => innerHeight;
