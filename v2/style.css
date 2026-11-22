@@ -1007,3 +1007,16 @@ body.peek #nav, body.peek #hero { animation: tinyshake .4s linear infinite; }
 .pg-ver button:hover { opacity: 1; } .pg-ver button.on { background: rgb(var(--bg)); color: rgb(var(--ink)); opacity: 1; }
 #pg.v2 .pg-body { grid-template-columns: 1fr; } #pg.v2 .pg-tabs { display: none; }
 @media (max-width: 767px) { .pg-h { flex-wrap: wrap; } .pg-h { gap: 14px 20px; } .pg-h > div:first-child { flex: 1 1 calc(100% - 80px); min-width: 0; } #pgClose { order: 2; flex: none; } .pg-ver { order: 3; margin: 0; } #pg.v2 .pg-body { grid-template-rows: 1fr; } }
+
+/* the general sheet is blue, the architect's world green */
+:root { --grn: 22 132 92; }
+body[data-accent=architecture] { --hot: var(--grn); --hot-t: 16 110 74; }
+:root.blue body[data-accent=architecture] { --hot: 120 230 170; --hot-t: 120 230 170; }
+.pre-o[data-w=architecture] { --u: var(--grn); }
+.roles-sw button[data-w=architecture] { --u: 16 110 74; } :root.blue .roles-sw button[data-w=architecture] { --u: 120 230 170; }
+/* hovering a world: the cursor takes its colour */
+body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --cur: var(--red); } body[data-peek=research] { --cur: var(--yel); }
+:root.blue body[data-peek=architecture] { --cur: 120 230 170; } :root.blue body[data-peek=design] { --cur: 255 150 130; }
+#cur span { background: rgb(var(--cur, var(--hot))); } #cur.link span { background: rgb(var(--cur, var(--hot)) / .5); }
+/* flying on its own: a slightly larger, softer dot */
+#cur.fly span { width: 14px; height: 14px; border-radius: 50%; }

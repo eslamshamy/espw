@@ -37,8 +37,8 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
 const PEEK = { w: '', m: 0, k: '' };
-/* each universe's three halftone inks: blues for the architect, print colours for the designer, yellows for the researcher */
-const PEEKS = { architecture: ['rgb(31,63,216)', 'rgb(112,150,238)', 'rgb(16,32,118)'], design: ['rgb(230,59,31)', 'rgb(242,185,15)', 'rgb(31,63,216)'], research: ['rgb(242,185,15)', 'rgb(222,142,18)', 'rgb(150,108,8)'] };
+/* each universe's three halftone inks: greens for the architect, print colours for the designer, yellows for the researcher */
+const PEEKS = { architecture: ['rgb(22,132,92)', 'rgb(96,190,140)', 'rgb(12,80,56)'], design: ['rgb(230,59,31)', 'rgb(242,185,15)', 'rgb(31,63,216)'], research: ['rgb(242,185,15)', 'rgb(222,142,18)', 'rgb(150,108,8)'] };
 const GLY = '01<>/{}[]=_;:#$*+', coding = new Map(); let recompiling = false;
 /* hovering a universe: nothing moves; now and then a label's letters run through code glyphs, left to right, and come back */
 function hoverGlitch(on, now) { clearInterval(hg);
@@ -101,7 +101,7 @@ function render() {
 
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
-  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
+  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
     b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
   const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>
@@ -161,7 +161,8 @@ function scramble(el, txt) { if (rtl()) return el.textContent = txt; clearInterv
 let W = innerWidth, H = innerHeight, px = W * .5, py = H * .4, cx = px, cy = py, moved = false;
 const cur = $('#cur'), curT = $('#curT'), chip = $('#chip'), hx = $('#xh .hx'), vx = $('#xh .vx'), xy = $('#xy');
 let chipX = 0, chipY = 0, chipR = 0;
-addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; moved = true; cur.classList.add('on');
+let realX = px, realY = py, lastMove = performance.now(), fly = 0;   /* after a few still seconds over the hero, the cursor flies a slow loop through the cloud */
+addEventListener('pointermove', e => { px = realX = e.clientX; py = realY = e.clientY; lastMove = performance.now(); fly = 0; moved = true; cur.classList.add('on'); cur.classList.remove('fly');
   const t = e.target.closest ? e.target : document.body, tag = t.closest('[data-cursor]'), row = t.closest('[data-chip]');
   cur.classList.toggle('tag', !!tag); if (tag) curT.textContent = T(dragging ? 'curDrag' : tag.dataset.cursor);
   cur.classList.toggle('link', !tag && !!t.closest('a, button, .xrow, input, textarea'));
@@ -440,6 +441,11 @@ function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000), k = 1 - Math.pow(.001, dt), t = now / 1000, y = scrollY, R = rtl(); last = now;
   vel = lerp(vel, y - ly, .2); ly = y;
 
+  if (fine && moved && !CALM && !PEEK.w && y < H * .5 && !document.body.classList.contains('menu') && !document.body.classList.contains('pg') && !document.body.classList.contains('reading')) {
+    const idle = now - lastMove - 3500;
+    if (idle > 0) { fly = Math.min(1, fly + dt / 1.6); const s = idle / 1000, e = fly * fly * (3 - 2 * fly);   /* eases out of the pointer's spot into the loop */
+      const ax = W * (.5 + .3 * Math.sin(s * .42) + .07 * Math.sin(s * 1.27 + 2)), ay = H * (.42 + .17 * Math.sin(s * .61 + 1) + .05 * Math.cos(s * 1.9));
+      px = realX + (ax - realX) * e; py = realY + (ay - realY) * e; if (!cur.classList.contains('fly')) { cur.classList.remove('link', 'tag'); cur.classList.add('fly'); } } }
   cx = lerp(cx, px, fine ? .3 : 1); cy = lerp(cy, py, fine ? .3 : 1);
   cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; hx.style.transform = `translate3d(0,${py}px,0)`; vx.style.transform = `translate3d(${px}px,0,0)`;
   xy.style.transform = `translate3d(${px + (px > W - 120 ? -96 : 14)}px,${py + (py > H - 40 ? -24 : 14)}px,0)`;
