@@ -36,9 +36,10 @@ function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout
 /* hovering a universe word: the interface hums, a couple of labels twitch a fraction of a pixel */
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
-const PEEK = { w: '', m: 0, k: '' }, PEEKC = { architecture: '31,63,216', design: '230,59,31', research: '242,185,15' };
+const PEEK = { w: '', m: 0, k: '' };
+/* each universe's three halftone inks: blues for the architect, print colours for the designer, yellows for the researcher */
+const PEEKS = { architecture: ['rgb(31,63,216)', 'rgb(112,150,238)', 'rgb(16,32,118)'], design: ['rgb(230,59,31)', 'rgb(242,185,15)', 'rgb(31,63,216)'], research: ['rgb(242,185,15)', 'rgb(222,142,18)', 'rgb(150,108,8)'] };
 const GLY = '01<>/{}[]=_;:#$*+', coding = new Map(); let recompiling = false;
-let shT = 0; const shake = () => { if (CALM) return; const b = document.body; b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); clearTimeout(shT); shT = setTimeout(() => b.classList.remove('shake'), 340); };
 /* hovering a universe: nothing moves; now and then a label's letters run through code glyphs, left to right, and come back */
 function hoverGlitch(on, now) { clearInterval(hg);
   if (now) coding.forEach((o, el) => { clearInterval(el._gl); el._gl = 0; if (el.firstChild && el.firstChild.nodeType === 3) el.firstChild.nodeValue = o; coding.delete(el); });   /* the switch reads the real text, so restore it at once */
@@ -100,7 +101,7 @@ function render() {
 
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
-  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); shake(); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
+  $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
     b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
   const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>
@@ -417,16 +418,11 @@ function drawPts(t, y) {
       if (p.a < .02) continue; pc.globalAlpha = p.a > .98 ? 1 : p.a;
       if (uni === 'design') { const c = p.cg ?? (p.cg = Math.random() * 12 | 0), z = dot * (.45 + 1.35 * Math.abs(p.ry) / 1.3); pc.fillStyle = c === 0 ? PRINT[0] : c === 1 ? PRINT[1] : c === 2 ? PRINT[2] : `rgb(${pass ? hot : ink})`;
         pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill(); }
-      else if (pm && pk === 'design') { const z = dot * (1 + .9 * pm * Math.abs(p.ry)); pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill(); }   /* print: round, varied dots */
-      else if (pm && pk === 'architecture') { const g = 14, sx = Math.round(p.x / g) * g, sy = Math.round(p.y / g) * g; pc.fillRect(p.x + (sx - p.x) * pm * .7, p.y + (sy - p.y) * pm * .7, dot, dot); }   /* drawing: dots settle onto a grid */
+      else if (pm) { /* hovering a universe: the dots turn into the designer's halftone, in that universe's own colours */
+        const c = p.cg ?? (p.cg = Math.random() * 12 | 0), zd = dot * (.45 + 1.35 * Math.abs(p.ry) / 1.3), z = dot + (zd - dot) * pm;
+        pc.beginPath(); pc.arc(p.x + z / 2, p.y + z / 2, z / 2, 0, 6.283); pc.fill();
+        if (c < 3) { const ga = pc.globalAlpha, fs = pc.fillStyle; pc.globalAlpha = ga * pm; pc.fillStyle = PEEKS[pk][c]; pc.fill(); pc.globalAlpha = ga; pc.fillStyle = fs; } }
       else pc.fillRect(p.x, p.y, dot, dot); } }
-  if (pm) { /* the preview's colour: one dot in five takes it on */
-    pc.fillStyle = `rgb(${PEEKC[pk]})`;
-    for (let i = 0; i < P.length; i += 5) { const p = P[i]; if (p.dead || p.a < .3) continue; pc.globalAlpha = p.a * pm * .9; pc.fillRect(p.x - .5, p.y - .5, dot + 1, dot + 1); }
-    if (pk === 'research') { /* research: a faint network draws itself between neighbours */
-      pc.globalAlpha = .28 * pm; pc.strokeStyle = `rgb(${ink})`; pc.lineWidth = .6; pc.beginPath(); const rr = 60 * 60;
-      for (let i = 0; i < P.length; i += 7) { const p = P[i], q = P[i + 23]; if (!q || p.dead || q.dead) continue; const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy < rr) { pc.moveTo(p.x, p.y); pc.lineTo(q.x, q.y); } } pc.stroke(); }
-    pc.globalAlpha = 1; }
   if (uni === 'research' && P.length) { /* a network: each dot reaches for a neighbour, and a few become nodes */
     pc.globalAlpha = .4; pc.strokeStyle = `rgb(${ink})`; pc.lineWidth = .7; pc.beginPath(); const L = P.length, rr = 64 * 64;
     for (let i = 0; i < L; i += 6) { const p = P[i]; if (p.dead || p.a < .3) continue; for (const j of [i + 19, i + 47]) { const q = P[j]; if (!q || q.dead) continue; const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy < rr) { pc.moveTo(p.x, p.y); pc.lineTo(q.x, q.y); } } }

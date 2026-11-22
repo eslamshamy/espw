@@ -982,10 +982,10 @@ body[data-accent=research] { --hot-t: 138 98 0; } body[data-accent=design] { --h
 /* hovering a universe word: a quiet preview, no shake, no glitch.
    The word opens up and takes its universe's colour, the others step back, and a line in that colour draws under it. */
 body.peek #nav, body.peek .hero-b, body.peek #pts { animation: none; }
-/* arriving on a universe word: one tiny shake of the header and the hero, then still */
+/* while a universe word is hovered, the header and the hero keep a tiny shake */
 @keyframes tinyshake { 0%, 100% { translate: 0 0; } 18% { translate: -1.2px .5px; } 36% { translate: 1.1px -.5px; } 54% { translate: -.7px .3px; } 72% { translate: .5px -.2px; } 88% { translate: -.2px 0; } }
-body.peek.shake #nav, body.peek.shake #hero { animation: tinyshake .32s linear; }
-@media (prefers-reduced-motion: reduce) { body.peek.shake #nav, body.peek.shake #hero { animation: none; } }
+body.peek #nav, body.peek #hero { animation: tinyshake .4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.peek #nav, body.peek #hero { animation: none; } }
 .gl-h { animation: glide var(--gd, .7s) cubic-bezier(.45, 0, .2, 1) both; }   /* eases out and back: no jumps */
 @keyframes glide { 0%, 100% { translate: 0 0; text-shadow: 0 0 rgb(var(--red) / 0), 0 0 rgb(var(--blue) / 0); }
   45% { translate: var(--gx, .8px) var(--gy, 0); text-shadow: var(--gc, .7px) 0 rgb(var(--red) / .45), calc(var(--gc, .7px) * -1) 0 rgb(var(--blue) / .45); } }   /* the interface twitches while a universe is hovered */
