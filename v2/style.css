@@ -1020,3 +1020,18 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 #cur span { background: rgb(var(--cur, var(--hot))); } #cur.link span { background: rgb(var(--cur, var(--hot)) / .5); }
 /* flying on its own: a slightly larger, softer dot */
 #cur.fly span { width: 14px; height: 14px; border-radius: 50%; }
+
+/* the universe switch */
+.uni-sw { display: inline-flex; align-items: center; gap: 0; }
+.uni-sw button, .menu-uni button { --c: var(--blue); } .uni-sw [data-w=architecture], .menu-uni [data-w=architecture] { --c: var(--grn); }
+.uni-sw [data-w=design], .menu-uni [data-w=design] { --c: var(--red); } .uni-sw [data-w=research], .menu-uni [data-w=research] { --c: var(--yel); }
+.uni-sw button { display: grid; place-items: center; width: 24px; height: 34px; }
+.uni-sw i, .menu-uni i { display: block; width: 9px; height: 9px; border-radius: 50%; background: rgb(var(--c)); box-shadow: 0 0 0 1px rgb(var(--ink) / .2); transition: transform .3s var(--io, ease), box-shadow .3s; }
+.uni-sw button:hover i, .uni-sw button:focus-visible i { transform: scale(1.35); }
+.uni-sw button.on i, .menu-uni button.on i { box-shadow: 0 0 0 2px rgb(var(--bg)), 0 0 0 3.5px rgb(var(--c)); }
+:root.blue .uni-sw [data-w=all] i, :root.blue .menu-uni [data-w=all] i { background: rgb(var(--ink)); }
+.menu-uni { display: none; }
+@media (max-width: 900px) { .uni-sw { display: none; }
+  .menu-uni { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+  .menu-uni button { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 14px; border: 1px solid rgb(var(--bg) / .3); border-radius: 999px; }
+  .menu-uni button.on { border-color: rgb(var(--c)); } }

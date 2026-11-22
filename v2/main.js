@@ -75,7 +75,10 @@ function glitch(w, first) { hoverGlitch(false, true); const b = document.body, G
     lg._i = setInterval(() => { lg.firstChild.textContent = cmd.slice(0, ++i); if (i >= cmd.length) { clearInterval(lg._i); setTimeout(() => lg.lastChild.textContent = ': Done;', 160); lg._t = setTimeout(() => lg.classList.remove('on'), 1700); } }, 18); }
   /* the swap itself happens at once, then the new page decodes into place */
   setWho(w); requestAnimationFrame(run); setTimeout(() => { shifting = false; }, 650); }
-function jump(w, e, first) { if (shifting) return; shifting = true; document.body.classList.remove('peek'); PEEK.w = '';
+let lastSw = 0;
+function jump(w, e, first) { const now = performance.now(), quick = !first && (shifting || now - lastSw < 1000); lastSw = now;
+  if (quick) { hoverGlitch(false, true); document.body.classList.remove('peek'); PEEK.w = ''; setWho(w); return; }   /* flicking between worlds: no glitch, just the new world at once */
+  if (shifting) return; shifting = true; document.body.classList.remove('peek'); PEEK.w = '';
   P.forEach(p => { const a = Math.random() * 6.283, f = 3 + Math.random() * 8; p.vx += Math.cos(a) * f; p.vy += Math.sin(a) * f; });   /* a gentle stir, not a burst */
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setWho(w); shifting = false; return; } glitch(w, first); }
 
@@ -99,6 +102,10 @@ function render() {
   $('#menuT').textContent = T(document.body.classList.contains('menu') ? 'close' : 'menu'); readCols();
   $('#mqIn').innerHTML = T('marquee').map(w => `<span>${w}</span><i>✕</i>`).join('').repeat(4); mqW = 0;
 
+  /* the universe switch: four dots in the header (and a labelled row in the phone menu), usable from anywhere on the page */
+  [['#uniSw', false], ['#menuUni', true]].forEach(([sel, lab]) => { const el = $(sel); if (!el) return;
+    el.innerHTML = WHO.map((k, i) => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" aria-label="${T('who')[k]}" title="${T('who')[k]}  ·  ${i}"><i></i>${lab ? `<span>${T('who')[k]}</span>` : ''}</button>`).join('');
+    $$('button', el).forEach(b => b.addEventListener('click', e => { if (b.dataset.w !== who) jump(b.dataset.w, e); })); });
   const rs = $('#rolesSw'); rs.classList.toggle('picked', who !== 'all');
   rs.innerHTML = WHO.slice(1).map(k => `<button type="button" data-w="${k}" class="${k === who ? 'on' : ''}" aria-pressed="${k === who}" title="${k === who ? T('swBack') : T('swTo')}">${T('rolesW')[k]}</button>`).join('<i>·</i>');
   $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
@@ -489,4 +496,11 @@ function frame(now) {
 requestAnimationFrame(frame);
 addEventListener('load', () => { measure(); buildTargets(false); });
 document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
+
+/* keyboard: 0 everything, 1 architect, 2 designer, 3 researcher (not while typing, nor in the playground or a post) */
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return; const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  const b = document.body; if (b.classList.contains('pg') || b.classList.contains('reading')) return;
+  const k = WHO[{ '0': 0, '1': 1, '2': 2, '3': 3 }[e.key]]; if (!k) return; e.preventDefault();
+  if ($('#pre')) return answer(k); if (k !== who) jump(k); });
 })();
