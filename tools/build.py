@@ -23,7 +23,7 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
 TODAY = datetime.date.today().isoformat()
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
-import check, blogfeed
+import check, blogfeed, legal
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
@@ -35,7 +35,9 @@ def node_json(file, expr):
     return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
 
 # ---------------- 0. content check
+legal_problems = legal.apply(SRC, CFG)          # Impressum + Datenschutz are written from the settings, so they match the site
 problems, notes = check.run(SRC)
+problems += legal_problems
 for m in problems: print('  PROBLEM ', m)
 for m in notes: print('  note    ', m)
 os.chdir(SRC)

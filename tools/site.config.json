@@ -3,5 +3,22 @@
   "formEndpoint": "",
   "formExtra": {},
   "analytics": null,
-  "blogFeed": ""
+  "blogFeed": "",
+  "legal": {
+    "name": "",
+    "street": "",
+    "zipCity": "",
+    "phone": "",
+    "vatId": "",
+    "professionalInfo": "",
+    "authority": "",
+    "hosting": "",
+    "modelCredit": "",
+    "formProvider": {
+      "name": "",
+      "country": "",
+      "url": ""
+    },
+    "analyticsText": ""
+  }
 }
