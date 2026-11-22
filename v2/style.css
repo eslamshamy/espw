@@ -1059,3 +1059,9 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 /* the nav highlight is a single blob that flows between the links */
 .vnav-blob { position: absolute; top: 4px; bottom: 4px; left: 0; right: 100%; z-index: 0; border-radius: 999px; background: rgb(var(--ink)); opacity: 0; pointer-events: none; transform-origin: center; }
 .vnav a { position: relative; z-index: 1; } .vnav a.on, .vnav a.on:hover { background: transparent; color: rgb(var(--bg)); transition: background .25s, color .3s .08s; }
+
+/* the highlight blob is moved by nav.js springs; the text colour follows how much of each link the blob covers (--o) */
+.vnav-blob { transition: opacity .3s; will-change: left, width, transform; }
+@supports (color: color-mix(in srgb, red, blue)) {
+  .vnav a, .vnav a.on, .vnav a.on:hover { color: color-mix(in srgb, rgb(var(--bg)) calc(var(--o, 0) * 100%), rgb(var(--ink))); transition: background .25s; }
+}
