@@ -30,9 +30,10 @@ except ImportError:
     Image = None; print('  note     Pillow is not installed (pip3 install pillow): share pictures, small image copies and Google Docs images are skipped')
 
 def node_json(file, expr):
-    code = open(file).read().replace('const ', 'var ')
+    code = open(file, encoding='utf-8').read().replace('const ', 'var ')
     js = "const vm=require('vm');const c={window:{},SCENES:{}};vm.createContext(c);vm.runInContext(%s+';',c);console.log(JSON.stringify(%s))" % (json.dumps(code), expr)
-    return json.loads(subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True).stdout)
+    # stdin, not -e: a command-line argument over 128 KB fails on Linux (case-data.js is bigger than that)
+    return json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
 
 # ---------------- 0. content check
 legal_problems = legal.apply(SRC, CFG)          # Impressum + Datenschutz are written from the settings, so they match the site

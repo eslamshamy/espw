@@ -3,9 +3,10 @@ Looks for the mistakes that are easy to make when you edit the data files, and s
 import os, re, json, subprocess, sys
 
 def node_eval(file, expr):
-    code = open(file).read().replace('const ', 'var ')
+    code = open(file, encoding='utf-8').read().replace('const ', 'var ')
     js = "const vm=require('vm');const c={window:{},SCENES:{}};vm.createContext(c);vm.runInContext(%s+';',c);console.log(JSON.stringify(%s))" % (json.dumps(code), expr)
-    r = subprocess.run(['node', '-e', js], capture_output=True, text=True)
+    # the code goes in through stdin: as a command-line argument it can exceed Linux's 128 KB limit per argument (case-data.js does)
+    r = subprocess.run(['node', '-'], input=js, capture_output=True, text=True, encoding='utf-8')
     if r.returncode or not r.stdout.strip(): print('  could not read %s: %s' % (file, (r.stderr.strip().splitlines() or ['?'])[-1][:120])); return None
     return json.loads(r.stdout)
 
