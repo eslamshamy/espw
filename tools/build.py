@@ -23,7 +23,7 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
 TODAY = datetime.date.today().isoformat()
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
-import check, blogfeed, legal
+import check, blogfeed, legal, mdposts
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
@@ -36,6 +36,8 @@ def node_json(file, expr):
     return json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
 
 # ---------------- 0. content check
+try: CFG['legal'] = json.load(open(os.path.join(ROOT, 'content', 'legal.json'), encoding='utf-8'))   # edited in Pages CMS
+except Exception as e: CFG.setdefault('legal', {}); print('  PROBLEM  content/legal.json: %s' % str(e)[:100])
 legal_problems = legal.apply(SRC, CFG)          # Impressum + Datenschutz are written from the settings, so they match the site
 problems, notes = check.run(SRC)
 problems += legal_problems
@@ -85,6 +87,14 @@ if CFG.get('blogFeed'):
             taken = {p['slug'] for p in docs}
             POSTS = docs + [p for p in POSTS if not p.get('draft') and p['slug'] not in taken]
         FEED_NOTE = '%d post(s) from Google Docs, %s' % (len(docs), FEED_NOTE)
+# Markdown posts (content/blog/*.md, written in Pages CMS): real posts, so they also push the draft placeholders aside
+MD, MD_NOTES = mdposts.load(os.path.join(ROOT, 'content', 'blog'), 'img/blog', Image, WRITTEN, TODAY)
+for m in MD_NOTES:
+    if m.startswith('PROBLEM'): problems.append(m[8:].strip())
+    else: print('  ' + m)
+if MD:
+    taken = {p['slug'] for p in MD}
+    POSTS = MD + [p for p in POSTS if p['slug'] not in taken and not p.get('draft')]
 POSTS.sort(key=lambda p: p['date'], reverse=True)
 
 # ---------------- share pictures (1200x630): the cover photo with the title set on it
@@ -121,6 +131,7 @@ def block(b, up, ar, raw):
     if k == 'h': return '<h2>%s</h2>' % esc(b[1] if isinstance(b[1], str) else pick(b[1]))
     if k == 'p': return '<p>%s</p>' % txt(b[1])
     if k == 'q': return '<blockquote>%s</blockquote>' % txt(b[1])
+    if k == 'ol': return '<ol>%s</ol>' % ''.join('<li>%s</li>' % (x if raw else esc(x)) for x in b[1])
     if k == 'ul': return '<ul>%s</ul>' % ''.join('<li>%s</li>' % (x if raw else esc(x)) for x in b[1])
     if k == 'img':
         cap = b[2] if isinstance(b[2], str) else pick(b[2])

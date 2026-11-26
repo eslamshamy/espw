@@ -54,7 +54,7 @@ function fill(i) { const p = POSTS[i]; let h = 0;
     <p class="mono rd-d"><span dir="ltr">:: ${fmt(p.date)}</span> · ${B(p.tag)}${p.mins ? ` · <span dir="ltr">${p.mins}</span> ${T('wMin')}` : ''}${p.draft ? ` · <b>${T('wDraft')}</b>` : ''}</p>
     <h1>${B(p.title)}</h1>
     <div class="rd-tl"><p class="mono">${T('wTldr')}</p><p>${B(p.tldr)}</p></div>
-    <div class="rd-body">${(rtl() && p.bodyAr ? p.bodyAr : p.body).map(b => b[0] === 'ul' ? `<ul>${b[1].map(li => `<li>${li}</li>`).join('')}</ul>` : b[0] === 'h' ? `<h2 id="s${++h}">${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
+    <div class="rd-body">${(rtl() && p.bodyAr ? p.bodyAr : p.body).map(b => b[0] === 'ul' || b[0] === 'ol' ? `<${b[0]}>${b[1].map(li => `<li>${li}</li>`).join('')}</${b[0]}>` : b[0] === 'h' ? `<h2 id="s${++h}">${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
       : b[0] === 'img' ? `<figure><img src="${b[1]}" alt="${String(B(b[2])).replace(/"/g, '&quot;')}" loading="lazy"><figcaption class="mono">${B(b[2])}</figcaption></figure>` : `<p>${B(b[1])}</p>`).join('')}</div>
     <nav class="rd-nav mono">${i > 0 ? `<a href="?p=${POSTS[i - 1].slug}" data-i="${i - 1}">${rtl() ? '→' : '←'} ${B(POSTS[i - 1].title)}</a>` : '<span></span>'}${i < POSTS.length - 1 ? `<a href="?p=${POSTS[i + 1].slug}" data-i="${i + 1}">${B(POSTS[i + 1].title)} ${rtl() ? '←' : '→'}</a>` : ''}</nav>`;
   $('#rdTocL').innerHTML = $$('h2', sheet).map((x, k) => `<li><a href="#${x.id}"><span dir="ltr">${pad(k + 1)}</span> ${x.textContent}</a></li>`).join('');

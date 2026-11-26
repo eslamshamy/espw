@@ -100,7 +100,7 @@ Security headers and caching come from the `_headers` file, which Cloudflare rea
 Make a free Netlify account → **Add new site → Import an existing project → GitHub** and pick the repository. It reads `netlify.toml` itself, so nothing needs filling in. Note that Netlify's free plan may show a “Powered by Netlify” badge on new sites.
 ## Impressum and Datenschutz
 
-Both pages are written by the build from the `legal` block in `tools/site.config.json` and from the settings that change what the site does
+Both pages are written by the build from the details in `content/legal.json` and from the settings that change what the site does
 (the form service, analytics, the hosting provider), so the text always matches the site. Edit the settings, not the pages. The wording itself is in
 `tools/lib/legal.py`. It is a careful starting point written for this site, not legal advice: have it checked.
 
@@ -136,7 +136,23 @@ To keep the stylesheet tidy, `python3 tools/prune-css.py` lists rules that can n
 
 ## Before publishing
 
-- Fill in the `legal` block in `tools/site.config.json` (see “Impressum and Datenschutz” below). Until name and address are filled in, both pages
+- Fill in the details in `content/legal.json` (see “Impressum and Datenschutz” below). Until name and address are filled in, both pages
   show [placeholders] and stay out of search engines.
 - Add the CV PDFs and the missing project images (`python3 tools/check.py` lists them).
 - Check the domain in `tools/site.config.json`.
+
+## Writing posts with Pages CMS (recommended)
+
+Posts are Markdown files in `content/blog/`, pictures in `content/media/`. Pages CMS is an editor on top of the GitHub repository:
+every save is a commit, and Cloudflare rebuilds the site by itself.
+
+1. Open https://app.pagescms.org and sign in with GitHub. Install its GitHub app on your account and open the `espw` repository.
+2. **Blog posts → Add an entry.** Fill title, date, summary, and set Status:
+   `published` (on the site), `draft` (on the site with a DRAFT stamp, hidden from search) or `hidden` (not on the site).
+3. The Arabic text goes in "Text (Arabic, Markdown)" as plain Markdown: `## heading`, `**bold**`, `> quote`, `- list`, `1. list`.
+4. Pictures: use the image button in the editor; they land in `content/media/` and are converted to small webp files by the build.
+5. Save. About a minute later the post is live. Mistakes show up in the Cloudflare build log as `PROBLEM` lines.
+
+Notes: the repository is public, so even `draft` and `hidden` posts can be read on GitHub. For private drafts keep the post text
+elsewhere until it is ready. `content/blog/_example.md` shows every supported element and is ignored by the build.
+The Google Docs feed still works if `blogFeed` is set, and both sources can be used together.

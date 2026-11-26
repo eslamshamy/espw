@@ -1,4 +1,4 @@
-"""Impressum and Datenschutz, written from tools/site.config.json ("legal") plus the settings that change what the site really does
+"""Impressum and Datenschutz, written from content/legal.json plus the settings that change what the site really does
 (hosting provider, contact-form service, analytics), so the text always matches the site.
 
 The two pages in v2/ keep their layout; the build replaces the text inside <article class="lg-body"> on every run.
@@ -96,7 +96,7 @@ def datenschutz(L, cfg):
 def problems(L, cfg):
     out = []
     miss = [k for k in ('name', 'street', 'zipCity') if not L.get(k)]
-    if miss: out.append('Impressum / Datenschutz: legal.%s empty in tools/site.config.json (the pages show [placeholders] and stay noindex)' % ' / legal.'.join(miss))
+    if miss: out.append('Impressum / Datenschutz: legal.%s empty in content/legal.json (the pages show [placeholders] and stay noindex)' % ' / legal.'.join(miss))
     if (L.get('hosting') or '').lower() not in HOSTS: out.append('Datenschutz: legal.hosting must be one of %s (it says which company hosts the site)' % ', '.join(HOSTS))
     if not L.get('modelCredit'): out.append('Impressum: legal.modelCredit empty (who made the Nokia 3310 3D model, and under which licence)')
     if cfg.get('formEndpoint') and not (L.get('formProvider') or {}).get('name'): out.append('Datenschutz: the form service is on, so legal.formProvider needs name, country and url')
@@ -109,7 +109,7 @@ def apply(src, cfg):
     L = cfg.get('legal') or {}; complete = all(L.get(k) for k in ('name', 'street', 'zipCity'))
     for fn, body in (('impressum.html', impressum(L)), ('datenschutz.html', datenschutz(L, cfg))):
         p = src + '/' + fn; t = open(p).read()
-        note = '' if complete else '<p class="lg-note mono">Not final yet: the details shown in square brackets come from tools/site.config.json. This page stays out of search engines until they are filled in.</p>\n'
+        note = '' if complete else '<p class="lg-note mono">Not final yet: the details shown in square brackets come from content/legal.json. This page stays out of search engines until they are filled in.</p>\n'
         t, n = re.subn(r'<article class="lg-body"[^>]*>.*?</article>', lambda m: '<article class="lg-body" lang="de">' + note + body + '</article>', t, flags=re.S); assert n == 1, fn
         has = '<meta name="robots" content="noindex">' in t
         if complete and has: t = t.replace('<meta name="robots" content="noindex">\n', '').replace('<meta name="robots" content="noindex">', '')
