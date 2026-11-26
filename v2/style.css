@@ -1008,5 +1008,5 @@ body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --c
 @media (prefers-reduced-motion: reduce) { .rd-sig i { animation: none; width: 140px; } }
 [lang=ar] .rd-refs h2 { letter-spacing: 0; text-transform: none; }
 
-.bk h2 { margin: 22px 0 10px; font-size: clamp(20px, 1.9vw, 28px); min-height: 0; } .bk-sub { margin: 0 0 auto; font-size: 13px; line-height: 1.4; opacity: .7; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.bk h2 { margin: 22px 0 12px; font-size: clamp(30px, calc(var(--bw) * .15), 50px); line-height: 1.02; letter-spacing: -.02em; font-weight: 700; min-height: 0; overflow-wrap: anywhere; } .bk-sub { margin: 0 0 auto; font-size: 13px; line-height: 1.4; opacity: .7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .wl b small { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.4; opacity: .6; }
