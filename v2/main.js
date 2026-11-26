@@ -15,10 +15,7 @@ const T = k => I18N[lang][k], rtl = () => lang === 'ar';
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- who is visiting: architecture, design or research (?for=… or the chooser on the intro) ---------- */
 const WHO = ['all', 'architecture', 'design', 'research']; let who = 'all';
-let asked = false;
-try { const q = new URLSearchParams(location.search).get('for'); if (WHO.includes(q)) localStorage.setItem('for', q); const s = localStorage.getItem('for'); if (WHO.includes(s)) { who = s; asked = true; } } catch (e) { asked = true; }
-if (/^#(blog\/|(work|experience|research|blog|about|contact)$)/.test(location.hash)) asked = true;   /* a link to a section skips the question */
-if (!asked) document.body.classList.add('pre');
+try { const q = new URLSearchParams(location.search).get('for'); if (WHO.includes(q)) localStorage.setItem('for', q); const s = localStorage.getItem('for'); if (WHO.includes(s)) who = s; } catch (e) {}
 document.body.dataset.accent = who;   /* a universe only changes the accent colour */
 const LEAD = { architecture: ['bahrain', 'murrine', 'biomorphic', 'mosque', 'newhope'], design: ['bauhausifier', 'rajhi', 'compredict', 'logos', 'misaha'], research: ['imet', 'memory', 'newlands', 'bahrain', 'newhope'] };
 let reel = [];
@@ -32,7 +29,6 @@ function setWho(w) { who = w; document.body.dataset.accent = w; try { localStora
 /* changing universe: one quiet glitch for all of them, inside the interface itself: the text recompiles, a few things twitch,
    a render line passes and a console line reports it */
 let shifting = false;
-function answer(w, e) { introT = performance.now(); jump(w, e, true); setTimeout(() => { document.body.classList.remove('pre'); const p = $('#pre'); p && p.remove(); }, 260); }
 /* hovering a universe word: the interface hums, a couple of labels twitch a fraction of a pixel */
 let hg = 0;
 /* hovering a universe word previews it: the dots lean toward that universe's way of drawing and take on its colour (eased in and out) */
@@ -56,7 +52,7 @@ function hoverGlitch(on, now) { clearInterval(hg);
 function glitch(w, first) { hoverGlitch(false, true); const b = document.body, GL = '01<>/{}[]=+*#_;:|$%&';
   /* 1. the text on screen corrupts into code and decodes again, word by word, as if the page were being recompiled */
   const nodes = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.nodeValue.trim(), el = n.parentElement;
-    if (t.length < 2 || t.length > 42 || !el || el.closest('script, style, canvas, #pg, #pre, #glog, svg, #loader, #curtain, #rd, #toast, #menu')) return NodeFilter.FILTER_REJECT;
+    if (t.length < 2 || t.length > 42 || !el || el.closest('script, style, canvas, #pg, #glog, svg, #loader, #curtain, #rd, #toast, #menu')) return NodeFilter.FILTER_REJECT;
     const r = el.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
   const run = () => { recompiling = true; nodes.length = 0; while (tw.nextNode() && nodes.length < 90) nodes.push({ n: tw.currentNode, o: tw.currentNode.nodeValue, d: Math.random() * .35 });
     const t0 = performance.now(), D = 620;
@@ -111,11 +107,6 @@ function render() {
   $$('button', rs).forEach(b => { const on = () => { PEEK.w = b.dataset.w; rs.dataset.peek = b.dataset.w; document.body.dataset.peek = b.dataset.w; document.body.classList.add('peek'); hoverGlitch(true); }, off = () => { PEEK.w = ''; rs.removeAttribute('data-peek'); document.body.removeAttribute('data-peek'); document.body.classList.remove('peek'); hoverGlitch(false); };
     b.addEventListener('pointerenter', on); b.addEventListener('focus', on); b.addEventListener('pointerleave', off); b.addEventListener('blur', off);
     b.addEventListener('click', e => jump(b.dataset.w === who ? 'all' : b.dataset.w, e)); });
-  const pre = $('#pre'); if (pre) { pre.innerHTML = `<div class="pre-in"><p class="mono pre-k">${T('preK')}</p><h2 class="pre-q">${T('preQ')}</h2>
-      <div class="pre-opts">${WHO.slice(1).map((k, i) => `<button type="button" class="pre-o" data-w="${k}"><span class="mono" dir="ltr">U-0${i + 1}</span><b>${T('rolesW')[k]}</b><small>${T('preO')[k]}</small><i class="pat"></i></button>`).join('')}</div>
-      <div class="pre-f mono"><button type="button" data-w="all">${T('preAll')}</button><span>${T('preHint')}</span><button type="button" class="pre-lang">${T('langBtn')}</button></div></div>`;
-    $$('[data-w]', pre).forEach(b => b.addEventListener('click', e => answer(b.dataset.w, e)));
-    $('.pre-lang', pre).addEventListener('click', () => $('#lang').click()); }
   const hud = $('#hud'), H = null;   /* the intro callouts are retired */ hud.innerHTML = H ? H.map((x, i) => `<div class="co c${i + 1}"><b class="mono">${x[0]}</b><span class="mono">${x[1]}</span><i class="ld"></i><i class="nd"></i></div>`).join('') : '';
   if (H) $$('.co span', hud).forEach((s, i) => setTimeout(() => scramble(s, H[i][1]), 500 + i * 180));
   const cvb = $('.cv-btn'), cvf = 'Eslam-ElShamy-CV' + (who === 'all' ? '' : '-' + who) + '.pdf'; cvb.href = 'assets/' + cvf; cvb.setAttribute('download', cvf);
@@ -156,7 +147,7 @@ const loader = $('#loader'), t0 = performance.now(), DUR = 1900; let introT = 0;
   const p = clamp((now - t0) / DUR), v = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
   $('#ldNum').textContent = pad(Math.round(v * 100), 3); $('#ldBar').style.transform = `scaleX(${v})`; $('#ldMsg').textContent = T('ldMsgs')[Math.min(3, Math.floor(v * 3.99))];
   if (now - t0 < DUR + 200) return requestAnimationFrame(tick);
-  loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = asked ? performance.now() : 0;
+  loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now();
 })(t0);
 
 /* ---------- text scramble (Latin only) ---------- */
@@ -572,5 +563,5 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
   if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
   const b = document.body; if (b.classList.contains('pg') || b.classList.contains('reading')) return;
   const k = SHORT && WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
-  if ($('#pre')) return answer(k); if (k !== who) jump(k); });
+  if (k !== who) jump(k); });
 })();

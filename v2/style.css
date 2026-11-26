@@ -689,32 +689,12 @@ body.printing main, body.printing #nav { animation: misreg .9s steps(9) both; }
 /* the case-study dial gets the same shift, at the scale of the section */
 
 /* v2.23 the question first, then a quiet switch in the intro's own words */
-body.pre { overflow: hidden; }
-#pre { position: fixed; inset: 0; z-index: 870; display: none; place-items: center; padding: 80px var(--pad) 40px; background: rgb(var(--bg)); }
-body.pre #pre { display: grid; }
-.pre-in { width: min(1200px, 100%); display: grid; gap: clamp(22px, 4vh, 44px); opacity: 0; transform: translateY(20px); transition: opacity 1s .3s, transform 1.2s var(--e) .3s; }
-.ready .pre-in { opacity: 1; transform: none; }
-.pre-k { opacity: .55; }
-.pre-q { font-size: clamp(34px, 6vw, 96px); line-height: .92; font-weight: 800; font-variation-settings: 'wdth' 75; text-transform: uppercase; letter-spacing: -.01em; }
-.pre-q em { font-style: normal; color: rgb(var(--hot-t)); }
-.pre-opts { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid rgb(var(--ink)); border-bottom: 1px solid rgb(var(--ink)); }
-.pre-o { --u: var(--blue); position: relative; display: grid; gap: 10px; align-content: start; padding: 22px 20px 28px; text-align: start; overflow: hidden; border-inline-start: 1px solid rgb(var(--ink) / .25); transition: color .35s; }
-.pre-o:first-child { border-inline-start: 0; }
-.pre-o[data-w=design] { --u: var(--red); } .pre-o[data-w=research] { --u: 22 132 92; }
-.pre-o > span { opacity: .55; } .pre-o b { position: relative; z-index: 1; font-size: clamp(30px, 4.4vw, 70px); line-height: 1; font-weight: 800; font-variation-settings: 'wdth' 80; text-transform: uppercase; transition: transform .6s var(--e), text-shadow .3s; }
-.pre-o small { position: relative; z-index: 1; font-size: 15px; opacity: .7; }
-.pre-o .pat { position: absolute; inset: 0; z-index: 0; opacity: 0; clip-path: inset(100% 0 0 0); transition: clip-path .7s var(--io), opacity .3s; }
-.pre-o[data-w=architecture] .pat { background: linear-gradient(rgb(var(--u) / .35) 1px, transparent 1px) 0 0 / 22px 22px, linear-gradient(90deg, rgb(var(--u) / .35) 1px, transparent 1px) 0 0 / 22px 22px; }
-.pre-o[data-w=design] .pat { background: radial-gradient(rgb(var(--u) / .55) 1.6px, transparent 2.2px) 0 0 / 11px 11px; }
-.pre-o[data-w=research] .pat { background: linear-gradient(transparent 25px, rgb(var(--u) / .4) 25px) 0 0 / 100% 26px; }
-.pre-o:hover, .pre-o:focus-visible { color: rgb(var(--u)); outline: none; }
-.pre-o:hover .pat, .pre-o:focus-visible .pat { opacity: 1; clip-path: inset(0); }
-.pre-o:hover b { transform: translateX(6px); text-shadow: 3px 0 rgb(var(--red) / .45), -3px 0 rgb(var(--blue) / .45); }
-.pre-f { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
-.pre-f button[data-w] { padding: 9px 16px; border: 1px solid rgb(var(--ink)); border-radius: 999px; } .pre-f button[data-w]:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
-.pre-f span { opacity: .55; } .pre-lang { margin-inline-start: auto; width: 34px; height: 34px; border: 1px solid rgb(var(--ink) / .4); border-radius: 50%; font-size: 13px; text-transform: none; }
-@media (max-width: 767px) { .pre-opts { grid-template-columns: 1fr; } .pre-o { border-inline-start: 0; border-top: 1px solid rgb(var(--ink) / .25); padding: 16px 4px 18px; } .pre-o:first-child { border-top: 0; } .pre-lang { margin: 0; } }
-[lang=ar] .pre-q, [lang=ar] .pre-o b { font-family: 'Readex Pro', sans-serif; font-weight: 700; line-height: 1.3; }
+
+ 
+ 
+
+ 
+ 
 
 /* the role words are the switch */
 .ready .hero-b { opacity: 1; } .hero-b > span:not(.roles-sw) { opacity: .6; }
@@ -848,9 +828,6 @@ body[data-accent=architecture] { --hot: var(--blue); } body[data-accent=design] 
 .rd-share:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
 
 /* v2: the researcher is yellow on the opening question too; 'show me everything' sits centred, the language button in the corner */
-.pre-o[data-w=research] { --u: var(--yel); }
-.pre-f { flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
-.pre-lang { position: absolute; top: 22px; inset-inline-end: var(--pad); margin: 0 !important; }
 
 /* hovering a universe word: a very slight hum and a faint twitch in the interface */
 @keyframes hum { 0%, 100% { translate: 0 0; } 25% { translate: .4px -.3px; } 50% { translate: -.4px .3px; } 75% { translate: .3px .4px; } }
@@ -964,7 +941,7 @@ body.peek #nav, body.peek #hero { animation: tinyshake .4s linear infinite; }
 :root { --grn: 22 132 92; }
 body[data-accent=architecture] { --hot: var(--grn); --hot-t: 16 110 74; }
 :root.blue body[data-accent=architecture] { --hot: 120 230 170; --hot-t: 120 230 170; }
-.pre-o[data-w=architecture] { --u: var(--grn); }
+
 .roles-sw button[data-w=architecture] { --u: 16 110 74; } :root.blue .roles-sw button[data-w=architecture] { --u: 120 230 170; }
 /* hovering a world: the cursor takes its colour */
 body[data-peek=architecture] { --cur: var(--grn); } body[data-peek=design] { --cur: var(--red); } body[data-peek=research] { --cur: var(--yel); }

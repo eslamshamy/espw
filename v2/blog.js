@@ -64,22 +64,28 @@ function fill(i) { const p = POSTS[i]; let h = 0;
 
 /* the front booklet grows into the sheet, from exactly where it sits */
 const postUrl = i => new URL((rtl() && POSTS[i].hasAr !== false ? 'ar/' : '') + 'blog/' + POSTS[i].slug + '/', document.baseURI).href;   /* a real page, so previews and search engines can read it */
-const setHash = h => { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) {} };
+/* while the reader is open the address bar shows the post's real page, blog/<name>/ (what you copy is a working link); closing puts the home address back.
+   Relative addresses on this page (images, links) must not follow the address bar, so the first time the reader opens the page's own folder is pinned as its base. */
+let homePath = null;
+const setAddr = i => { try { if (homePath === null) { homePath = location.pathname + location.search;
+      if (!document.querySelector('base')) { const bs = document.createElement('base'); bs.href = new URL('.', location.href).href; document.head.prepend(bs); } }
+    history.replaceState(null, '', new URL(postUrl(i)).pathname); } catch (e) {} };
+const unsetAddr = () => { try { history.replaceState(null, '', (homePath === null ? location.pathname + location.search : homePath) + '#blog'); homePath = null; } catch (e) {} };
 document.addEventListener('click', e => { const s = e.target.closest('#rdShare'); if (!s || open < 0) return; const url = postUrl(open);
   const ok = () => { s.textContent = T('wCopied'); setTimeout(() => s.textContent = T('wShare'), 1600); };
   if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: B(POSTS[open].title), url }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, () => prompt('', url)); else prompt('', url); });
-function openPost(i, from, push = true) { open = i; fill(i); setHash('#blog/' + POSTS[i].slug); rd.hidden = false; document.body.classList.add('reading'); scr.scrollTop = 0; prog();
+function openPost(i, from, push = true) { open = i; fill(i); setAddr(i); rd.hidden = false; document.body.classList.add('reading'); scr.scrollTop = 0; prog();
   const r = from && from.getBoundingClientRect(), t = sheet.getBoundingClientRect();
   rd.classList.remove('in'); void rd.offsetWidth; rd.classList.add('in');
   if (r && r.width && sheet.animate) { const sx = r.width / t.width, sy = r.height / Math.min(t.height, innerHeight), dx = r.left - t.left, dy = r.top - t.top;
     sheet.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, borderRadius: '14px', opacity: .6 }, { transform: 'none', borderRadius: '4px', opacity: 1 }], { duration: 750, easing: 'cubic-bezier(.19,1,.22,1)' });
     from.classList.add('lift'); setTimeout(() => from.classList.remove('lift'), 800); }
   $('#rdX').focus({ preventScroll: true }); }
-function swap(j) { sheet.animate && sheet.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30px)' }], { duration: 260, easing: 'ease-in' }).finished.then(() => { open = j; fill(j); setHash('#blog/' + POSTS[j].slug); scr.scrollTop = 0;
+function swap(j) { sheet.animate && sheet.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-30px)' }], { duration: 260, easing: 'ease-in' }).finished.then(() => { open = j; fill(j); setAddr(j); scr.scrollTop = 0;
   sheet.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.19,1,.22,1)' }); }); }
 function closePost(push = true) { if (open < 0) return; const b = $(`.bk[data-i="${open}"]`, deck), r = b && b.getBoundingClientRect(), t = sheet.getBoundingClientRect();
-  setHash('#blog');
+  unsetAddr();
   const done = () => { rd.hidden = true; rd.classList.remove('in', 'out'); document.body.classList.remove('reading'); open = -1; render(); };
   rd.classList.add('out');
   if (r && sheet.animate) sheet.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${r.left - t.left}px, ${r.top - t.top}px) scale(${r.width / t.width}, ${r.height / Math.min(t.height, innerHeight)})`, opacity: 0 }], { duration: 520, easing: 'cubic-bezier(.7,0,.3,1)' }).finished.then(done);

@@ -40,7 +40,7 @@ const open = async (url, { w = 1280, h = 800, mobile = false, ls = {}, expect404
   page.on('response', r => { if (r.status() >= 400) { const u = r.url().replace(base, ''); if (expect404 && r.url() === base + url) return; if (/^\/(img\/|assets\/Eslam-ElShamy-CV)/.test(u)) warnings.add(r.status() + ' ' + u); else page.problems.push(r.status() + ' ' + u); } });
   await page.goto(base + url, { waitUntil: 'load' }); await page.waitForFunction(() => document.body && !document.body.classList.contains('loading'), { timeout: 30000 }).catch(() => {}); await sleep(600); return page; };
 const done = async page => { const p = page.problems.slice(); await page.ctx.close(); return p; };
-const answer = async page => { await page.evaluate(() => { const a = document.querySelector('#pre [data-w=all]'); if (a) a.click(); }); await sleep(1600); };
+const answer = async page => { await sleep(1600); };   /* the site opens straight on the intro now; this just lets it settle */
 const accent = page => page.evaluate(() => document.body.dataset.accent);
 const waitFor = (page, fn, arg, ms = 8000) => page.waitForFunction(fn, { timeout: ms }, arg);
 const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(path.join(root, 'blog', d, 'index.html')))[0]) || '';
@@ -71,9 +71,9 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     const r = await p.evaluate(() => ({ de: document.querySelector('.lg-body').lang, h2: document.querySelectorAll('.lg-body h2').length, ph: (document.querySelector('.lg-body').textContent.match(/\[[^\]]{3,60}\]/g) || []).slice(0, 4), noindex: !!document.querySelector('meta[name=robots][content=noindex]') }));
     await p.ctx.close(); ok(r.de === 'de' && r.h2 >= 5, u + ' ' + JSON.stringify(r)); if (r.ph.length) warnings.add(u + ' still has placeholders: ' + r.ph.join(' ')); ok(r.ph.length === 0 || r.noindex, u + ' has placeholders but can be indexed'); } });
 
-  await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), document.getElementById('experience').offsetTop]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); ok(!(await p.evaluate(() => document.body.classList.contains('pre'))), 'the question screen was shown'); await done(p); });
+  await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), document.getElementById('experience').offsetTop]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); await done(p); });
 
-  await test('intro: the question screen goes away when you pick "everything"', async () => { const p = await open('/'); ok(await p.$('#pre'), 'no question screen'); await answer(p); ok(!(await p.$('#pre')), 'question still showing'); ok((await done(p)).length === 0, 'errors'); });
+  await test('intro: the site opens straight on the intro, with no question screen', async () => { const p = await open('/'); ok(!(await p.$('#pre')), 'a question screen exists'); ok(await p.evaluate(() => document.body.classList.contains('ready')), 'not ready'); await sleep(1200); ok(await p.evaluate(() => !!document.querySelector('#hero') && document.getElementById('pts').width > 0), 'no intro'); ok((await done(p)).length === 0, 'errors'); });
 
   await test('universe switch: dots, click, keys 1-4, and the keys can be turned off', async () => { const p = await open('/'); await answer(p);
     ok((await p.$$('#uniSw button')).length === 4, 'expected 4 dots');
@@ -103,7 +103,13 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
 
   await test('blog: a booklet opens the reader and Escape closes it', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('blog').scrollIntoView()); await sleep(1500);
     await p.evaluate(() => document.querySelector('#blog .bk').click()); await waitFor(p, () => !document.getElementById('rd').hidden); ok(await p.$eval('#rd h1', e => e.textContent.trim().length > 2), 'empty title');
-    await p.keyboard.press('Escape'); await waitFor(p, () => document.getElementById('rd').hidden); ok((await done(p)).length === 0, 'errors'); });
+    const open1 = new URL(p.url()).pathname; ok(/^\/blog\/[^/]+\/$/.test(open1) && !p.url().includes('#blog/'), 'the address while reading: ' + p.url()); ok(await p.evaluate(() => new URL(document.baseURI).pathname === '/'), 'relative addresses follow the address bar');
+    await p.keyboard.press('Escape'); await waitFor(p, () => document.getElementById('rd').hidden); ok(new URL(p.url()).pathname === '/' && new URL(p.url()).hash === '#blog', 'after closing: ' + p.url()); ok((await done(p)).length === 0, 'errors'); });
+
+  await test('blog addresses: an old #blog/name link still opens the post, and Arabic uses /ar/blog/name/', async () => {
+    const p = await open('/#blog/' + SLUG); await waitFor(p, () => !document.getElementById('rd').hidden, null, 20000); ok(new URL(p.url()).pathname === '/blog/' + SLUG + '/', 'old link: ' + p.url()); ok((await done(p)).length === 0, 'errors');
+    const q = await open('/ar/'); await q.evaluate(() => document.getElementById('blog').scrollIntoView()); await sleep(1500); await q.evaluate(() => document.querySelector('#blog .bk').click()); await waitFor(q, () => !document.getElementById('rd').hidden);
+    ok(/^\/ar\/blog\/[^/]+\/$/.test(new URL(q.url()).pathname), 'Arabic address: ' + q.url()); const bad = await done(q); ok(!bad.length, bad.join(' | ')); });
 
   await test('playground: opens, the writer types, the canvas adds forms, the 3310 shows', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('pgTab').click()); await waitFor(p, () => document.body.classList.contains('pg'));
     await p.type('.pg-in', 'hi'); await sleep(900); ok(/^\d+\s/.test(await p.$eval('#pgHud', e => e.textContent)), 'writer hud: ' + await p.$eval('#pgHud', e => e.textContent));
