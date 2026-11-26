@@ -149,6 +149,7 @@ every save is a commit, and Cloudflare rebuilds the site by itself.
 1. Open https://app.pagescms.org and sign in with GitHub. Install its GitHub app on your account and open the `espw` repository.
 2. **Blog posts → Add an entry.** Fill title, date, summary, and set Status:
    `published` (on the site), `draft` (on the site with a DRAFT stamp, hidden from search) or `hidden` (not on the site).
+   Add sources under "References" (one per line, Markdown links work). Every post gets a table of contents from its `##` headings, the references list, and the closing signature automatically.
 3. The Arabic text goes in "Text (Arabic, Markdown)" as plain Markdown: `## heading`, `**bold**`, `> quote`, `- list`, `1. list`.
 4. Pictures: use the image button in the editor; they land in `content/media/` and are converted to small webp files by the build.
 5. Save. About a minute later the post is live. Mistakes show up in the Cloudflare build log as `PROBLEM` lines.

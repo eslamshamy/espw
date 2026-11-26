@@ -122,6 +122,11 @@ def load(folder, img_dir, Image=None, written=None, today=''):
         post = {'slug': slug, 'date': d, 'updated': '', 'tag': pair(str(meta.get('tag') or 'Notes'), str(meta.get('tag_ar') or '') or 'ملاحظات'),
                 'title': pair(title, t_ar), 'tldr': pair(summary, str(meta.get('summary_ar') or '').strip()),
                 'body': en, 'bodyAr': ar, 'mins': max(1, math.ceil(words / 220)), 'html': True, 'hasAr': bool(ar)}
+        for key, dst in (('references', 'refs'), ('references_ar', 'refsAr')):
+            items = meta.get(key) or []
+            if isinstance(items, str): items = [items]
+            items = [inline(str(x).strip(), None) for x in items if str(x).strip()]
+            if items: post[dst] = items
         if status == 'draft': post['draft'] = True
         posts.append(post)
     return posts, notes

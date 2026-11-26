@@ -49,6 +49,7 @@ addEventListener('keydown', e => { if (open >= 0) { if (e.key === 'Escape') clos
   if (e.key === 'Enter' && document.activeElement === document.body) openPost(cur, $(`.bk[data-i="${cur}"]`, deck)); });
 
 /* the reader */
+const refs = p => { const r = (rtl() && p.refsAr) || p.refs; return r && r.length ? `<section class="rd-refs"><h2 id="sr">${T('wRefs')}</h2><ol>${r.map(x => `<li>${x}</li>`).join('')}</ol></section>` : ''; };
 function fill(i) { const p = POSTS[i]; let h = 0;
   sheet.innerHTML = `<header class="rd-h mono"><span>${T('wBy')}</span><span class="rd-hr"><button type="button" class="rd-share mono" id="rdShare">${T('wShare')}</button><span dir="ltr">N°${pad(i + 1)}</span></span></header>
     <p class="mono rd-d"><span dir="ltr">:: ${fmt(p.date)}</span> · ${B(p.tag)}${p.mins ? ` · <span dir="ltr">${p.mins}</span> ${T('wMin')}` : ''}${p.draft ? ` · <b>${T('wDraft')}</b>` : ''}</p>
@@ -56,6 +57,8 @@ function fill(i) { const p = POSTS[i]; let h = 0;
     <div class="rd-tl"><p class="mono">${T('wTldr')}</p><p>${B(p.tldr)}</p></div>
     <div class="rd-body">${(rtl() && p.bodyAr ? p.bodyAr : p.body).map(b => b[0] === 'ul' || b[0] === 'ol' ? `<${b[0]}>${b[1].map(li => `<li>${li}</li>`).join('')}</${b[0]}>` : b[0] === 'h' ? `<h2 id="s${++h}">${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
       : b[0] === 'img' ? `<figure><img src="${b[1]}" alt="${String(B(b[2])).replace(/"/g, '&quot;')}" loading="lazy"><figcaption class="mono">${B(b[2])}</figcaption></figure>` : `<p>${B(b[1])}</p>`).join('')}</div>
+    ${refs(p)}
+    <div class="rd-sig"><span class="mono">${T('wSign')}</span><b>${T('wSignName')}</b><i></i></div>
     <nav class="rd-nav mono">${i > 0 ? `<a href="?p=${POSTS[i - 1].slug}" data-i="${i - 1}">${rtl() ? '→' : '←'} ${B(POSTS[i - 1].title)}</a>` : '<span></span>'}${i < POSTS.length - 1 ? `<a href="?p=${POSTS[i + 1].slug}" data-i="${i + 1}">${B(POSTS[i + 1].title)} ${rtl() ? '←' : '→'}</a>` : ''}</nav>`;
   $('#rdTocL').innerHTML = $$('h2', sheet).map((x, k) => `<li><a href="#${x.id}"><span dir="ltr">${pad(k + 1)}</span> ${x.textContent}</a></li>`).join('');
   $$('#rdTocL a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); const t = $(a.getAttribute('href'), sheet); scr.scrollTo({ top: t.offsetTop - 90, behavior: 'smooth' }); $('#rdToc').classList.remove('open'); }));

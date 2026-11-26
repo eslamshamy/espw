@@ -153,6 +153,14 @@ def post_page(p, ar):
     t = I18N[lang]; back = '→ ' + t['wAll'] if ar else '← ' + t['wAll']
     mins = (' · <span dir="ltr">%d</span> %s' % (p['mins'], t['wMin'])) if p.get('mins') else ''
     home = up + ('ar/' if ar else '')
+    parts = [block(x, up, ar, p.get('html')) for x in body]; heads = []
+    def ident(m): heads.append(re.sub('<[^>]+>', '', m.group(1))); return '<h2 id="s%d">%s</h2>' % (len(heads), m.group(1))
+    parts = [re.sub(r'<h2>(.*?)</h2>', ident, x) for x in parts]
+    refs = (p.get('refsAr') or p.get('refs')) if ar else p.get('refs')
+    if refs: heads.append(t['wRefs'])
+    toc = ('<details class="toc"><summary class="mono">%s</summary><ol>%s</ol></details>' % (t['wToc'], ''.join('<li><a href="#s%d">%s</a></li>' % (i + 1, h) for i, h in enumerate(heads)))) if len(heads) > 1 else ''
+    refs_html = ('<section class="refs"><h2 id="s%d">%s</h2><ol>%s</ol></section>' % (len(heads), t['wRefs'], ''.join('<li>%s</li>' % x for x in refs))) if refs else ''
+    sign = '<div class="sig"><span class="mono">%s</span><b>%s</b><i></i></div>' % (t['wSign'], t['wSignName'])
     return f'''<!doctype html>
 <html lang="{lang}" dir="{'rtl' if ar else 'ltr'}">
 <head>
@@ -180,7 +188,10 @@ def post_page(p, ar):
 <p class="meta mono"><span dir="ltr">{esc(date)}</span> · {esc(tag)}{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
 <h1>{esc(title)}</h1>
 <div class="tldr"><span class="mono">{t['wTldr']}</span>{esc(tldr)}</div>
-{chr(10).join(block(b, up, ar, p.get('html')) for b in body)}
+{toc}
+{chr(10).join(parts)}
+{refs_html}
+{sign}
 <div class="foot mono"><a href="{home}#blog">{back}</a><span><a href="{up}impressum.html">Impressum</a> · <a href="{up}datenschutz.html">Datenschutz</a></span></div>
 </article>
 </body>

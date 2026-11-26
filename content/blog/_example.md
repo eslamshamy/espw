@@ -7,6 +7,9 @@ tag_ar: ملاحظات
 summary: One or two sentences shown under the title in the list.
 summary_ar: جملة أو جملتان تظهران تحت العنوان.
 status: draft
+references:
+  - "[Author: a source worth reading](https://example.com)"
+  - "A source without a link, in plain text"
 ---
 ## A heading
 

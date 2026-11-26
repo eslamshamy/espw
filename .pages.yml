@@ -58,6 +58,15 @@ content:
         label: Address name (optional)
         type: string
         description: "Leave empty to use the file name. Letters, numbers and dashes only."
+      - name: references
+        label: References (English)
+        type: string
+        list: true
+        description: "One source per line. Markdown links work: [Name](https://...)"
+      - name: references_ar
+        label: References (Arabic, optional)
+        type: string
+        list: true
       - name: body
         label: Text (English)
         type: rich-text
