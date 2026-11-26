@@ -6,7 +6,7 @@
 Reads the source in  v2/  and the settings in  tools/site.config.json,  then
   1. checks the content for mistakes (tools/check.py)
   2. pulls the blog posts written in Google Docs (if "blogFeed" is set) and saves their images
-  3. writes the generated pages into v2/: blog posts (blog/<slug>/), project pages (work/<id>/), their Arabic twins (ar/…),
+  3. writes the generated pages into v2/: blog posts (blog/<slug>/), project pages (projects/<id>/), their Arabic twins (ar/…),
      share pictures (og/), per-project data (cases/), small image copies (img/*-800.webp), the packed phone model,
      sitemap.xml, robots.txt, _headers
   4. writes a fast, minified copy to  dist/  with content-hashed links.  dist/ is what gets published.
@@ -216,7 +216,7 @@ def case_page(c, ar):
     cid = c['id']; pick = AR if ar else EN
     name = pick(c['name']); desc = first_sentence(H.unescape(pick(c['p']) or pick(c['h']) or name)).replace('*', '')
     img = '%s/og/%s.jpg' % (SITE, cid) if Image else '%s/og-image.png' % SITE
-    en_url, ar_url = '%s/work/%s/' % (SITE, cid), '%s/ar/work/%s/' % (SITE, cid)
+    en_url, ar_url = '%s/projects/%s/' % (SITE, cid), '%s/ar/projects/%s/' % (SITE, cid)
     url = ar_url if ar else en_url; t = '%s — %s' % (name, 'إسلام الشامي' if ar else 'Eslam ElShamy')
     pg = case_src
     if ar: pg = pg.replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
@@ -228,11 +228,11 @@ def case_page(c, ar):
     ld = ldjson({'@context': 'https://schema.org', '@type': 'CreativeWork', 'name': H.unescape(name), 'description': desc, 'url': url, 'image': img,
                      'genre': H.unescape(pick(c['k']) or ''), 'inLanguage': 'ar' if ar else 'en', 'creator': PERSON})
     pg = pg.replace('</head>', '<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n%s\n<script type="application/ld+json">%s</script>\n</head>' % (esc(desc), url, alternates(en_url, ar_url), ld), 1)
-    pg = pg.replace('<a class="skip" href="#cs">', '<a class="skip" href="%swork/%s/#cs">' % ('ar/' if ar else '', cid))
+    pg = pg.replace('<a class="skip" href="#cs">', '<a class="skip" href="%sprojects/%s/#cs">' % ('ar/' if ar else '', cid))
     pg = re.sub(r'src="case-data\.js\?v=(\d+)"', r'src="cases/%s.js?v=\1"' % cid, pg)
     return pg
 for c in CASES:
-    write('work/%s/index.html' % c['id'], case_page(c, False)); write('ar/work/%s/index.html' % c['id'], case_page(c, True))
+    write('projects/%s/index.html' % c['id'], case_page(c, False)); write('ar/projects/%s/index.html' % c['id'], case_page(c, True))
     if Image: share_picture(EN(c['name']), EN(c['k']) or 'Case study', c['img'], 'og/%s.jpg' % c['id'])
 
 # ---------------- 4. Arabic home and projects pages (same page, Arabic from the first paint, their own address for search engines)
@@ -268,11 +268,13 @@ if not os.path.exists('assets/nokia3310.bin') or os.path.getmtime('assets/nokia3
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'pack-model.js'), 'assets/nokia3310.obj', 'assets/nokia3310.bin'], check=True)
 
 # ---------------- 6. sitemap, robots, headers
-urls = [('', 1.0), ('ar/', .9), ('projects', .8), ('ar/projects', .7)] + [(u % c['id'], .6) for c in CASES for u in ('work/%s/', 'ar/work/%s/')] + \
+urls = [('', 1.0), ('ar/', .9), ('projects', .8), ('ar/projects', .7)] + [(u % c['id'], .6) for c in CASES for u in ('projects/%s/', 'ar/projects/%s/')] + \
        [(u % p['slug'], .5) for p in POSTS if not p.get('draft') for u in (('blog/%s/', 'ar/blog/%s/') if p.get('hasAr') else ('blog/%s/',))]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%.1f</priority></url>\n' % (SITE, u, TODAY, pr) for u, pr in urls) + '</urlset>\n')
 write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: %s/sitemap.xml\n' % SITE)
+# Old project addresses keep working (Netlify and Cloudflare Pages both read _redirects); /projects/ with a slash is the list page
+write('_redirects', '/work/* /projects/:splat 301\n/ar/work/* /ar/projects/:splat 301\n/projects/ /projects 301\n/ar/projects/ /ar/projects 301\n')
 write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pages read this file as it is.
 /*
   Content-Security-Policy: {csp()}; frame-ancestors 'none'; upgrade-insecure-requests
@@ -303,7 +305,7 @@ write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pag
   Cache-Control: public, max-age=2592000
 ''')
 # generated folders hold only what this run made: a deleted post or project disappears from the site too
-for d in ('blog', 'work', 'ar', 'cases', 'og', 'img/blog'):
+for d in ('blog', 'work', 'projects', 'ar', 'cases', 'og', 'img/blog'):
     for dp, dn, fn in os.walk(d, topdown=False):
         for f in fn:
             if os.path.normpath(os.path.join(dp, f)) not in WRITTEN: os.remove(os.path.join(dp, f))

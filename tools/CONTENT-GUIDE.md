@@ -17,7 +17,7 @@ It checks your content, rebuilds `dist/`, and tells you what needs fixing. One t
 | Blog posts | **Google Docs** | See “The blog” below. |
 | Words on the site, English and Arabic | `v2/i18n.js` | Every text has an `en` and an `ar` version. The build warns if one is missing. |
 | The list of projects (grid, filters) | `v2/projects-data.js` | `slug`, `cats`, `img`, `caseId`, then `en` and `ar` kind / title / desc. |
-| A project's own page | `v2/case-data.js` | Each text is `[English, Arabic]`. The build makes `work/<id>/`, `ar/work/<id>/` and a share picture. |
+| A project's own page | `v2/case-data.js` | Each text is `[English, Arabic]`. The build makes `projects/<id>/`, `ar/projects/<id>/` and a share picture. |
 | Experience, research, about text | `v2/i18n.js` and `v2/scenes.js` | Research items are in `RESEARCH` in `scenes.js`. |
 | Photos | `v2/img/` | Export WebP, 1600 px wide. The build makes the 800 px phone copy. |
 | CV files | `v2/assets/` | `Eslam-ElShamy-CV.pdf`, plus `-architecture`, `-design`, `-research`. Visitors can also print the home page: it prints as a clean CV. |

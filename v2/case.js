@@ -49,10 +49,10 @@ function render() {
   ${of('timeline').map(b => `<section class="cs-sec rv"><header class="cs-sh"><span class="mono dim">${B(b.k)}</span><h2>${em(B(b.h))}</h2></header><ol class="cs-tl">${b.items.map(it => `<li><span class="mono">${B(it[0])}</span><p>${em(B(it[1]))}</p></li>`).join('')}</ol></section>`).join('')}
   ${of('accordion').length ? `<section class="cs-sec cs-more rv"><p class="mono dim">${T('caseMore')}</p>${of('accordion').flatMap(b => b.items).map((it, i) => `<div class="rrow"><button type="button" aria-expanded="false"><span class="mono" dir="ltr">${pad(i + 1)}</span><span class="t">${B(it[0])}</span><span></span><i class="pm"></i></button><div class="more"><div><p>${em(B(it[1]))}</p></div></div></div>`).join('')}</section>` : ''}
   ${of('links').map(b => `<section class="cs-links rv"><div class="c-row">${b.links.map(l => `<a class="btn" href="${l[1]}" target="_blank" rel="noopener"><span>${B(l[0])} ${ar}</span></a>`).join('')}</div></section>`).join('')}
-  <a class="cs-next leave" href="${rtl() ? 'ar/' : ''}work/${next}/" data-cursor="curOpen"><span class="mono">${B(D.ui.nextProject)}</span><b>${B(D.cases[next].name)}</b><i>${rtl() ? '←' : '→'}</i></a>`;
+  <a class="cs-next leave" href="${rtl() ? 'ar/' : ''}projects/${next}/" data-cursor="curOpen"><span class="mono">${B(D.ui.nextProject)}</span><b>${B(D.cases[next].name)}</b><i>${rtl() ? '←' : '→'}</i></a>`;
 
   $$('.rv', main).forEach(el => io.observe(el));
-  const sh = $('#csShare'); if (sh) sh.addEventListener('click', async () => { const url = new URL((rtl() ? 'ar/' : '') + 'work/' + id + '/', document.baseURI).href;   /* the shareable address, with its own preview */
+  const sh = $('#csShare'); if (sh) sh.addEventListener('click', async () => { const url = new URL((rtl() ? 'ar/' : '') + 'projects/' + id + '/', document.baseURI).href;   /* the shareable address, with its own preview */
     try { if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: B(C.name), url }); await navigator.clipboard.writeText(url); sh.textContent = T('wCopied'); setTimeout(() => sh.textContent = T('wShare'), 1700); } catch (e) {} });
   $$('.rrow > button', main).forEach(b => b.addEventListener('click', () => { const row = b.parentElement, open = !row.classList.contains('open'); row.classList.toggle('open', open); b.setAttribute('aria-expanded', open); }));
   $$('.cs-cmp input', main).forEach(r => r.addEventListener('input', () => r.parentElement.style.setProperty('--x', r.value + '%')));

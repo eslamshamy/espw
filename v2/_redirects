@@ -1,0 +1,4 @@
+/work/* /projects/:splat 301
+/ar/work/* /ar/projects/:splat 301
+/projects/ /projects 301
+/ar/projects/ /ar/projects 301

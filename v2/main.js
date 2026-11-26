@@ -115,7 +115,7 @@ function render() {
     endcard.insertAdjacentHTML('beforebegin', `<article class="card" id="${p.slug}">
       <div class="num" dir="ltr">${pad(i + 1)}</div>
       <i class="u-bg" aria-hidden="true"><span class="u-cap">${capOf(p, i)}</span></i>
-      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}work/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
+      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}projects/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
       <div class="info"><h3><span><b>${p.title[0]}</b></span><span><b>${p.title[1]}</b></span></h3>
         <dl class="mono"><div><dt>${T('cFor')}</dt><dd dir="ltr">${p.org}</dd></div><div><dt>${T('cYear')}</dt><dd dir="ltr">${p.years}</dd></div><div><dt>${T('cSheet')}</dt><dd dir="ltr">${pad(i + 1)} / ${pad(N)}</dd></div></dl>
         <p>${p.desc}</p></div></article>`);

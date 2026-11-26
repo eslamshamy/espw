@@ -50,7 +50,7 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
   console.log('Smoke tests on ' + path.relative(process.cwd(), root) + '  (' + (await browser.version()) + ')\n');
 
-  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/work/imet/', '/ar/work/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', NF].filter(Boolean);
+  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/projects/imet/', '/ar/projects/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', NF].filter(Boolean);
   for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u, { expect404: u === NF }); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
 
   await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES) { const p = await open(u, { expect404: u === NF });
@@ -121,10 +121,10 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
   await test('projects page lists everything and the filters work', async () => { const p = await open('/projects.html'); const n = (await p.$$('.pc-frame')).length; ok(n >= 20, 'only ' + n + ' projects');
     await p.evaluate(() => document.querySelector('.chipf:nth-child(2), #filters button:nth-child(2)').click()); await sleep(1200); const shown = await p.evaluate(() => document.querySelectorAll('.pc-frame:not([hidden]), .pc:not([hidden]) .pc-frame').length); ok(shown > 0 && shown < n + 1, 'filter shows ' + shown); await done(p); });
 
-  await test('case study: title, pictures and the share link', async () => { const p = await open('/work/imet/'); ok(await p.$eval('h1', e => e.textContent.trim().length > 5), 'no title'); ok((await p.$$('#cs img')).length > 3, 'few images'); ok(await p.$('#csShare'), 'no share button');
-    ok(await p.evaluate(() => /\/work\/imet\//.test(document.querySelector('link[rel=canonical]').href)), 'canonical'); ok((await done(p)).length === 0, 'errors'); });
+  await test('case study: title, pictures and the share link', async () => { const p = await open('/projects/imet/'); ok(await p.$eval('h1', e => e.textContent.trim().length > 5), 'no title'); ok((await p.$$('#cs img')).length > 3, 'few images'); ok(await p.$('#csShare'), 'no share button');
+    ok(await p.evaluate(() => /\/projects\/imet\//.test(document.querySelector('link[rel=canonical]').href)), 'canonical'); ok((await done(p)).length === 0, 'errors'); });
 
-  for (const u of ['/', '/projects.html', '/work/imet/', '/ar/']) await test('phone width: no sideways scrolling on ' + u, async () => { const p = await open(u, { w: 390, h: 844, mobile: true }); await answer(p);
+  for (const u of ['/', '/projects.html', '/projects/imet/', '/ar/']) await test('phone width: no sideways scrolling on ' + u, async () => { const p = await open(u, { w: 390, h: 844, mobile: true }); await answer(p);
     for (const f of [0, .3, .6, 1]) { await p.evaluate(f => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(500); const r = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(r[0] <= r[1], 'page is ' + r[0] + ' px wide in a ' + r[1] + ' px screen'); } await done(p); });
 
   await test('phone menu has the universe row and the shortcuts switch', async () => { const p = await open('/', { w: 390, h: 844, mobile: true }); await answer(p); await p.evaluate(() => document.getElementById('menuBtn').click()); await sleep(1000);
