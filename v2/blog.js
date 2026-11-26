@@ -14,14 +14,14 @@ function render() {
   deck.innerHTML = POSTS.map((p, i) => `<article class="bk" data-i="${i}">
       <div class="bk-page" aria-hidden="true"><p>${B(p.tldr)}</p></div>
       <a class="bk-cover" href="?p=${p.slug}" draggable="false" data-cursor="curOpen">
-        <span class="mono bk-top"><span>${T('wBy')}</span><span dir="ltr">N°${pad(i + 1)}</span></span>
+        <span class="mono bk-top"><span>${T('wBy')}</span></span>
         ${p.draft ? `<span class="mono bk-draft">${T('wDraft')}</span>` : ''}
-        <b class="bk-n" dir="ltr">${pad(i + 1)}</b>
         <h2>${B(p.title)}</h2>
+        <p class="bk-sub">${B(p.tldr)}</p>
         <span class="bk-foot mono"><span class="tag">${B(p.tag)}</span><span dir="ltr">${fmt(p.date)}</span></span>
       </a></article>`).join('');
   list.innerHTML = `<p class="mono dim">${T('wAll')} · <span dir="ltr">${pad(POSTS.length)}</span></p>` + POSTS.map((p, i) => `<a href="?p=${p.slug}" class="wl" data-i="${i}">
-      <span class="mono" dir="ltr">N°${pad(i + 1)}</span><b>${B(p.title)}</b><span class="mono tag">${B(p.tag)}</span><span class="mono" dir="ltr">${fmt(p.date)}</span><i>${rtl() ? '←' : '→'}</i></a>`).join('');
+      <b>${B(p.title)}<small>${B(p.tldr)}</small></b><span class="mono tag">${B(p.tag)}</span><span class="mono" dir="ltr">${fmt(p.date)}</span><i>${rtl() ? '←' : '→'}</i></a>`).join('');
   $$('.bk', deck).forEach(b => b.addEventListener('click', e => { const i = +b.dataset.i; e.preventDefault(); if (moved > 6) return; if (i !== cur) return go(i); openPost(i, b); }));
   $$('.wl', list).forEach(a => a.addEventListener('click', e => { e.preventDefault(); const i = +a.dataset.i; go(i); toBlog(true); setTimeout(() => openPost(i, $(`.bk[data-i="${i}"]`, deck)), 650); }));
   lay(); if (open >= 0) fill(open);
@@ -51,7 +51,7 @@ addEventListener('keydown', e => { if (open >= 0) { if (e.key === 'Escape') clos
 /* the reader */
 const refs = p => { const r = (rtl() && p.refsAr) || p.refs; return r && r.length ? `<section class="rd-refs"><h2 id="sr">${T('wRefs')}</h2><ol>${r.map(x => `<li>${x}</li>`).join('')}</ol></section>` : ''; };
 function fill(i) { const p = POSTS[i]; let h = 0;
-  sheet.innerHTML = `<header class="rd-h mono"><span>${T('wBy')}</span><span class="rd-hr"><button type="button" class="rd-share mono" id="rdShare">${T('wShare')}</button><span dir="ltr">N°${pad(i + 1)}</span></span></header>
+  sheet.innerHTML = `<header class="rd-h mono"><span>${T('wBy')}</span><span class="rd-hr"><button type="button" class="rd-share mono" id="rdShare">${T('wShare')}</button></span></header>
     <p class="mono rd-d"><span dir="ltr">:: ${fmt(p.date)}</span> · ${B(p.tag)}${p.mins ? ` · <span dir="ltr">${p.mins}</span> ${T('wMin')}` : ''}${p.draft ? ` · <b>${T('wDraft')}</b>` : ''}</p>
     <h1>${B(p.title)}</h1>
     <div class="rd-tl"><p class="mono">${T('wTldr')}</p><p>${B(p.tldr)}</p></div>
