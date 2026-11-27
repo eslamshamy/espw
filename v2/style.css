@@ -1048,3 +1048,8 @@ a.scroll { display: inline-block; cursor: pointer; }
 .sr-none { padding: 26px 14px; text-align: center; opacity: .6; } .sr-hint { padding: 10px 16px; border-top: 1px solid rgb(var(--ink) / .12); font-size: 10px; opacity: .55; }
 body.searching { overflow: hidden; }
 @media (max-width: 700px) { #srch { padding-top: 8vh; } .sr-hint, .sr-in kbd { display: none; } #search { width: 40px; height: 40px; } }
+
+/* the magnifier inside the pill nav, after Contact */
+.vnav .vnav-search { position: relative; display: inline-grid; place-items: center; margin-inline-start: 10px; padding: 7px 10px; border: 0; border-radius: 999px; }
+.vnav .vnav-search::before { content: ''; position: absolute; inset-inline-start: -6px; top: 50%; width: 1px; height: 16px; transform: translateY(-50%); background: rgb(var(--ink) / .3); }
+@media (min-width: 901px) { #vnav ~ .nav-r #search { display: none; } }

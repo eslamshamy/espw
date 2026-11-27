@@ -1,5 +1,5 @@
 /* Search: projects, articles, experience and the page sections, in English and Arabic. The list (search.json, made by the build) is fetched the first
-   time the box is opened. Open it with the magnifier, Ctrl/Cmd + K, or "/". Arrow keys move, Enter opens, Esc closes. */
+   time the box is opened. Open it with the magnifier, Ctrl/Cmd + E, or "/". Arrow keys move, Enter opens, Esc closes. */
 (() => {
   const root = document.documentElement, rtl = () => root.dir === 'rtl', ar = () => root.lang === 'ar';
   const T = k => ((typeof I18N !== 'undefined' && I18N[ar() ? 'ar' : 'en']) || {})[k] || '';
@@ -48,9 +48,12 @@
   function close() { if (!ov || ov.hidden) return; ov.hidden = true; input.blur(); document.body.classList.remove('searching'); if (last && last.focus) last.focus(); }
   const lang = document.getElementById('lang');
   if (lang && lang.parentNode) { const b = document.createElement('button'); b.id = 'search'; b.type = 'button'; b.innerHTML = ICON; b.setAttribute('aria-label', T('sBtn')); lang.parentNode.insertBefore(b, lang);
-    b.addEventListener('click', open); document.addEventListener('langchange', () => b.setAttribute('aria-label', T('sBtn'))); }
+    b.addEventListener('click', open); document.addEventListener('langchange', () => b.setAttribute('aria-label', T('sBtn')));
+    const vn = document.getElementById('vnav');   /* on the home page the magnifier also sits inside the pill, after Contact, behind a thin divider */
+    if (vn) { const n = document.createElement('button'); n.type = 'button'; n.className = 'vnav-search'; n.innerHTML = ICON; n.setAttribute('aria-label', T('sBtn')); vn.appendChild(n);
+      n.addEventListener('click', open); document.addEventListener('langchange', () => n.setAttribute('aria-label', T('sBtn'))); } }
   document.addEventListener('keydown', e => {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); ov && !ov.hidden ? close() : open(); return; }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); ov && !ov.hidden ? close() : open(); return; }
     if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable=true]'))) { e.preventDefault(); open(); } });
   window.openSearch = open;
 })();
