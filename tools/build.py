@@ -160,7 +160,7 @@ def post_page(p, ar):
     if refs: heads.append(t['wRefs'])
     toc = ('<details class="toc"><summary class="mono">%s</summary><ol>%s</ol></details>' % (t['wToc'], ''.join('<li><a href="#s%d">%s</a></li>' % (i + 1, h) for i, h in enumerate(heads)))) if len(heads) > 1 else ''
     refs_html = ('<section class="refs"><h2 id="s%d">%s</h2><ol>%s</ol></section>' % (len(heads), t['wRefs'], ''.join('<li>%s</li>' % x for x in refs))) if refs else ''
-    sign = '<div class="sig"><span class="mono">%s</span><b>%s</b><i></i></div>' % (t['wSign'], t['wSignName'])
+    sign = '<div class="sig"><span class="mono">%s</span><span class="sig-w" data-sig="%s">%s</span></div>' % (t['wSign'], t['wSignName'], t['wSignName'])
     return f'''<!doctype html>
 <html lang="{lang}" dir="{'rtl' if ar else 'ltr'}">
 <head>
@@ -178,6 +178,7 @@ def post_page(p, ar):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(tldr)}"><meta name="twitter:image" content="{img}">
 <meta name="theme-color" content="#f2efe8"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <script src="{up}boot.js?v=1"></script>
+<script src="{up}sig.js?v=1" defer></script>
 <link rel="stylesheet" href="{up}fonts.css?v=1"><link rel="stylesheet" href="{up}post.css?v=1">
 {ld}
 </head>
