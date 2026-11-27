@@ -34,3 +34,4 @@ h2[id] { scroll-margin-top: 24px; }
 .sg .sw { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); } .sg.go .sw { animation: sgw linear forwards; } @keyframes sgw { to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .sg .sw { transform: none; animation: none; } }
 [lang=ar] .refs h2 { letter-spacing: 0; text-transform: none; }
+[lang=ar] .refs h2 { font-family: 'Readex Pro', sans-serif; font-size: 13px; }

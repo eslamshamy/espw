@@ -28,6 +28,8 @@
   addEventListener('resize', () => requestAnimationFrame(snap)); document.addEventListener('langchange', () => requestAnimationFrame(snap));
   new MutationObserver(() => requestAnimationFrame(snap)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang', 'dir'] });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(snap);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(snap)); ro.observe(nav); links.forEach(a => ro.observe(a)); }   /* a late font (Arabic) or a zoom changes the link widths: the pill follows */
+  if (document.fonts) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(snap));
   /* double click on "Projects": the whole projects page, with the same leaving transition as the project cards */
   const proj = links.find(a => a.dataset.v === 'work');
   if (proj) proj.addEventListener('dblclick', e => { e.preventDefault(); const url = (document.documentElement.lang === 'ar' ? 'ar/' : '') + 'projects.html';

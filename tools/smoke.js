@@ -125,6 +125,18 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     await p.goto(base + '/projects/imet/', { waitUntil: 'load' }); await p.goto(base + '/', { waitUntil: 'load' }); await sleep(400);
     ok(await p.evaluate(() => document.documentElement.classList.contains('seen') && document.body.classList.contains('ready') && getComputedStyle(document.getElementById('loader')).display === 'none'), 'the loading screen played again'); await done(p); });
 
+  await test('search: finds projects, sections and Arabic text; Enter opens; Esc closes; "/" and Ctrl+K open it', async () => {
+    const p = await open('/'); await p.keyboard.press('/'); await waitFor(p, () => !document.getElementById('srch').hidden); await p.keyboard.type('imet'); await sleep(500);
+    const r = await p.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].map(a => a.getAttribute('href')));
+    ok(r.includes('/projects/imet/'), 'no imet project: ' + r.join(' '));
+    await p.keyboard.press('Escape'); await waitFor(p, () => document.getElementById('srch').hidden);
+    await p.keyboard.down('Control'); await p.keyboard.press('k'); await p.keyboard.up('Control'); await waitFor(p, () => !document.getElementById('srch').hidden);
+    await p.keyboard.type('experience'); await sleep(400); ok(await p.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '#experience')), 'no experience section');
+    await p.keyboard.press('Escape'); ok((await done(p)).length === 0, 'errors');
+    const q = await open('/ar/'); await q.click('#search'); await waitFor(q, () => !document.getElementById('srch').hidden); await q.keyboard.type('إيمت'); await sleep(500);
+    ok(await q.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '/ar/projects/imet/')), 'Arabic search found nothing');
+    await q.keyboard.press('Enter'); await waitFor(q, () => /\/ar\/projects\/imet\//.test(location.pathname), null, 15000); ok((await done(q)).length === 0, 'errors'); });
+
   await test('playground: opens, the writer types, the canvas adds forms, the 3310 shows', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('pgTab').click()); await waitFor(p, () => document.body.classList.contains('pg'));
     await p.type('.pg-in', 'hi'); await sleep(900); ok(/^\d+\s/.test(await p.$eval('#pgHud', e => e.textContent)), 'writer hud: ' + await p.$eval('#pgHud', e => e.textContent));
     await p.evaluate(() => document.querySelectorAll('#pgTabs button')[1].click()); await sleep(900); const n0 = parseInt(await p.$eval('#pgHud', e => e.textContent));

@@ -149,7 +149,7 @@ def post_page(p, ar):
     url = ar_url if ar else en_url
     img = '%s/og/blog-%s.jpg' % (SITE, slug) if Image else SITE + '/og-image.png'
     d = datetime.date.fromisoformat(p['date'])
-    date = ('%d/%d/%d' % (d.day, d.month, d.year)) if ar else d.strftime('%d %b %Y').upper()
+    date = ('%d %s %d' % (d.day, ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][d.month - 1], d.year)) if ar else d.strftime('%d %b %Y').upper()
     body = (p.get('bodyAr') or p['body']) if ar else p['body']
     ld = '' if draft else '<script type="application/ld+json">%s</script>' % ldjson({'@context': 'https://schema.org', '@type': 'BlogPosting', 'headline': H.unescape(title),
         'description': H.unescape(tldr), 'datePublished': p['date'], 'dateModified': (p.get('updated') or p['date'])[:10], 'inLanguage': lang, 'author': PERSON,
@@ -190,7 +190,7 @@ def post_page(p, ar):
 <a class="skip" href="#post">{'انتقل إلى المقال' if ar else 'Skip to the post'}</a>
 <header><a class="mark" href="{home}" dir="ltr">E<span>/</span>S</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
 <article id="post">
-<p class="meta mono"><span dir="ltr">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
+<p class="meta mono"><span dir="{'rtl' if ar else 'ltr'}">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
 <h1>{esc(title)}</h1>
 <div class="tldr"><span class="mono">{t['wTldr']}</span>{esc(tldr)}</div>
 {toc}
@@ -273,6 +273,30 @@ if not os.path.exists('assets/nokia3310.bin') or os.path.getmtime('assets/nokia3
     subprocess.run(['node', os.path.join(ROOT, 'tools', 'lib', 'pack-model.js'), 'assets/nokia3310.obj', 'assets/nokia3310.bin'], check=True)
 
 # ---------------- 6. sitemap, robots, headers
+# ---------------- search: one small file with every project, article and section, in both languages
+def _strings(v, out):
+    if isinstance(v, str): out.append(v)
+    elif isinstance(v, list): [_strings(x, out) for x in v]
+    elif isinstance(v, dict): [_strings(x, out) for k, x in v.items() if k not in ('img', 'src', 'type', 'cover', 'href', 'id')]
+def _clean(s): return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', H.unescape(s)).replace('*', ' ')).strip()
+def _pair(v): return [_clean(v[0]), _clean(v[1] if len(v) > 1 else v[0])] if isinstance(v, list) else [_clean(v or ''), _clean(v or '')]
+def _words(v):
+    out = []; _strings(v, out)
+    return ' '.join(s for s in (_clean(x) for x in out) if s and not re.match(r'^[\w./#:?=&%-]+\.(webp|jpg|png|svg|js)$|^(https?://|img/|assets/)', s))
+SEARCH = []
+for c in CASES:
+    cs = CD['cases'][c['id']]; hero = next((b for b in cs['blocks'] if b.get('type') == 'hero'), {})
+    SEARCH.append({'t': 'p', 'u': 'projects/%s/' % c['id'], 'n': _pair(cs.get('name')), 's': _pair(hero.get('k') or ''), 'x': _words(cs['blocks'])[:5000].lower()})
+for p in POSTS:
+    if p.get('draft'): continue
+    SEARCH.append({'t': 'a', 'u': 'blog/%s/' % p['slug'], 'n': _pair(p['title']), 's': _pair(p['tldr']), 'ar': bool(p.get('hasAr')),
+                   'x': (_words(p['body']) + ' ' + _words(p.get('bodyAr') or [])).lower()[:5000]})
+for en, ar in zip(I18N['en']['xp'], I18N['ar']['xp']):
+    SEARCH.append({'t': 'e', 'u': '#experience', 'n': [_clean(en[1]), _clean(ar[1])], 's': [_clean(en[2]), _clean(ar[2])], 'x': (_words(en) + ' ' + _words(ar)).lower()})
+for sec, key in (('work', 'nWork'), ('about', 'nAbout'), ('experience', 'nXp'), ('research', 'nRes'), ('blog', 'nWriting'), ('contact', 'nContact')):
+    SEARCH.append({'t': 's', 'u': '#' + sec, 'n': [I18N['en'][key], I18N['ar'][key]], 's': ['', ''], 'x': (I18N['en'][key] + ' ' + I18N['ar'][key]).lower()})
+write('search.json', json.dumps(SEARCH, ensure_ascii=True, separators=(',', ':')))
+
 urls = [('', 1.0), ('ar/', .9), ('projects', .8), ('ar/projects', .7)] + [(u % c['id'], .6) for c in CASES for u in ('projects/%s/', 'ar/projects/%s/')] + \
        [(u % p['slug'], .5) for p in POSTS if not p.get('draft') for u in (('blog/%s/', 'ar/blog/%s/') if p.get('hasAr') else ('blog/%s/',))]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

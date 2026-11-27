@@ -340,7 +340,9 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
     const s = this.st;
     if (s === 'idle') { [4, 3, 2, 2, 1].forEach((bw, i) => { x.fillRect(1, 2 + i * 7, bw, 5); x.fillRect(PW - 1 - bw, 2 + i * 7, bw, 5); });                /* signal and battery, top to bottom */
       x.fillRect(1, 38, 3, 1); x.fillRect(2, 38, 1, 4); x.fillRect(PW - 4, 37, 3, 5); x.fillStyle = BG; x.fillRect(PW - 3, 38, 1, 3); x.fillStyle = I;      /* antenna, battery */
-      if (this.dial) { const d = this.dial; txt(d, PW - 6, 30, d.length > 9 ? 8 : 11, 'right'); txt('Clear', PW / 2, 44, 8, 'center'); } else { txt('E/S', PW / 2, 20, 10, 'center'); txt('Menu', PW / 2, 44, 8, 'center'); } }
+      if (this.dial) { const d = this.dial; txt(d, PW - 6, 30, d.length > 9 ? 8 : 11, 'right'); txt('Clear', PW / 2, 44, 8, 'center'); } else { const f = this._clk || (this._clk = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', hour12: false })),
+        q = Object.fromEntries(f.formatToParts(new Date()).map(o => [o.type, o.value]));
+      txt(q.hour + (Math.floor(t) % 2 ? ' ' : ':') + q.minute, PW / 2, 21, 11, 'center'); txt(q.day + '.' + q.month + '.', PW / 2, 31, 7, 'center'); txt('Menu', PW / 2, 44, 8, 'center'); } }   /* the time and date in Berlin, like the real phone */
     else if (s === 'menu') { txt('Menu', PW / 2, 8, 7, 'center'); x.fillRect(0, 10, PW, 1); const items = this.items().map(q => q[0]), N = items.length, V = 4, off = clamp(this.sel - V + 1, 0, Math.max(0, N - V)), sp = 8.6;
       items.slice(off, off + V).forEach((it, j) => { const i = off + j, y = 19.5 + j * sp; if (i === this.sel) { x.fillRect(2, y - 7, PW - (N > V ? 9 : 4), 9); x.fillStyle = BG; } txt(it, 6, y, 7); x.fillStyle = I; });
       if (N > V) { x.fillRect(PW - 3, 13, 1, PH - 15); const th = Math.max(5, (PH - 15) * V / N), ty = 13 + (PH - 15 - th) * off / (N - V); x.fillRect(PW - 4, Math.round(ty), 3, Math.round(th)); }

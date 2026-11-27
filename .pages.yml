@@ -79,9 +79,9 @@ content:
         label: Text (English)
         type: rich-text
       - name: body_ar
-        label: Text (Arabic, Markdown)
-        type: text
-        description: "Optional. Plain Markdown: ## heading, **bold**, *italic*, > quote, - list, 1. numbered list, ![caption](/media/picture.png)"
+        label: Text (Arabic)
+        type: rich-text
+        description: "Optional. Same editor as the English text: headings, bold, italic, quotes, lists, pictures."
 
   - name: legal
     label: Impressum / Datenschutz details
