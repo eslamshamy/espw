@@ -18,3 +18,6 @@ _original-photos/
 .DS_Store
 .claude/
 tools/site.config.json.test
+
+# kept on this computer only
+instagram-carousel/
