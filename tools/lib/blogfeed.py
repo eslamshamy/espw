@@ -80,6 +80,6 @@ def convert(feed, img_dir, Image=None):
         words = sum(len(re.sub('<[^>]+>', ' ', x if isinstance(x, str) else ' '.join(x)).split()) for b in body for x in b[1:2])
         pair = lambda v: [_esc(v[0]), _esc(v[1] if len(v) > 1 else v[0])] if isinstance(v, list) else [_esc(v), _esc(v)]
         posts.append({'slug': slug, 'date': (f.get('date') or '')[:10], 'updated': f.get('updated', ''),
-                      'tag': pair(f.get('tag') or ['Notes', 'ملاحظات']), 'title': pair(title), 'tldr': pair(f.get('tldr') or ['', '']),
+                      'tag': pair(f.get('tag') or ['Article', 'مقال']), 'title': pair(title), 'tldr': pair(f.get('tldr') or ['', '']),
                       'body': body, 'bodyAr': body_ar, 'mins': max(1, math.ceil(words / 220)), 'html': True, 'hasAr': bool(body_ar)})
     return posts

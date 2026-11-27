@@ -143,7 +143,9 @@ function countUp(el) { const n = +el.dataset.count, s = el.dataset.suf || '', a 
 
 /* ---------- loader ---------- */
 const loader = $('#loader'), t0 = performance.now(), DUR = 1900; let introT = 0;
-(function tick(now) {
+const SEEN = root.classList.contains('seen'); try { sessionStorage.setItem('seen', '1'); } catch (e) {}
+if (SEEN) { loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now(); }
+else (function tick(now) {
   const p = clamp((now - t0) / DUR), v = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
   $('#ldNum').textContent = pad(Math.round(v * 100), 3); $('#ldBar').style.transform = `scaleX(${v})`; $('#ldMsg').textContent = T('ldMsgs')[Math.min(3, Math.floor(v * 3.99))];
   if (now - t0 < DUR + 200) return requestAnimationFrame(tick);
@@ -212,7 +214,7 @@ $$('a[data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefaul
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const el = $(a.getAttribute('href'));
   /* a section opens with its heading just under the header: the big top padding is skipped (the intro, the project reel and the dark contact panel start at their own top) */
   const go = () => { const pt = ['hero', 'work', 'contact'].includes(el.id) ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0) - 84;
-    scrollTo({ top: el.id === 'hero' ? 0 : Math.max(0, el.offsetTop + pt), behavior: 'smooth' }); };
+    scrollTo({ top: el.id === 'hero' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY + pt), behavior: 'smooth' }); };
   if (document.body.classList.contains('menu')) { setMenu(false); setTimeout(go, 450); } else go(); });
 const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const tickClock = () => { const v = fmt.format(new Date()); $$('.clk').forEach(el => el.textContent = v); }; tickClock(); setInterval(tickClock, 1000);
@@ -224,15 +226,15 @@ function measure() { W = innerWidth; H = innerHeight; trackW = track.scrollWidth
 let rsT; addEventListener('resize', () => { measure(); clearTimeout(rsT); rsT = setTimeout(() => buildTargets(false), 200); });
 const cardY = i => { const c = cards[i].el.getBoundingClientRect(), t = track.getBoundingClientRect(), d = rtl() ? t.right - c.right : c.left - t.left; return workTop + clamp(d - (W - c.width) / 2, 0, span); };
 /* the sections in reading order, for the arrow keys */
-const SECS = ['hero', 'work', 'experience', 'research', 'blog', 'about', 'contact'].map(id => document.getElementById(id));
-const secDest = el => { const pt = ['hero', 'work', 'contact'].includes(el.id) ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0) - 84; return el.id === 'hero' ? 0 : Math.max(0, el.offsetTop + pt); };   /* same landing spot as the menu links */
+const SECS = ['hero', 'work', 'about', 'blog', 'contact'].map(id => document.getElementById(id));
+const secDest = el => { const pt = ['hero', 'work', 'contact'].includes(el.id) ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0) - 84; return el.id === 'hero' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY + pt); };   /* same landing spot as the menu links */
 const secNow = () => { let k = 0; SECS.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .45) k = i; }); return k; };
 let secLast = { i: 0, t: -9999 };
 const secGo = d => { const base = performance.now() - secLast.t < 1100 ? secLast.i : secNow(), i = clamp(base + d, 0, SECS.length - 1);   /* quick repeated presses add up, even while the page is still gliding */
   secLast = { i, t: performance.now() }; scrollTo({ top: secDest(SECS[i]), behavior: 'smooth' }); };
 window.SECNAV = { go: secGo };
 /* /#experience, /#blog ... open straight at that section once the page is ready (shared links, the 404 page's shortcuts) */
-{ const el = SECS.find(x => x.id === location.hash.slice(1)); if (el && el.id !== 'hero') { const t = setInterval(() => { if (document.body.classList.contains('ready')) { clearInterval(t); setTimeout(() => scrollTo({ top: secDest(el), behavior: 'instant' }), 350); } }, 100); } }
+{ const el = [...SECS, $('#experience'), $('#research')].find(x => x && x.id === location.hash.slice(1)); if (el && el.id !== 'hero') { const t = setInterval(() => { if (document.body.classList.contains('ready')) { clearInterval(t); setTimeout(() => scrollTo({ top: secDest(el), behavior: 'instant' }), 350); } }, 100); } }
 const blogShown = () => { const r = $('#blog').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
 /* left / right arrows: previous / next section (mirrored in Arabic). Inside the project reel they step through the projects first and carry on into the next
    section at either end; in the blog the same happens with the booklets (blog.js) */

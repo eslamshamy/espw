@@ -30,7 +30,7 @@ h2[id] { scroll-margin-top: 24px; }
 .refs { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(var(--ink) / .18); } .refs h2 { margin: 0 0 14px; font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 .refs ol { padding-inline-start: 22px; } .refs li { margin-bottom: 8px; font-size: 15px; line-height: 1.55; } .refs a { text-decoration: underline; text-underline-offset: 3px; }
 .sig { margin-top: 56px; } .sig .mono { display: block; opacity: .6; }
-.sig-w { display: block; margin-top: 10px; font: italic 400 clamp(38px, 6vw, 60px)/1.1 'Newsreader', Georgia, serif; } .sig-w .sg { display: block; width: clamp(240px, 46vw, 400px); height: auto; overflow: visible; }
+.sig-w { display: block; margin-top: 10px; font: italic 400 clamp(38px, 6vw, 60px)/1.1 'Newsreader', Georgia, serif; } .sig-w .sg { display: block; width: clamp(120px, 22vw, 190px); height: auto; overflow: visible; }
 .sg .sw { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); } .sg.go .sw { animation: sgw linear forwards; } @keyframes sgw { to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .sg .sw { transform: none; animation: none; } }
 [lang=ar] .refs h2 { letter-spacing: 0; text-transform: none; }

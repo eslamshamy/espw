@@ -40,6 +40,14 @@ content:
             - { value: published, label: Published }
             - { value: draft, label: Draft }
             - { value: hidden, label: Hidden }
+      - name: cover
+        label: Cover photo
+        type: image
+        description: "Shown on the article's cover in the stack. Optional."
+      - name: reads
+        label: Reads (for the "Most read" order)
+        type: number
+        description: "A number you set yourself; the site has no visitor counter. Higher comes first."
       - name: tag
         label: Tag (English)
         type: string

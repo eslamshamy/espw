@@ -71,7 +71,7 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     const r = await p.evaluate(() => ({ de: document.querySelector('.lg-body').lang, h2: document.querySelectorAll('.lg-body h2').length, ph: (document.querySelector('.lg-body').textContent.match(/\[[^\]]{3,60}\]/g) || []).slice(0, 4), noindex: !!document.querySelector('meta[name=robots][content=noindex]') }));
     await p.ctx.close(); ok(r.de === 'de' && r.h2 >= 5, u + ' ' + JSON.stringify(r)); if (r.ph.length) warnings.add(u + ' still has placeholders: ' + r.ph.join(' ')); ok(r.ph.length === 0 || r.noindex, u + ' has placeholders but can be indexed'); } });
 
-  await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), document.getElementById('experience').offsetTop]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); await done(p); });
+  await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), Math.round(document.getElementById('experience').getBoundingClientRect().top + scrollY)]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); await done(p); });
 
   await test('intro: the site opens straight on the intro, with no question screen', async () => { const p = await open('/'); ok(!(await p.$('#pre')), 'a question screen exists'); ok(await p.evaluate(() => document.body.classList.contains('ready')), 'not ready'); await sleep(1200); ok(await p.evaluate(() => !!document.querySelector('#hero') && document.getElementById('pts').width > 0), 'no intro'); ok((await done(p)).length === 0, 'errors'); });
 
@@ -110,6 +110,20 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     const p = await open('/#blog/' + SLUG); await waitFor(p, () => !document.getElementById('rd').hidden, null, 20000); ok(new URL(p.url()).pathname === '/blog/' + SLUG + '/', 'old link: ' + p.url()); ok((await done(p)).length === 0, 'errors');
     const q = await open('/ar/'); await q.evaluate(() => document.getElementById('blog').scrollIntoView()); await sleep(1500); await q.evaluate(() => document.querySelector('#blog .bk').click()); await waitFor(q, () => !document.getElementById('rd').hidden);
     ok(/^\/ar\/blog\/[^/]+\/$/.test(new URL(q.url()).pathname), 'Arabic address: ' + q.url()); const bad = await done(q); ok(!bad.length, bad.join(' | ')); });
+
+  await test('share menu: projects and articles offer LinkedIn, X, WhatsApp, Facebook, e-mail and copy link', async () => {
+    const menu = async p => p.evaluate(() => [...document.querySelectorAll('.sh-pop a, .sh-pop button')].map(e => e.textContent.trim() + '|' + (e.href || '')));
+    const p = await open('/projects/imet/'); await p.click('#csShare'); await sleep(300); const m = await menu(p);
+    ok(m.length === 6 && m[0].startsWith('LinkedIn|https://www.linkedin.com/sharing/share-offsite/?url=') && decodeURIComponent(m[0]).includes('/projects/imet/'), 'project menu: ' + m.join(' ; '));
+    await p.keyboard.press('Escape'); await sleep(200); ok(!(await p.$('.sh-pop')), 'menu did not close'); ok((await done(p)).length === 0, 'errors');
+    const q = await open('/blog/' + SLUG + '/'); ok(true);
+    const r = await open('/#blog/' + SLUG); await waitFor(r, () => !document.getElementById('rd').hidden, null, 20000); await r.click('#rdShare'); await sleep(300); const n = await menu(r);
+    ok(n.length === 6 && decodeURIComponent(n[0]).includes('/blog/' + SLUG + '/'), 'article menu: ' + n.join(' ; ')); ok((await done(r)).length === 0, 'errors'); });
+
+  await test('loading screen: plays on the first visit only, not when coming back from a project', async () => {
+    const p = await open('/', {}); ok(await p.evaluate(() => sessionStorage.getItem('seen') === '1'), 'the visit was not remembered');
+    await p.goto(base + '/projects/imet/', { waitUntil: 'load' }); await p.goto(base + '/', { waitUntil: 'load' }); await sleep(400);
+    ok(await p.evaluate(() => document.documentElement.classList.contains('seen') && document.body.classList.contains('ready') && getComputedStyle(document.getElementById('loader')).display === 'none'), 'the loading screen played again'); await done(p); });
 
   await test('playground: opens, the writer types, the canvas adds forms, the 3310 shows', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('pgTab').click()); await waitFor(p, () => document.body.classList.contains('pg'));
     await p.type('.pg-in', 'hi'); await sleep(900); ok(/^\d+\s/.test(await p.$eval('#pgHud', e => e.textContent)), 'writer hud: ' + await p.$eval('#pgHud', e => e.textContent));

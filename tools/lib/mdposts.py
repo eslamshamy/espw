@@ -119,7 +119,7 @@ def load(folder, img_dir, Image=None, written=None, today=''):
         words = sum(len(re.sub('<[^>]+>', ' ', x if isinstance(x, str) else ' '.join(x)).split()) for b in en for x in b[1:2])
         t_ar = str(meta.get('title_ar') or '').strip() or title
         pair = lambda a, b: [_esc(a), _esc(b or a)]
-        post = {'slug': slug, 'date': d, 'updated': '', 'tag': pair(str(meta.get('tag') or 'Notes'), str(meta.get('tag_ar') or '') or 'ملاحظات'),
+        post = {'slug': slug, 'date': d, 'updated': '', 'tag': pair(str(meta.get('tag') or 'Article'), str(meta.get('tag_ar') or '') or 'مقال'),
                 'title': pair(title, t_ar), 'tldr': pair(summary, str(meta.get('summary_ar') or '').strip()),
                 'body': en, 'bodyAr': ar, 'mins': max(1, math.ceil(words / 220)), 'html': True, 'hasAr': bool(ar)}
         for key, dst in (('references', 'refs'), ('references_ar', 'refsAr')):
@@ -127,6 +127,12 @@ def load(folder, img_dir, Image=None, written=None, today=''):
             if isinstance(items, str): items = [items]
             items = [inline(str(x).strip(), None) for x in items if str(x).strip()]
             if items: post[dst] = items
+        cover = str(meta.get('cover') or '').strip()
+        if cover:
+            c = image(cover)
+            if c: post['cover'] = c
+        try: post['reads'] = max(0, int(meta.get('reads') or 0))
+        except (TypeError, ValueError): notes.append('PROBLEM  %s: reads should be a whole number' % where)
         if status == 'draft': post['draft'] = True
         posts.append(post)
     return posts, notes

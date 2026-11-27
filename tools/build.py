@@ -96,6 +96,10 @@ if MD:
     taken = {p['slug'] for p in MD}
     POSTS = MD + [p for p in POSTS if p['slug'] not in taken and not p.get('draft')]
 POSTS.sort(key=lambda p: p['date'], reverse=True)
+for p in POSTS:                                         # no cover chosen: the first picture in the text
+    if not p.get('cover'):
+        c = next((b[1] for b in p['body'] if b[0] == 'img'), None)
+        if c: p['cover'] = c
 
 # ---------------- share pictures (1200x630): the cover photo with the title set on it
 def font(sz):
@@ -186,7 +190,7 @@ def post_page(p, ar):
 <a class="skip" href="#post">{'انتقل إلى المقال' if ar else 'Skip to the post'}</a>
 <header><a class="mark" href="{home}" dir="ltr">E<span>/</span>S</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
 <article id="post">
-<p class="meta mono"><span dir="ltr">{esc(date)}</span> · {esc(tag)}{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
+<p class="meta mono"><span dir="ltr">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
 <h1>{esc(title)}</h1>
 <div class="tldr"><span class="mono">{t['wTldr']}</span>{esc(tldr)}</div>
 {toc}
@@ -202,7 +206,7 @@ for p in POSTS:
     write('blog/%s/index.html' % p['slug'], post_page(p, False))
     if p.get('hasAr'): write('ar/blog/%s/index.html' % p['slug'], post_page(p, True))
     if Image:
-        cover = next((b[1] for b in p['body'] if b[0] == 'img'), None)
+        cover = p.get('cover') or next((b[1] for b in p['body'] if b[0] == 'img'), None)
         share_picture(EN(p['title']), EN(p['tag']), cover, 'og/blog-%s.jpg' % p['slug'])
 
 # ---------------- 3. a page per project (English + Arabic), each loading only its own data

@@ -1,5 +1,5 @@
 /* Blog (v2 homepage): every note is a booklet in a stack. Flip through with the wheel, arrows or a drag;
-   open the front one and it unfolds into a reading sheet (#blog/slug). Notes live in posts-data.js. */
+   open the front one and it unfolds into a reading sheet (#blog/slug). Articles live in posts-data.js. */
 (() => {
 const toBlog = smooth => { const s = document.getElementById('blog'); scrollTo({ top: Math.max(0, s.offsetTop + (parseFloat(getComputedStyle(s).paddingTop) || 0) - 84), behavior: smooth ? 'smooth' : 'instant' }); };
 const root = document.documentElement, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -10,12 +10,18 @@ const deck = $('#deck'), list = $('#wList'), rd = $('#rd'), sheet = $('#rdSheet'
 let cur = 0, open = -1;
 const fmt = d => { const t = new Date(d + 'T12:00:00'); return new Intl.DateTimeFormat(rtl() ? 'ar' : 'en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(t).toUpperCase(); };
 
+/* two orders: newest first, or most read (the "reads" number of each article; ties go to the newer one) */
+let sortBy = 'latest';
+const byOrder = () => POSTS.sort((a, c) => (sortBy === 'reads' ? (c.reads || 0) - (a.reads || 0) : 0) || (a.date < c.date ? 1 : a.date > c.date ? -1 : 0));
+$$('#wSort button').forEach(bt => bt.addEventListener('click', () => { if (open >= 0 || sortBy === bt.dataset.s) return; sortBy = bt.dataset.s;
+  $$('#wSort button').forEach(x => x.classList.toggle('on', x === bt)); byOrder(); cur = 0; render(); }));
 function render() {
   deck.innerHTML = POSTS.map((p, i) => `<article class="bk" data-i="${i}">
       <div class="bk-page" aria-hidden="true"><p>${B(p.tldr)}</p></div>
       <a class="bk-cover" href="?p=${p.slug}" draggable="false" data-cursor="curOpen">
         <span class="mono bk-top"><span>${T('wBy')}</span></span>
         ${p.draft ? `<span class="mono bk-draft">${T('wDraft')}</span>` : ''}
+        ${p.cover ? `<img class="bk-ph" src="${p.cover}" alt="" loading="lazy" decoding="async">` : '<span class="bk-ph" aria-hidden="true"></span>'}
         <h2>${B(p.title)}</h2>
         <p class="bk-sub">${B(p.tldr)}</p>
         <span class="bk-foot mono"><span class="tag">${B(p.tag)}</span><span dir="ltr">${fmt(p.date)}</span></span>
@@ -52,7 +58,7 @@ addEventListener('keydown', e => { if (open >= 0) { if (e.key === 'Escape') clos
 const refs = p => { const r = (rtl() && p.refsAr) || p.refs; return r && r.length ? `<section class="rd-refs"><h2 id="sr">${T('wRefs')}</h2><ol>${r.map(x => `<li>${x}</li>`).join('')}</ol></section>` : ''; };
 function fill(i) { const p = POSTS[i]; let h = 0;
   sheet.innerHTML = `<header class="rd-h mono"><span>${T('wBy')}</span><span class="rd-hr"><button type="button" class="rd-share mono" id="rdShare">${T('wShare')}</button></span></header>
-    <p class="mono rd-d"><span dir="ltr">:: ${fmt(p.date)}</span> · ${B(p.tag)}${p.mins ? ` · <span dir="ltr">${p.mins}</span> ${T('wMin')}` : ''}${p.draft ? ` · <b>${T('wDraft')}</b>` : ''}</p>
+    <p class="mono rd-d"><span dir="ltr">${fmt(p.date)}</span>${p.mins ? ` · <span dir="ltr">${p.mins}</span> ${T('wMin')}` : ''}${p.draft ? ` · <b>${T('wDraft')}</b>` : ''}</p>
     <h1>${B(p.title)}</h1>
     <div class="rd-tl"><p class="mono">${T('wTldr')}</p><p>${B(p.tldr)}</p></div>
     <div class="rd-body">${(rtl() && p.bodyAr ? p.bodyAr : p.body).map(b => b[0] === 'ul' || b[0] === 'ol' ? `<${b[0]}>${b[1].map(li => `<li>${li}</li>`).join('')}</${b[0]}>` : b[0] === 'h' ? `<h2 id="s${++h}">${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
@@ -75,10 +81,8 @@ const setAddr = i => { try { if (homePath === null) { homePath = location.pathna
       if (!document.querySelector('base')) { const bs = document.createElement('base'); bs.href = new URL('.', location.href).href; document.head.prepend(bs); } }
     history.replaceState(null, '', new URL(postUrl(i)).pathname); } catch (e) {} };
 const unsetAddr = () => { try { history.replaceState(null, '', (homePath === null ? location.pathname + location.search : homePath) + '#blog'); homePath = null; } catch (e) {} };
-document.addEventListener('click', e => { const s = e.target.closest('#rdShare'); if (!s || open < 0) return; const url = postUrl(open);
-  const ok = () => { s.textContent = T('wCopied'); setTimeout(() => s.textContent = T('wShare'), 1600); };
-  if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: B(POSTS[open].title), url }).catch(() => {});
-  else if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, () => prompt('', url)); else prompt('', url); });
+document.addEventListener('click', e => { const s = e.target.closest('#rdShare'); if (!s || open < 0 || !window.openShare) return;
+  openShare(s, { url: postUrl(open), title: String(B(POSTS[open].title)).replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"'), copy: T('wCopyLink'), copied: T('wCopied'), email: T('wEmail') }); });
 function openPost(i, from, push = true) { open = i; fill(i); setAddr(i); rd.hidden = false; document.body.classList.add('reading'); scr.scrollTop = 0; prog();
   const r = from && from.getBoundingClientRect(), t = sheet.getBoundingClientRect();
   rd.classList.remove('in'); void rd.offsetWidth; rd.classList.add('in');

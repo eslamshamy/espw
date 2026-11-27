@@ -52,8 +52,8 @@ function render() {
   <a class="cs-next leave" href="${rtl() ? 'ar/' : ''}projects/${next}/" data-cursor="curOpen"><span class="mono">${B(D.ui.nextProject)}</span><b>${B(D.cases[next].name)}</b><i>${rtl() ? '←' : '→'}</i></a>`;
 
   $$('.rv', main).forEach(el => io.observe(el));
-  const sh = $('#csShare'); if (sh) sh.addEventListener('click', async () => { const url = new URL((rtl() ? 'ar/' : '') + 'projects/' + id + '/', document.baseURI).href;   /* the shareable address, with its own preview */
-    try { if (navigator.share && matchMedia('(pointer: coarse)').matches) return await navigator.share({ title: B(C.name), url }); await navigator.clipboard.writeText(url); sh.textContent = T('wCopied'); setTimeout(() => sh.textContent = T('wShare'), 1700); } catch (e) {} });
+  const sh = $('#csShare'); if (sh) sh.addEventListener('click', () => { if (!window.openShare) return;
+    openShare(sh, { url: new URL((rtl() ? 'ar/' : '') + 'projects/' + id + '/', document.baseURI).href, title: String(B(C.name)).replace(/&amp;/g, '&'), copy: T('wCopyLink'), copied: T('wCopied'), email: T('wEmail') }); });   /* the shareable address, with its own preview */
   $$('.rrow > button', main).forEach(b => b.addEventListener('click', () => { const row = b.parentElement, open = !row.classList.contains('open'); row.classList.toggle('open', open); b.setAttribute('aria-expanded', open); }));
   $$('.cs-cmp input', main).forEach(r => r.addEventListener('input', () => r.parentElement.style.setProperty('--x', r.value + '%')));
   const toy = $('#toy'); if (toy) { const paint = () => compose(toy); toy.addEventListener('click', paint); $('#toyBtn').addEventListener('click', paint); requestAnimationFrame(paint); }
