@@ -2,7 +2,7 @@
 title: Test Article
 title_ar: مقال تجريبي
 date: 2026-11-26
-status: published
+status: draft
 summary: just testing
 summary_ar: مجرد اختبار
 references:
