@@ -1,6 +1,6 @@
-/* The 404 page: a small Bauhaus composition you can rearrange.
-   Drag a shape and let go: it is thrown, drifts to a stop and bounces off the edges. Double click (or double tap) rearranges all of them.
-   They float a little and lean away from the pointer. Kept in its own file because the site's security headers do not allow inline scripts. */
+/* The 404 page: a field of dots that spells "404", the same kind of point cloud as the home page.
+   Move the pointer and the dots part around it; press and hold and they are drawn into a slow swirl; let go and they are thrown, then find their way back.
+   Kept in its own file because the site's security headers do not allow inline scripts. */
 (() => {
 const root = document.documentElement, $ = id => document.getElementById(id), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -12,53 +12,60 @@ try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); 
 const base = ar ? '/ar/' : '/';
 if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة — إسلام الشامي';
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
-  $('hint').textContent = 'اسحب الأشكال · انقر مرتين لإعادة ترتيبها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
+  $('hint').textContent = 'حرّك المؤشر لتبعثر النقاط · اضغط مع الاستمرار لتجمعها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
 const names = ar ? ['الرئيسية', 'أرسل لي رسالة'] : null;
 [...$('links').children].forEach((a, i) => { a.href = [base, base + '#contact'][i]; if (names) a.textContent = names[i]; });
 document.querySelector('.mark').href = base;
 
-/* ---- the shapes ---- */
-const board = $('board'), W0 = () => innerWidth, H0 = () => innerHeight;
-const S = [...board.children].map((el, i) => ({ el, i, k: el.dataset.k, x: 0, y: 0, vx: 0, vy: 0, r: 0, vr: 0, w: 0, h: 0, drag: null }));
-const START = k => { const wide = W0() / H0() > 1.05, m = ar ? v => 1 - v : v => v;
-  const A = wide ? { circle: [.74, .36, 0], square: [.60, .70, 12], tri: [.88, .72, -8], half: [.87, .16, 0], bar: [.64, .13, -18], ring: [.55, .32, 0] }
-                 : { circle: [.68, .68, 0], square: [.22, .80, 12], tri: [.80, .89, -8], half: [.42, .62, 0], bar: [.52, .775, -14], ring: [.16, .66, 0] };
-  return [m(A[k][0]) * W0(), A[k][1] * H0(), A[k][2]]; };
-let W = W0(), H = H0(), px = W / 2, py = H / 2, z = 10, easeUntil = 0, ampFrom = 0;
-const measure = () => S.forEach(s => { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; });
-const place = () => { measure(); S.forEach(s => { const [x, y, r] = START(s.k); s.x = x; s.y = y; s.r = r; }); };
-place();
-addEventListener('resize', () => { const ow = W, oh = H; W = W0(); H = H0(); measure(); S.forEach(s => { s.x = clamp(s.x / ow * W, 0, W); s.y = clamp(s.y / oh * H, 0, H); }); });
+/* ---- the cloud ---- */
+const cv = $('cloud'), c = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1, dots = [], ink = '17,17,17', hot = '16,52,166';
+const rgb = name => { const v = getComputedStyle(root).getPropertyValue(name).trim().split(/\s+/).join(','); return v || null; };
+const colours = () => { ink = rgb('--ink') || ink; hot = rgb('--hot') || hot; };
+const px = { x: -9999, y: -9999, down: false, on: false };
 
-const paint = t => { const amp = calm || t < easeUntil ? 0 : clamp((t - ampFrom) / 1400, 0, 1);
-  for (const s of S) { const still = !s.drag && Math.abs(s.vx) + Math.abs(s.vy) < .3, a = still ? amp : 0;
-    const fx = Math.sin(t / 1000 * .7 + s.i * 1.7) * 5 * a + (calm ? 0 : (px - W / 2) / W * -(10 + s.i * 4)), fy = Math.cos(t / 1000 * .6 + s.i * 2.3) * 5 * a + (calm ? 0 : (py - H / 2) / H * -(10 + s.i * 4));
-    s.el.style.transform = `translate3d(${(s.x - s.w / 2 + fx).toFixed(1)}px, ${(s.y - s.h / 2 + fy).toFixed(1)}px, 0) rotate(${s.r.toFixed(1)}deg)`; } };
-const step = () => { for (const s of S) { if (s.drag) continue;
-  s.x += s.vx; s.y += s.vy; s.r += s.vr; s.vx *= .94; s.vy *= .94; s.vr *= .93;
-  if (s.x < 0) { s.x = 0; s.vx = Math.abs(s.vx) * .55; } else if (s.x > W) { s.x = W; s.vx = -Math.abs(s.vx) * .55; }
-  if (s.y < 0) { s.y = 0; s.vy = Math.abs(s.vy) * .55; } else if (s.y > H) { s.y = H; s.vy = -Math.abs(s.vy) * .55; }
-  if (Math.abs(s.vx) < .04) s.vx = 0; if (Math.abs(s.vy) < .04) s.vy = 0; if (Math.abs(s.vr) < .03) s.vr = 0; } };
-const frame = now => { requestAnimationFrame(frame); if (now >= easeUntil) { step(); paint(now); } };
+/* where the digits sit: to the right of the words on a wide window (to the left in Arabic), under them on a narrow one */
+const region = () => { const wide = W / H > 1.05 && W > 760, m = ar ? v => W - v : v => v;
+  if (wide) { const x0 = .46 * W, x1 = .96 * W; return { x: ar ? W - x1 : x0, y: .22 * H, w: x1 - x0, h: .56 * H }; }
+  return { x: .06 * W, y: .58 * H, w: .88 * W, h: .3 * H }; };
 
-/* ---- throwing ---- */
-board.addEventListener('pointerdown', e => { const el = e.target.closest('.sh'); if (!el) return; const s = S.find(q => q.el === el); e.preventDefault();
-  s.drag = { dx: s.x - e.clientX, dy: s.y - e.clientY }; s.vx = s.vy = s.vr = 0; el.style.zIndex = ++z; el.classList.add('held'); el.setPointerCapture(e.pointerId); });
-board.addEventListener('pointermove', e => { const s = S.find(q => q.drag && q.el.hasPointerCapture(e.pointerId)); if (!s) return;
-  const nx = clamp(e.clientX + s.drag.dx, 0, W), ny = clamp(e.clientY + s.drag.dy, 0, H); s.vx = s.vx * .5 + (nx - s.x) * .5; s.vy = s.vy * .5 + (ny - s.y) * .5; s.x = nx; s.y = ny; });
-const release = e => { const s = S.find(q => q.drag && q.el === e.target.closest('.sh')); if (!s) return; s.drag = null; s.el.classList.remove('held');
-  const v = Math.hypot(s.vx, s.vy), cap = v > 46 ? 46 / v : 1; s.vx *= cap; s.vy *= cap; s.vr = s.vx * .12; };
-board.addEventListener('pointerup', release); board.addEventListener('pointercancel', release);
-addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; });
+const sample = () => { const r = region(), step = clamp(Math.round(Math.min(r.w, r.h * 1.8) / 84), 3, 8), o = document.createElement('canvas'), q = o.getContext('2d');
+  o.width = Math.ceil(r.w); o.height = Math.ceil(r.h); q.fillStyle = '#000'; q.textAlign = 'center'; q.textBaseline = 'alphabetic';
+  let size = r.h; q.font = `900 ${size}px Archivo, Arial Black, sans-serif`; const tw = q.measureText('404').width; size = Math.min(size, size * r.w / tw * .98); q.font = `900 ${size}px Archivo, Arial Black, sans-serif`;
+  q.fillText('404', r.w / 2, r.h / 2 + size * .36);
+  const d = q.getImageData(0, 0, o.width, o.height).data, pts = [];
+  for (let y = step / 2; y < o.height; y += step) for (let x = step / 2; x < o.width; x += step) { const i = ((y | 0) * o.width + (x | 0)) * 4 + 3; if (d[i] > 128) pts.push([r.x + x + (Math.random() - .5) * step * .3, r.y + y + (Math.random() - .5) * step * .3]); }
+  return { pts, step }; };
 
-/* ---- double click / double tap: rearrange everything with a soft ease ---- */
-const shuffle = () => { const now = performance.now(); easeUntil = now + (calm ? 30 : 950); ampFrom = easeUntil;
-  for (const s of S) { s.x = (.08 + Math.random() * .84) * W; s.y = (.14 + Math.random() * .76) * H; s.r += (Math.random() - .5) * 90; s.vx = s.vy = s.vr = 0; s.el.style.transition = calm ? 'none' : 'transform .9s cubic-bezier(.2, .8, .2, 1)'; }
-  paint(now); setTimeout(() => S.forEach(s => { s.el.style.transition = ''; }), 1000); };
-let down = null, lastTap = { t: 0, x: -99, y: -99 };
-addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
-addEventListener('pointerup', e => { if (!down || e.target.closest('a')) return; const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y), now = performance.now();
-  if (moved < 8) { if (now - lastTap.t < 360 && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < 40) { shuffle(); lastTap = { t: 0, x: -99, y: -99 }; } else lastTap = { t: now, x: e.clientX, y: e.clientY }; } down = null; });
+const build = first => { const { pts, step } = sample(), old = dots; dots = pts.map((p, i) => { const o = old[i % (old.length || 1)];
+    return { hx: p[0], hy: p[1], x: first || !o ? Math.random() * W : o.x, y: first || !o ? (Math.random() * 1.4 - .2) * H : o.y, vx: 0, vy: 0, r: step * (.2 + Math.random() * .16), a: Math.random() < .1, ph: Math.random() * 6.283 }; }); };
 
-(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); requestAnimationFrame(frame); });
+const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
+
+const step = t => { const R = Math.max(70, Math.min(W, H) * .13), R2 = R * R, G = R * 2.6, G2 = G * G, k = .016, damp = .86;
+  for (const d of dots) { let ax = (d.hx - d.x) * k, ay = (d.hy - d.y) * k;
+    if (!calm) { ax += Math.sin(t / 900 + d.ph) * .012; ay += Math.cos(t / 1100 + d.ph * 1.3) * .012; }
+    if (px.on) { const dx = d.x - px.x, dy = d.y - px.y, q = dx * dx + dy * dy;
+      if (px.down) { if (q < G2) { const m = Math.sqrt(q) + 1, f = (1 - m / G) * .9; ax += -dx / m * f * 2.4 - dy / m * f * 1.4; ay += -dy / m * f * 2.4 + dx / m * f * 1.4; ax -= (d.hx - d.x) * k; ay -= (d.hy - d.y) * k; } }
+      else if (q < R2) { const m = Math.sqrt(q) + 1, f = (1 - m / R) * 5; ax += dx / m * f; ay += dy / m * f; } }
+    d.vx = (d.vx + ax) * damp; d.vy = (d.vy + ay) * damp; d.x += d.vx; d.y += d.vy; } };
+
+const draw = () => { c.clearRect(0, 0, W, H);
+  c.fillStyle = `rgb(${ink})`; for (const d of dots) if (!d.a) c.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
+  c.fillStyle = `rgb(${hot})`; for (const d of dots) if (d.a) c.fillRect(d.x - d.r * 1.15, d.y - d.r * 1.15, d.r * 2.3, d.r * 2.3); };
+
+/* ---- the pointer ---- */
+const at = e => { px.x = e.clientX; px.y = e.clientY; px.on = true; };
+cv.addEventListener('pointermove', at); cv.addEventListener('pointerdown', e => { at(e); px.down = true; cv.setPointerCapture(e.pointerId); });
+const up = e => { px.down = false; if (e.pointerType !== 'mouse') px.on = false; };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', e => { if (!px.down) px.on = false; });
+addEventListener('blur', () => { px.on = px.down = false; });
+
+let raf = 0;
+const frame = t => { raf = requestAnimationFrame(frame); step(t); draw(); };
+addEventListener('resize', () => { size(); build(false); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); });
+
+size(); colours();
+(document.fonts && document.fonts.load ? document.fonts.load('900 100px Archivo', '404').catch(() => {}) : Promise.resolve()).then(() => { build(true); raf = requestAnimationFrame(frame); });
 })();
