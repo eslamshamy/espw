@@ -1,6 +1,6 @@
-:root { --bg: 242 239 232; --ink: 17 17 17; --red: 230 59 31; --blue: 31 63 216; --yel: 242 185 15; --hot: var(--blue);
+:root { --bg: 242 239 232; --ink: 17 17 17; --red: 230 59 31; --blue: 16 52 166; --yel: 242 185 15; --hot: var(--blue);
   --e: cubic-bezier(.19, 1, .22, 1); --io: cubic-bezier(.76, 0, .24, 1); --pad: clamp(18px, 3vw, 48px); }
-:root.blue { --bg: 18 44 198; --ink: 244 243 238; --hot: var(--yel); }
+:root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: var(--yel); }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
@@ -736,8 +736,8 @@ body.printing main, body.printing #nav { animation: misreg .9s steps(9) both; }
 @media (max-width: 860px) { .wr-stage { grid-template-columns: 1fr; padding-top: 100px; } .deck-ui { grid-column: 1; margin: 0; } .wl { grid-template-columns: 1fr 24px; } .wl .tag, .wl > span:nth-of-type(2) { display: none; } }
 
 /* universe covers */
-body[data-for=architecture] .bk-cover { background: linear-gradient(rgb(31 63 216 / .14) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, rgb(31 63 216 / .14) 1px, transparent 1px) 0 0 / 14px 14px, #f2f0ea; color: #1f3fd8; }
-body[data-for=architecture] .bk-top, body[data-for=architecture] .bk h2 { border-color: rgb(31 63 216 / .5); } 
+body[data-for=architecture] .bk-cover { background: linear-gradient(rgb(16 52 166 / .14) 1px, transparent 1px) 0 0 / 14px 14px, linear-gradient(90deg, rgb(16 52 166 / .14) 1px, transparent 1px) 0 0 / 14px 14px, #f2f0ea; color: #1034a6; }
+body[data-for=architecture] .bk-top, body[data-for=architecture] .bk h2 { border-color: rgb(16 52 166 / .5); } 
 body[data-for=design] .bk:nth-child(3n+1) .bk-cover { background: #e63b1f; color: #111; } body[data-for=design] .bk:nth-child(3n+2) .bk-cover { background: #f2b90f; color: #111; } body[data-for=design] .bk:nth-child(3n) .bk-cover { background: #1f3fd8; color: #f2efe8; }
  body[data-for=design] .bk-draft { border-color: currentColor; color: inherit; }
 body[data-for=research] .bk-cover { background: #f4efe2; color: #1d2b22; } body[data-for=research] .bk h2 { font-family: 'Newsreader', Georgia, serif; font-weight: 500; font-size: clamp(19px, 1.7vw, 25px); }

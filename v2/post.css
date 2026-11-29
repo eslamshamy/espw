@@ -1,6 +1,6 @@
 /* Standalone blog post pages (blog/<slug>/): a quiet reading page in the site's own type and colours. */
-:root { --bg: 242 239 232; --ink: 17 17 17; --hot: 31 63 216; --pad: clamp(18px, 4vw, 56px); }
-:root.blue { --bg: 18 44 198; --ink: 244 243 238; --hot: 242 185 15; }
+:root { --bg: 242 239 232; --ink: 17 17 17; --hot: 16 52 166; --pad: clamp(18px, 4vw, 56px); }
+:root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: 242 185 15; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.7; }
 a { color: inherit; } .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
