@@ -98,26 +98,6 @@ Security headers and caching come from the `_headers` file, which Cloudflare rea
 
 ### Netlify instead
 Make a free Netlify account → **Add new site → Import an existing project → GitHub** and pick the repository. It reads `netlify.toml` itself, so nothing needs filling in. Note that Netlify's free plan may show a “Powered by Netlify” badge on new sites.
-## Impressum and Datenschutz
-
-Both pages are written by the build from the details in `content/legal.json` and from the settings that change what the site does
-(the form service, analytics, the hosting provider), so the text always matches the site. Edit the settings, not the pages. The wording itself is in
-`tools/lib/legal.py`. It is a careful starting point written for this site, not legal advice: have it checked.
-
-| Setting | What it is |
-|---|---|
-| `name`, `street`, `zipCity` | Your full legal name and postal address (required in an Impressum) |
-| `phone` | Optional |
-| `vatId` | Your Umsatzsteuer-ID, only if you have one |
-| `professionalInfo` | Only if a regulated title applies, e.g. the chamber you are registered with if you use “Architekt” in Germany |
-| `hosting` | `netlify`, `cloudflare` or `github`: who hosts the site |
-| `modelCredit` | Who made the Nokia 3310 3D model, and under which licence |
-| `formProvider` | Name, country and privacy-policy link of the form service (only when `formEndpoint` is set) |
-| `analyticsText` | A description of the analytics tool (only when `analytics` is set to something other than Plausible) |
-| `authority` | Optional: your state's data-protection authority |
-
-The build prints what is still missing. Change the date in `UPDATED` (in `legal.py`) when you change the wording.
-
 ## Checking that nothing broke
 
 After a change, build and then run the browser tests. They open the real built site in headless Chrome (needs Chrome installed) and check the pages
@@ -136,8 +116,6 @@ To keep the stylesheet tidy, `python3 tools/prune-css.py` lists rules that can n
 
 ## Before publishing
 
-- Fill in the details in `content/legal.json` (see “Impressum and Datenschutz” below). Until name and address are filled in, both pages
-  show [placeholders] and stay out of search engines.
 - Add the CV PDFs and the missing project images (`python3 tools/check.py` lists them).
 - Check the domain in `tools/site.config.json`.
 

@@ -840,7 +840,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .ns { padding: 12px var(--pad); background: rgb(var(--ink)); color: rgb(var(--bg)); text-transform: none; } .ns a { text-decoration: underline; }
 .hero-b > span:not(.roles-sw), .dim, .pre-k, .pre-f span, .pc-meta { opacity: .75; } .pp-foot { opacity: .85; }
 .roles-sw button { opacity: .78; } .roles-sw.picked button { opacity: .62; }
-.legal { margin-inline-start: auto; opacity: .85; } .legal a:hover { text-decoration: underline; }
 /* ---- the sound button ---- */
 /* ---- native page-to-page transitions where the browser supports them (the column curtain stays as the fallback) ---- */
 @view-transition { navigation: auto; }
@@ -849,10 +848,6 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 .vt #curtain, .vt body.entering #curtain { display: none !important; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
-/* legal pages */
-.lg-body { max-width: 760px; padding: 2vh var(--pad) 12vh; } .lg-body h2 { margin: 36px 0 10px; font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; } .lg-body p { margin-bottom: 14px; line-height: 1.7; max-width: 66ch; }
-.lg-note { margin: 0 0 26px; padding: 12px 14px; border: 1px dashed rgb(var(--red)); color: rgb(var(--red)); text-transform: none; letter-spacing: 0; line-height: 1.5; }
-.lg .pp-head h1 { font-size: clamp(48px, 9vw, 150px); }
 
 /* the blog's heading sits at the top of its section, level with the first booklet */
 #blog .wr-stage { align-items: start; }
@@ -875,7 +870,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visib
 @media (pointer: coarse) {
   .mark { padding: 14px 0; } .roles-sw button { padding: 15px 6px; } .roles-sw { margin: -15px 0; }
   .cv-btn { min-height: 44px; padding: 0 18px; } #mail, #menuMail { min-height: 44px; }
-  .legal a, .pp-foot a, #contact footer a, .menu-foot a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
+  .pp-foot a, #contact footer a, .menu-foot a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 4px; }
   .rrow .more a.mono { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 6px; }
   #pgTab { padding: 20px 13px; } .deck-ui button { width: 48px; height: 48px; } .pc-tags button, .chipf { min-height: 40px; }
   #rd .rd-x { width: 48px; height: 48px; } .rd-share { min-height: 40px; padding-inline: 14px; }

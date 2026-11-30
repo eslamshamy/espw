@@ -23,7 +23,7 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
 TODAY = datetime.date.today().isoformat()
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
-import check, blogfeed, legal, mdposts, mdprojects
+import check, blogfeed, mdposts, mdprojects
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
@@ -36,11 +36,7 @@ def node_json(file, expr):
     return json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, text=True, encoding='utf-8', check=True).stdout)
 
 # ---------------- 0. content check
-try: CFG['legal'] = json.load(open(os.path.join(ROOT, 'content', 'legal.json'), encoding='utf-8'))   # edited in Pages CMS
-except Exception as e: CFG.setdefault('legal', {}); print('  PROBLEM  content/legal.json: %s' % str(e)[:100])
-legal_problems = legal.apply(SRC, CFG)          # Impressum + Datenschutz are written from the settings, so they match the site
 problems, notes = check.run(SRC)
-problems += legal_problems
 for m in problems: print('  PROBLEM ', m)
 for m in notes: print('  note    ', m)
 os.chdir(SRC)
@@ -207,7 +203,7 @@ def post_page(p, ar):
 {chr(10).join(parts)}
 {refs_html}
 {sign}
-<div class="foot mono"><a href="{home}#blog">{back}</a><span><a href="{up}impressum.html">Impressum</a> · <a href="{up}datenschutz.html">Datenschutz</a></span></div>
+<div class="foot mono"><a href="{home}#blog">{back}</a></div>
 </article>
 </body>
 </html>
@@ -379,7 +375,7 @@ for f in os.listdir('cases'): esbuild('cases/' + f, 'js')
 for f in ('style.css', 'fonts.css', 'post.css'): esbuild(f, 'css')
 def fhash(p): return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
 all_html = [os.path.normpath(os.path.join(dp, f)) for dp, dn, fn in os.walk('.') for f in fn if f.endswith('.html')]
-NO_ANALYTICS = {'404.html', 'impressum.html', 'datenschutz.html'}
+NO_ANALYTICS = {'404.html'}
 for hp in all_html:
     t = open(hp).read(); base = os.path.dirname(hp)
     bm = re.search(r'<base href="([^"]+)"', t)

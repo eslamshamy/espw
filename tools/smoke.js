@@ -50,7 +50,7 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
   console.log('Smoke tests on ' + path.relative(process.cwd(), root) + '  (' + (await browser.version()) + ')\n');
 
-  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/projects/imet/', '/ar/projects/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', '/impressum.html', '/datenschutz.html', NF].filter(Boolean);
+  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/projects/imet/', '/ar/projects/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', NF].filter(Boolean);
   for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u, { expect404: u === NF }); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
 
   await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES) { const p = await open(u, { expect404: u === NF });
@@ -67,10 +67,6 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     await p.mouse.move(box.x, box.y); await p.mouse.down(); for (let i = 0; i < 25; i++) { await p.mouse.move(box.x + (i % 5) * 4, box.y + i * 2); await sleep(30); } const mid = await p.evaluate(() => { const cv = document.getElementById('cloud'), x = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < x.length; i += 4) if (x[i]) n++; return n; });
     await p.mouse.up(); await p.mouse.move(5, 5); await sleep(2500); const n2 = await lit(); ok(Math.abs(n2 - n1) / n1 < .15, 'the dots did not find their way back: ' + n1 + ' -> ' + n2 + ' (pulled: ' + mid + ')');
     await done(p); const q = await open(NF, { expect404: true, ls: { lang: 'ar' } }); ok(await q.evaluate(() => document.documentElement.dir === 'rtl' && document.querySelector('h1').textContent.includes('\u0627\u0644\u0635\u0641\u062d\u0629')), 'Arabic version'); const bad = await done(q); ok(!bad.length, bad.join(' | ')); });
-
-  await test('legal pages: German text is there; unfilled placeholders are reported, and a page with placeholders stays out of search', async () => { for (const u of ['/impressum.html', '/datenschutz.html']) { const p = await open(u);
-    const r = await p.evaluate(() => ({ de: document.querySelector('.lg-body').lang, h2: document.querySelectorAll('.lg-body h2').length, ph: (document.querySelector('.lg-body').textContent.match(/\[[^\]]{3,60}\]/g) || []).slice(0, 4), noindex: !!document.querySelector('meta[name=robots][content=noindex]') }));
-    await p.ctx.close(); ok(r.de === 'de' && r.h2 >= 5, u + ' ' + JSON.stringify(r)); if (r.ph.length) warnings.add(u + ' still has placeholders: ' + r.ph.join(' ')); ok(r.ph.length === 0 || r.noindex, u + ' has placeholders but can be indexed'); } });
 
   await test('links to a section open the home page at that section', async () => { const p = await open('/#experience'); await sleep(2500); const r = await p.evaluate(() => [Math.round(scrollY), Math.round(document.getElementById('experience').getBoundingClientRect().top + scrollY)]); ok(Math.abs(r[0] - r[1]) < 140 && r[0] > 500, 'scrolled to ' + r[0] + ', experience starts at ' + r[1]); await done(p); });
 
