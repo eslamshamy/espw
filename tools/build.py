@@ -23,7 +23,7 @@ CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
 TODAY = datetime.date.today().isoformat()
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'lib'))
-import check, blogfeed, legal, mdposts
+import check, blogfeed, legal, mdposts, mdprojects
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
 except ImportError:
@@ -69,6 +69,16 @@ def alternates(en_url, ar_url):
 
 I18N = node_json('i18n.js', 'c.I18N')
 CASES = node_json('case-data.js', 'Object.entries(c.window.CASES_DATA.cases).map(([id,cs])=>{const h=cs.blocks.find(b=>b.type==="hero")||{};return {id,name:cs.name,img:h.img||null,k:h.k||null,p:h.p||null,h:h.h||null}})')
+
+# Projects written in Pages CMS (content/projects/*.md): added to the hand-written ones, so they get a page, a card, search, a share picture and a sitemap entry
+MDP, MDP_NOTES = mdprojects.load(os.path.join(ROOT, 'content', 'projects'), 'img/projects', Image, WRITTEN)
+for m in MDP_NOTES:
+    if m.startswith('PROBLEM'): problems.append(m[8:].strip())
+    else: print('  ' + m)
+_hand = {c['id'] for c in CASES}
+MDP = [p for p in MDP if p['id'] not in _hand or print('  PROBLEM  content/projects: the address "%s" is already used by a hand-written project' % p['id'])]
+for p in MDP:
+    h = p['case']['blocks'][0]; CASES.append({'id': p['id'], 'name': p['case']['name'], 'img': h.get('img'), 'k': h['k'], 'p': h['p'], 'h': h['h']})
 
 # ---------------- 1. blog posts: Google Docs feed + the posts in posts-data.js
 POSTS = node_json('posts-data.js', 'c.POSTS')
@@ -212,6 +222,7 @@ for p in POSTS:
 # ---------------- 3. a page per project (English + Arabic), each loading only its own data
 case_src = open('case.html').read()
 CD = node_json('case-data.js', 'c.window.CASES_DATA')
+for p in MDP: CD['cases'][p['id']] = p['case']
 order = list(CD['cases'].keys())
 for i, cid in enumerate(order):
     nxt = order[(i + 1) % len(order)]
@@ -355,6 +366,8 @@ for dp, dn, fn in os.walk(DIST, topdown=False):                                 
     if dp != DIST and not os.listdir(dp): os.rmdir(dp)
 os.chdir(DIST)
 open('config.js', 'w').write('window.SITE = %s;\n' % json.dumps({'formEndpoint': CFG.get('formEndpoint', ''), 'formExtra': CFG.get('formExtra', {}), 'analytics': AN and {'src': AN['src']}}))
+if MDP:                                                  # the cards of the Markdown projects, first in the list (newest year first)
+    open('projects-data.js', 'a').write('\nALL_PROJECTS.unshift(...%s);\n' % json.dumps([{k: v for k, v in p['listing'].items() if k != 'year'} for p in MDP], ensure_ascii=False))
 LIVE = [{k: v for k, v in p.items() if k != 'updated'} for p in POSTS]
 open('posts-data.js', 'w').write('const POSTS = %s;\n' % json.dumps(LIVE, ensure_ascii=False))
 def esbuild(path, loader):

@@ -157,3 +157,20 @@ every save is a commit, and Cloudflare rebuilds the site by itself.
 Notes: the repository is public, so even `draft` and `hidden` posts can be read on GitHub. For private drafts keep the post text
 elsewhere until it is ready. `content/blog/_example.md` shows every supported element and is ignored by the build.
 The Google Docs feed still works if `blogFeed` is set, and both sources can be used together.
+
+## The signature font (licence)
+
+The signature under articles ("Eslam" in English, "إسلام" in Arabic) is set in **Nikasha MC** by Aria Fakhari, from arfonts.net, converted to outlines inside `v2/sig.js`. The font is free, but its page says it **must not be edited or reproduced without the designer's approval** (contact@arfonts.net). Ask for that approval before relying on it. The earlier Flatlion font was personal-use only and is no longer used.
+
+## Adding a project page in Pages CMS
+
+Open **Projects → Add an entry**. Each project is one file in `content/projects/`, built from the same parts the hand-written projects use:
+
+- **Top of the page:** title, year, kind, categories (they decide the filters on the projects page), cover photo, summary (the card text), big heading (`*word*` gets the highlight), introduction, facts (Role, Tools…), tags and counting numbers.
+- **Page sections** (add, remove, reorder): text section, steps or cards, picture strip, quote, timeline, fold-out details, buttons with links.
+- Every text has an English and an Arabic field. If the Arabic is left empty, the page shows the English there.
+- The project page is a short, scrolling story: a text section shows its **first sentence**, so write the key sentence first.
+- Set **Status** to Published to put it on the site; Hidden keeps it off. It then gets a page in both languages, a card on the projects page (first in the list, newest year first), search, a share picture and a sitemap entry.
+- Pictures are uploaded in the editor (they go to `content/media/`); the build converts them to small web pictures.
+- The 22 older projects stay as they are in `v2/case-data.js`. They are not editable in Pages CMS; the new ones are.
+- The projects shown on the home page for each visitor type (architect / designer / researcher) are still chosen in `v2/main.js`.

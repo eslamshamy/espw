@@ -83,6 +83,327 @@ content:
         type: rich-text
         description: "Optional. Same editor as the English text: headings, bold, italic, quotes, lists, pictures."
 
+  - name: projects
+    label: Projects
+    type: collection
+    path: content/projects
+    format: yaml-frontmatter
+    filename: "{primary}.md"
+    exclude: [_example.md]
+    view:
+      primary: title
+      sort: year
+      order: desc
+      fields: [title, year, status]
+    fields:
+      - name: title
+        label: Title (English)
+        type: string
+        required: true
+      - name: title_ar
+        label: Title (Arabic)
+        type: string
+      - name: status
+        label: Status
+        type: select
+        required: true
+        description: "published = on the site. hidden = not on the site."
+        options:
+          values:
+            - { value: published, label: Published }
+            - { value: hidden, label: Hidden }
+      - name: year
+        label: Year
+        type: string
+        description: "For example 2026. Newest first."
+      - name: kind
+        label: Kind of project (English)
+        type: string
+      - name: kind_ar
+        label: Kind of project (Arabic)
+        type: string
+      - name: categories
+        label: Categories
+        type: select
+        description: "Where it shows up in the filters on the projects page."
+        options:
+          multiple: true
+          values:
+            - { value: architecture, label: Architecture }
+            - { value: multimedia, label: Multimedia }
+            - { value: graphic, label: Graphic Design }
+            - { value: uiux, label: UI/UX }
+            - { value: installations, label: Installations }
+            - { value: coding, label: Coding }
+            - { value: research, label: Research }
+      - name: cover
+        label: Cover photo
+        type: image
+        description: "The big picture at the top of the page and on the project card."
+      - name: summary
+        label: Summary (English)
+        type: text
+        required: true
+        description: "One or two sentences on the project card."
+      - name: summary_ar
+        label: Summary (Arabic)
+        type: text
+      - name: headline
+        label: Big heading (English)
+        type: string
+      - name: headline_ar
+        label: Big heading (Arabic)
+        type: string
+      - name: intro
+        label: Introduction (English)
+        type: text
+      - name: intro_ar
+        label: Introduction (Arabic)
+        type: text
+      - name: meta
+        label: Facts under the heading
+        type: object
+        list: true
+        description: "Small label and value pairs, for example Role, Tools, Place."
+        fields:
+          - name: label
+            label: Label (English)
+            type: string
+          - name: label_ar
+            label: Label (Arabic)
+            type: string
+          - name: value
+            label: Value (English)
+            type: string
+          - name: value_ar
+            label: Value (Arabic)
+            type: string
+      - name: chips
+        label: Tags (English)
+        type: string
+        list: true
+      - name: chips_ar
+        label: Tags (Arabic, same order)
+        type: string
+        list: true
+      - name: stats
+        label: Numbers
+        type: object
+        list: true
+        description: "Big counting numbers under the heading. Optional."
+        fields:
+          - name: number
+            label: Number
+            type: number
+          - name: suffix
+            label: After the number (for example %, °, +)
+            type: string
+          - name: label
+            label: Label (English)
+            type: string
+          - name: label_ar
+            label: Label (Arabic)
+            type: string
+      - name: look
+        label: Cover style
+        type: select
+        description: "The drawn pattern behind the project page."
+        options:
+          values:
+            - { value: bauhaus, label: Bauhaus }
+            - { value: memory, label: Memory }
+            - { value: newlands, label: Newlands }
+      - name: slug
+        label: Address name (optional)
+        type: string
+        description: "Leave empty to use the file name. Letters, numbers and dashes only."
+      - name: blocks
+        label: Page sections
+        type: block
+        list: true
+        blockKey: type
+        description: "Add, remove and reorder the parts of the project page."
+        blocks:
+          - name: text
+            label: Text section
+            fields:
+              - name: kicker
+                label: Small label (English)
+                type: string
+              - name: kicker_ar
+                label: Small label (Arabic)
+                type: string
+              - name: heading
+                label: Heading (English, *word* = highlight)
+                type: string
+              - name: heading_ar
+                label: Heading (Arabic)
+                type: string
+              - name: text
+                label: Text (English)
+                type: text
+                description: "The page shows the first sentence."
+              - name: text_ar
+                label: Text (Arabic)
+                type: text
+          - name: steps
+            label: Steps or cards
+            fields:
+              - name: kicker
+                label: Small label (English)
+                type: string
+              - name: kicker_ar
+                label: Small label (Arabic)
+                type: string
+              - name: heading
+                label: Heading (English, *word* = highlight)
+                type: string
+              - name: heading_ar
+                label: Heading (Arabic)
+                type: string
+              - name: items
+                label: Items
+                type: object
+                list: true
+                fields:
+                  - name: title
+                    label: Title (English)
+                    type: string
+                  - name: title_ar
+                    label: Title (Arabic)
+                    type: string
+                  - name: text
+                    label: Text (English)
+                    type: text
+                  - name: text_ar
+                    label: Text (Arabic)
+                    type: text
+          - name: gallery
+            label: Picture strip
+            fields:
+              - name: kicker
+                label: Small label (English)
+                type: string
+              - name: kicker_ar
+                label: Small label (Arabic)
+                type: string
+              - name: heading
+                label: Heading (English, *word* = highlight)
+                type: string
+              - name: heading_ar
+                label: Heading (Arabic)
+                type: string
+              - name: images
+                label: Pictures
+                type: object
+                list: true
+                fields:
+                  - name: image
+                    label: Picture
+                    type: image
+                  - name: caption
+                    label: Caption (English)
+                    type: string
+                  - name: caption_ar
+                    label: Caption (Arabic)
+                    type: string
+          - name: quote
+            label: Quote
+            fields:
+              - name: quote
+                label: Quote (English)
+                type: text
+              - name: quote_ar
+                label: Quote (Arabic)
+                type: text
+              - name: by
+                label: Said by (English)
+                type: string
+              - name: by_ar
+                label: Said by (Arabic)
+                type: string
+          - name: timeline
+            label: Timeline
+            fields:
+              - name: kicker
+                label: Small label (English)
+                type: string
+              - name: kicker_ar
+                label: Small label (Arabic)
+                type: string
+              - name: heading
+                label: Heading (English, *word* = highlight)
+                type: string
+              - name: heading_ar
+                label: Heading (Arabic)
+                type: string
+              - name: items
+                label: Entries
+                type: object
+                list: true
+                fields:
+                  - name: date
+                    label: Date (English)
+                    type: string
+                  - name: date_ar
+                    label: Date (Arabic)
+                    type: string
+                  - name: text
+                    label: Text (English)
+                    type: text
+                  - name: text_ar
+                    label: Text (Arabic)
+                    type: text
+          - name: accordion
+            label: Fold-out details
+            fields:
+              - name: kicker
+                label: Small label (English)
+                type: string
+              - name: kicker_ar
+                label: Small label (Arabic)
+                type: string
+              - name: heading
+                label: Heading (English, *word* = highlight)
+                type: string
+              - name: heading_ar
+                label: Heading (Arabic)
+                type: string
+              - name: items
+                label: Items
+                type: object
+                list: true
+                fields:
+                  - name: title
+                    label: Title (English)
+                    type: string
+                  - name: title_ar
+                    label: Title (Arabic)
+                    type: string
+                  - name: text
+                    label: Text (English)
+                    type: text
+                  - name: text_ar
+                    label: Text (Arabic)
+                    type: text
+          - name: links
+            label: Buttons with links
+            fields:
+              - name: items
+                label: Links
+                type: object
+                list: true
+                fields:
+                  - name: label
+                    label: Label (English)
+                    type: string
+                  - name: label_ar
+                    label: Label (Arabic)
+                    type: string
+                  - name: url
+                    label: Address (https://…)
+                    type: string
+
   - name: legal
     label: Impressum / Datenschutz details
     type: file
