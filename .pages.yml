@@ -15,8 +15,10 @@ content:
     exclude: [_example.md]
     view:
       primary: title
-      sort: date
-      order: desc
+      sort: [title, date]
+      default:
+        sort: date
+        order: desc
       fields: [title, date, status]
     fields:
       - name: title
@@ -92,8 +94,10 @@ content:
     exclude: [_example.md]
     view:
       primary: title
-      sort: year
-      order: desc
+      sort: [title, year]
+      default:
+        sort: year
+        order: desc
       fields: [title, year, status]
     fields:
       - name: title
