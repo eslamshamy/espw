@@ -5,6 +5,7 @@ const root = document.documentElement, fine = matchMedia('(hover: hover) and (po
 const pad = (n, l = 2) => String(n).padStart(l, '0');
 const EMAIL = ['info', 'eslamshamy.com'].join('@');   /* built here so the address isn't sitting in the page source for scrapers */
 const LOWEND = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;   /* fewer dots on modest devices */
+const SLUG_OF = { 'explore-imet': 'imet', 'ai-memory-box': 'memory', 'compredict-brand': 'compredict', 'tectonic-chair': 'chair', 'misaha-podcast': 'misaha' };
 const CASE_OF = { 'explore-imet': 'imet', 'bauhausifier': 'bauhausifier', 'ai-memory-box': 'memory-box' };
 const N = 5; // highlights on the home reel; the full list lives on the projects page
 
@@ -19,9 +20,11 @@ try { const q = new URLSearchParams(location.search).get('for'); if (WHO.include
 document.body.dataset.accent = who;   /* a universe only changes the accent colour */
 const LEAD = { architecture: ['bahrain', 'murrine', 'biomorphic', 'mosque', 'newhope'], design: ['bauhausifier', 'rajhi', 'compredict', 'logos', 'misaha'], research: ['imet', 'memory', 'newlands', 'bahrain', 'newhope'] };
 let reel = [];
-const reelOf = () => who === 'all' || !LEAD[who] ? PROJECTS.slice(0, N).map((p, i) => Object.assign({}, p, rtl() ? I18N.ar.projects[i] : null, { cs: CASE_OF[p.slug] }))
+/* the three facts under each reel card (Context, Year, Country) and its categories, from the one project list */
+const factsOf = s => { const a = ALL_PROJECTS.find(q => q.slug === s); if (!a) return {}; const m = projMeta(a, rtl() ? 'ar' : 'en'); return { ctx: m.ctx, country: m.country, cats: a.cats }; };
+const reelOf = () => who === 'all' || !LEAD[who] ? PROJECTS.slice(0, N).map((p, i) => Object.assign({}, p, rtl() ? I18N.ar.projects[i] : null, { cs: CASE_OF[p.slug] }, factsOf(SLUG_OF[p.slug] || p.slug)))
   : LEAD[who].map(s => { const p = ALL_PROJECTS.find(q => q.slug === s), x = p[rtl() ? 'ar' : 'en'], w = x.title.split(' '), yr = (x.kind.match(/\d{4}/) || [''])[0];
-    return { slug: s, scene: p.scene, cs: p.caseId, href: p.href || 'projects.html', cta: T('viewAll'), title: w.length > 1 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : ['', w[0]], org: x.kind.replace(/\s*·?\s*\d{4}\s*$/, ''), years: yr, desc: x.desc }; });
+    return { slug: s, scene: p.scene, cs: p.caseId, href: p.href || 'projects.html', cta: T('viewAll'), title: w.length > 1 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : ['', w[0]], years: yr, desc: x.desc, ...factsOf(s) }; });
 const heroTxt = k => k === 1 && who !== 'all' ? T('whoLine')[who] : T('heroSeq')[k];
 const capOf = () => '';
 function setWho(w) { who = w; document.body.dataset.accent = w; try { localStorage.setItem('for', w); } catch (e) {} render(); }
@@ -117,8 +120,8 @@ function render() {
       <i class="u-bg" aria-hidden="true"><span class="u-cap">${capOf(p, i)}</span></i>
       <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}projects/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
       <div class="info"><h3><span><b>${p.title[0]}</b></span><span><b>${p.title[1]}</b></span></h3>
-        <dl class="mono"><div><dt>${T('cFor')}</dt><dd dir="ltr">${p.org}</dd></div><div><dt>${T('cYear')}</dt><dd dir="ltr">${p.years}</dd></div><div><dt>${T('cSheet')}</dt><dd dir="ltr">${pad(i + 1)} / ${pad(N)}</dd></div></dl>
-        <p>${p.desc}</p></div></article>`);
+        <dl class="mono"><div><dt>${T('cFor')}</dt><dd>${p.ctx || p.org || '—'}</dd></div><div><dt>${T('cYear')}</dt><dd dir="ltr">${p.years || '—'}</dd></div><div><dt>${T('cSheet')}</dt><dd>${p.country || '—'}</dd></div></dl>
+        <p>${p.desc}</p>${(p.cats || []).length ? `<div class="cats mono">${p.cats.map(c => `<span>${CATS[c][rtl() ? 'ar' : 'en']}</span>`).join('')}</div>` : ''}</div></article>`);
     ruler.insertAdjacentHTML('beforeend', `<button type="button" aria-label="${p.title.join(' ')}"><span class="mono">${pad(i + 1)}</span></button>`); });
   cards = $$('.card').map(el => ({ el, num: $('.num', el), frame: $('.frame', el), cv: $('canvas', el) })); rBtns = $$('button', ruler);
   cards.forEach(c => { c.frame.addEventListener('pointermove', e => { const b = c.frame.getBoundingClientRect();
@@ -349,7 +352,7 @@ const SHAPES = {
       [.3, .47, .64].forEach(b => { rect(A(.46), b, A(.6), b + .06); o.fill(); });                                                                  /* and of the block behind */
       o.lineWidth = Math.max(2, h * .008); o.beginPath(); seg(A(-.14), .1, A(-.14), base); seg(A(.38), .12, A(.38), base); o.stroke();                /* the joints between the volumes */
       rect(A(-.22), .685, A(.16), .745); o.fill(); rect(A(-.05), .745, A(-.01), base); o.fill();
-      o.font = `800 ${h * .07}px Archivo, sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.direction = 'ltr'; 'BAUHAUS'.split('').forEach((ch, i) => { const p = H(A(-.015 + .0), .16 + i * .08); o.fillText(ch, p[0], p[1]); }); });   /* the sign, cut out of the wall */
+      o.font = `400 ${h * .07}px "Readex Pro", sans-serif`; o.textAlign = 'center'; o.textBaseline = 'middle'; o.direction = 'ltr'; 'BAUHAUS'.split('').forEach((ch, i) => { const p = H(A(-.015 + .0), .16 + i * .08); o.fillText(ch, p[0], p[1]); }); });   /* the sign, cut out of the wall */
     rect(A(-.2), .7, A(.14), .73); o.fill(); },
   dome(o, x, y, w, h) { // Plymouth: the 360 dome
     const cx = x + w / 2, by = y + h * .9, r = Math.min(w * .5, h * .88);
@@ -383,7 +386,7 @@ function getTargets(i) {
     if (x1 > x0 && y1b > y0b) { const sw = x1 - x0 + 2, sh = y1b - y0b + 2, sc = Math.min(Math.sqrt(bw * bh) * .88 / Math.sqrt(sw * sh), bw * 1.12 / sw, bh * 1.2 / sh);
       o.drawImage(t.canvas, x0, y0b, sw, sh, W / 2 - sw * sc / 2, mid - sh * sc / 2, sw * sc, sh * sc); }
     if (mob) g = 2.8; }
-  else { const font = s => `${isAr ? 700 : 800} ${s}px ${isAr ? '"Readex Pro"' : 'Archivo'}, sans-serif`;
+  else { const font = s => `400 ${s}px "Milan Display", sans-serif`;
     const L = fitLines(o, heroTxt(st.txt), isAr, W * (mob ? .86 : .8), hh * (mob ? .46 : .42), font), fs = Math.min(L.fs, hh * .27);
     o.font = font(fs); o.textAlign = 'center'; o.textBaseline = 'middle'; o.direction = isAr ? 'rtl' : 'ltr';
     L.lines.forEach((l, k) => o.fillText(l, W / 2, mid + (k - (L.lines.length - 1) / 2) * fs * L.lh)); g = clamp(fs / 26, 2.2, 3.6); }
@@ -540,7 +543,7 @@ function frame(now) {
 }
 requestAnimationFrame(frame);
 addEventListener('load', () => { measure(); buildTargets(false); });
-document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('800 100px Archivo'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
+document.fonts && document.fonts.ready.then(() => Promise.all([document.fonts.load('400 100px "Milan Display"'), document.fonts.load('700 100px "Readex Pro"', 'إسلام')]).catch(() => {})).then(() => { mqW = 0; tgCache.clear(); measure(); buildTargets(false); getTargets(0); });
 
 /* the number keys 1-4 switch universe; a visitor can turn them off in the menu (single-key shortcuts must be switchable, WCAG 2.1.4) */
 let SHORT = true; try { SHORT = localStorage.getItem('keys') !== 'off'; } catch (e) {}

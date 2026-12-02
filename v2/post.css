@@ -2,8 +2,8 @@
 :root { --bg: 242 239 232; --ink: 17 17 17; --hot: 16 52 166; --pad: clamp(18px, 4vw, 56px); }
 :root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: 242 185 15; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Archivo', system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.7; }
-a { color: inherit; } .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+body { background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Readex Pro', system-ui, sans-serif; -webkit-font-smoothing: antialiased; line-height: 1.7; }
+a { color: inherit; } .mono { font-family: 'Readex Pro', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
 header { display: flex; justify-content: space-between; align-items: center; height: 60px; padding: 0 var(--pad); border-bottom: 1px solid rgb(var(--ink) / .15); }
 .mark { font: 800 21px/1 'Archivo', sans-serif; text-decoration: none; letter-spacing: -.02em; } .mark span { color: rgb(var(--hot)); }
 .pill { display: inline-flex; padding: 8px 14px; border: 1px solid rgb(var(--ink) / .5); border-radius: 999px; text-decoration: none; transition: background .2s, color .2s; } .pill:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); }
@@ -19,15 +19,15 @@ figure { margin: 30px 0; } figure img { width: 100%; height: auto; border-radius
 a:focus-visible { outline: 2px solid rgb(var(--hot)); outline-offset: 3px; }
 
 /* Arabic posts */
-[lang=ar] body { font-family: 'Readex Pro', 'Archivo', system-ui, sans-serif; line-height: 1.9; } [lang=ar] .mono { font-family: 'Readex Pro', 'JetBrains Mono', monospace; letter-spacing: 0; text-transform: none; font-size: 13px; }
+[lang=ar] body { font-family: 'Readex Pro', 'Readex Pro', system-ui, sans-serif; line-height: 1.9; } [lang=ar] .mono { font-family: 'Readex Pro', 'Readex Pro', monospace; letter-spacing: 0; text-transform: none; font-size: 13px; }
 [dir=rtl] .skip { left: auto; right: 12px; }
 article ul { padding-inline-start: 1.3em; } article li { margin: .3em 0; } article a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 
 .toc { margin: -16px 0 36px; border: 1px solid rgb(var(--ink) / .18); border-radius: 8px; } .toc summary { padding: 12px 16px; cursor: pointer; opacity: .75; }
 .toc ol { list-style: none; counter-reset: t; padding: 0 0 6px; } .toc li { counter-increment: t; } .toc li a { display: block; padding: 9px 16px; border-top: 1px solid rgb(var(--ink) / .1); text-decoration: none; }
-.toc li a::before { content: counter(t, decimal-leading-zero) '  '; font-family: 'JetBrains Mono', monospace; font-size: 12px; opacity: .55; } .toc li a:hover { color: rgb(var(--hot)); }
+.toc li a::before { content: counter(t, decimal-leading-zero) '  '; font-family: 'Readex Pro', monospace; font-size: 12px; opacity: .55; } .toc li a:hover { color: rgb(var(--hot)); }
 h2[id] { scroll-margin-top: 24px; }
-.refs { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(var(--ink) / .18); } .refs h2 { margin: 0 0 14px; font: 500 12px/1 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
+.refs { margin-top: 48px; padding-top: 22px; border-top: 1px solid rgb(var(--ink) / .18); } .refs h2 { margin: 0 0 14px; font: 500 12px/1 'Readex Pro', monospace; letter-spacing: .08em; text-transform: uppercase; opacity: .6; }
 .refs ol { padding-inline-start: 22px; } .refs li { margin-bottom: 8px; font-size: 15px; line-height: 1.55; } .refs a { text-decoration: underline; text-underline-offset: 3px; }
 .sig { margin-top: 56px; } .sig .mono { display: block; opacity: .6; }
 .sig-w { display: block; margin-top: 10px; font: italic 400 clamp(38px, 6vw, 60px)/1.1 'Newsreader', Georgia, serif; } .sig-w .sg { display: block; width: clamp(80px, 14vw, 120px); height: auto; overflow: visible; }
@@ -35,3 +35,6 @@ h2[id] { scroll-margin-top: 24px; }
 @media (prefers-reduced-motion: reduce) { .sg .st { opacity: 1; stroke-dashoffset: 0; animation: none; } }
 [lang=ar] .refs h2 { letter-spacing: 0; text-transform: none; }
 [lang=ar] .refs h2 { font-family: 'Readex Pro', sans-serif; font-size: 13px; }
+
+
+:is(h1, h2, h3) { font-family: 'Milan Display', 'Readex Pro', serif !important; font-weight: 400 !important; font-synthesis: none; }

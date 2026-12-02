@@ -31,7 +31,7 @@ const region = () => { const wide = W / H > 1.05 && W > 760, m = ar ? v => W - v
 
 const sample = () => { const r = region(), step = clamp(Math.round(Math.min(r.w, r.h * 1.8) / 84), 3, 8), o = document.createElement('canvas'), q = o.getContext('2d');
   o.width = Math.ceil(r.w); o.height = Math.ceil(r.h); q.fillStyle = '#000'; q.textAlign = 'center'; q.textBaseline = 'alphabetic';
-  let size = r.h; q.font = `900 ${size}px Archivo, Arial Black, sans-serif`; const tw = q.measureText('404').width; size = Math.min(size, size * r.w / tw * .98); q.font = `900 ${size}px Archivo, Arial Black, sans-serif`;
+  let size = r.h; q.font = `400 ${size}px "Milan Display", sans-serif`; const tw = q.measureText('404').width; size = Math.min(size, size * r.w / tw * .98); q.font = `400 ${size}px "Milan Display", sans-serif`;
   q.fillText('404', r.w / 2, r.h / 2 + size * .36);
   const d = q.getImageData(0, 0, o.width, o.height).data, pts = [];
   for (let y = step / 2; y < o.height; y += step) for (let x = step / 2; x < o.width; x += step) { const i = ((y | 0) * o.width + (x | 0)) * 4 + 3; if (d[i] > 128) pts.push([r.x + x + (Math.random() - .5) * step * .3, r.y + y + (Math.random() - .5) * step * .3]); }
@@ -67,5 +67,5 @@ addEventListener('resize', () => { size(); build(false); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); });
 
 size(); colours();
-(document.fonts && document.fonts.load ? document.fonts.load('900 100px Archivo', '404').catch(() => {}) : Promise.resolve()).then(() => { build(true); raf = requestAnimationFrame(frame); });
+(document.fonts && document.fonts.load ? document.fonts.load('400 100px "Milan Display"', '404').catch(() => {}) : Promise.resolve()).then(() => { build(true); raf = requestAnimationFrame(frame); });
 })();

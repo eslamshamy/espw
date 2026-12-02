@@ -13,7 +13,7 @@ const readCols = () => { const s = getComputedStyle(root), g = n => s.getPropert
   col = { bg: g('--ink'), fg: g('--bg'), red: g('--red'), blue: g('--blue'), yel: g('--yel') }; col.hot = root.classList.contains('blue') ? col.blue : col.yel; };
 const rgb = (k, a = 1) => `rgba(${col[k]},${a})`;
 const btn = (key, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'pg-btn'; b.textContent = T(key); b.addEventListener('click', fn); ui.appendChild(b); return b; };
-const face = () => ar() ? '"Readex Pro"' : 'Archivo';
+const face = () => ar() ? '"Readex Pro"' : 'Readex Pro';
 
 /* ---------- 1. Dot writer ---------- */
 const writer = { P: [], text: '',
@@ -213,10 +213,10 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
     part(ext(body(1, 1), .1, .14), mat(grey, { roughness: .45 }), [0, 0, .3], [0, 0, 1.1]);
     part(new T3.ExtrudeGeometry(rr(1.72, 1.42, .2), { depth: .04, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2 }), mat(dark, { roughness: .3 }), [0, 1.25, .45], [0, 0, 1.5]);
     this.lcd = part(new T3.PlaneGeometry(1.5, 1.08), new T3.MeshBasicMaterial({ map: this.stex }), [0, 1.24, .515], [0, 0, 2.6]);            /* the screen */
-    part(new T3.PlaneGeometry(.7, .16), new T3.MeshBasicMaterial({ map: tex(256, 64, (x, W, H) => { x.fillStyle = '#e9ecee'; x.font = '800 44px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('E / S', W / 2, H / 2 + 2); }), transparent: true }), [0, 2.17, .49], [0, 0, 1.1]);
+    part(new T3.PlaneGeometry(.7, .16), new T3.MeshBasicMaterial({ map: tex(256, 64, (x, W, H) => { x.fillStyle = '#e9ecee'; x.font = '400 44px Readex Pro, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('E / S', W / 2, H / 2 + 2); }), transparent: true }), [0, 2.17, .49], [0, 0, 1.1]);
     [-.18, -.06, .06, .18].forEach(x => part(new T3.CylinderGeometry(.025, .025, .04, 10).rotateX(Math.PI / 2), mat('#222'), [x, 2.47, .47], [0, 0, 1.1]));   /* the earpiece */
     /* keys: the oval Navi key, C, the rocker, and the twelve-key pad, each with its label */
-    const kmat = mat(silver, { roughness: .35 }), label = t => new T3.MeshBasicMaterial({ map: tex(96, 48, (x, W, H) => { x.fillStyle = '#2b2f33'; x.font = '700 30px Archivo, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, W / 2, H / 2 + 2); }), transparent: true });
+    const kmat = mat(silver, { roughness: .35 }), label = t => new T3.MeshBasicMaterial({ map: tex(96, 48, (x, W, H) => { x.fillStyle = '#2b2f33'; x.font = '400 30px Readex Pro, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, W / 2, H / 2 + 2); }), transparent: true });
     const key = (name, x, y, kw, kh, rot, m, txt) => { const g = new T3.CylinderGeometry(.5, .5, .12, 32); g.rotateX(Math.PI / 2); g.scale(kw, kh, 1); const k = part(g, m || kmat, [x, y, .49], [0, 0, 2.1], name); k.rotation.z = rot || 0;
       if (txt) { const l = new T3.Mesh(new T3.PlaneGeometry(kw * .7, kh * .62), label(txt)); l.position.z = .065; k.add(l); } this.keys.push(k); return k; };
     key('nav', 0, .22, 1.05, .34, 0, mat('#a9bfd3', { roughness: .3 }));
@@ -248,13 +248,13 @@ const pocket = { gl: true, pk: true, ready: false, loading: false, mode: 'view',
     const decal = (w, h, draw) => new T3.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, map: tex(w, h, draw) });
     /* the key faces, set like the real ones: a bold figure with its letters beside it (letters lead on the right-hand column) */
     const face = (t, s, right) => decal(192, 96, (x, W, H) => { x.fillStyle = INK; x.textBaseline = 'alphabetic'; const fs = /[*#]/.test(t) ? 62 : 54;
-      if (!s) { x.font = `800 ${fs}px Archivo, sans-serif`; x.textAlign = 'center'; x.fillText(t, W / 2, H * .72); return; }
-      x.font = `800 ${fs}px Archivo, sans-serif`; const tw = x.measureText(t).width; x.font = '700 30px Archivo, sans-serif'; const sw = x.measureText(s).width, gap = 4, x0 = (W - tw - sw - gap) / 2;
-      if (right) { x.fillText(s, x0, H * .8); x.font = `800 ${fs}px Archivo, sans-serif`; x.fillText(t, x0 + sw + gap, H * .62); }
-      else { x.font = `800 ${fs}px Archivo, sans-serif`; x.fillText(t, x0, H * .62); x.font = '700 30px Archivo, sans-serif'; x.fillText(s, x0 + tw + gap, H * .8); } });
+      if (!s) { x.font = `400 ${fs}px Readex Pro, sans-serif`; x.textAlign = 'center'; x.fillText(t, W / 2, H * .72); return; }
+      x.font = `400 ${fs}px Readex Pro, sans-serif`; const tw = x.measureText(t).width; x.font = '400 30px Readex Pro, sans-serif'; const sw = x.measureText(s).width, gap = 4, x0 = (W - tw - sw - gap) / 2;
+      if (right) { x.fillText(s, x0, H * .8); x.font = `400 ${fs}px Readex Pro, sans-serif`; x.fillText(t, x0 + sw + gap, H * .62); }
+      else { x.font = `400 ${fs}px Readex Pro, sans-serif`; x.fillText(t, x0, H * .62); x.font = '400 30px Readex Pro, sans-serif'; x.fillText(s, x0 + tw + gap, H * .8); } });
     /* the NOKIA badge, its letters filling the black plate */
     const badge = () => decal(512, 128, (x, W, H) => { x.fillStyle = '#0b0b0b'; x.beginPath(); x.moveTo(14, 0); x.lineTo(W - 14, 0); x.quadraticCurveTo(W, 0, W, 14); x.lineTo(W, H - 14); x.quadraticCurveTo(W, H, W - 14, H); x.lineTo(14, H); x.quadraticCurveTo(0, H, 0, H - 14); x.lineTo(0, 14); x.quadraticCurveTo(0, 0, 14, 0); x.fill();
-      x.fillStyle = '#f4f4f2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '900 100px Archivo, sans-serif'; const k = Math.min(W * .84 / x.measureText('NOKIA').width, 1.05); x.font = `900 ${Math.round(100 * k)}px Archivo, sans-serif`; x.fillText('NOKIA', W / 2, H / 2 + 4); });
+      x.fillStyle = '#f4f4f2'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '400 100px Readex Pro, sans-serif'; const k = Math.min(W * .84 / x.measureText('NOKIA').width, 1.05); x.font = `400 ${Math.round(100 * k)}px Readex Pro, sans-serif`; x.fillText('NOKIA', W / 2, H / 2 + 4); });
     const meshes = []; root.traverse(o => { if (o.isMesh) meshes.push(o); });
     meshes.forEach(o => { const raw = o.name, [n, a] = raw.split('@'), ang = +a || 0, geo = o.geometry; if (!geo.attributes.normal) geo.computeVertexNormals(); geo.computeBoundingBox(); const bb = geo.boundingBox;
       if (n === 'lens') { const p = geo.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[i * 2] = (p.getX(i) + .0371) / .0742; uv[i * 2 + 1] = (p.getZ(i) + .0847) / -.0428; } geo.setAttribute('uv', new T3.BufferAttribute(uv, 2)); }

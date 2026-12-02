@@ -16,7 +16,7 @@ function render() {
   grid.innerHTML = ALL_PROJECTS.map((p, i) => { const x = p[L], link = p.caseId ? `href="${Shell.rtl() ? 'ar/' : ''}projects/${p.caseId}/" class="pc-frame leave" data-cursor="curOpen"` : p.href ? `href="${p.href}" target="_blank" rel="noopener" class="pc-frame" data-cursor="curOpen"` : 'class="pc-frame"';
     return `<article class="pc${matches(p) ? '' : ' gone'}" data-i="${i}" style="--d:${(i % 6) * 60}ms">
       <${p.caseId || p.href ? 'a' : 'div'} ${link}>${p.scene ? '<canvas aria-hidden="true"></canvas>' : `<img src="${p.img}"${/\.webp$/.test(p.img) ? ` srcset="${p.img.replace('.webp', '-800.webp')} 800w, ${p.img} 1600w" sizes="(max-width: 767px) 92vw, 33vw"` : ''} alt="${x.title}" width="1600" height="1000" loading="lazy" decoding="async">`}${p.caseId ? `<span class="pc-go pc-case mono">${T('caseStudy')}</span>` : p.href ? `<span class="pc-go">${ar}</span>` : ''}</${p.caseId || p.href ? 'a' : 'div'}>
-      <div class="pc-meta mono"><span>${x.kind}</span></div>
+      <div class="pc-meta mono">${(m => [m.ctx, m.year, m.country].filter(Boolean).map(v => `<span>${v}</span>`).join(''))(projMeta(p, L))}</div>
       <h3>${x.title}</h3><p>${x.desc}</p>
       <div class="pc-tags mono">${p.cats.map(c => `<button type="button" data-k="${c}">${CATS[c][L]}</button>`).join('')}</div></article>`; }).join('');
   cards = $$('.pc', grid).map(el => ({ el, cv: $('canvas', el), p: ALL_PROJECTS[+el.dataset.i], drawn: false }));

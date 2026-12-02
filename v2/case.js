@@ -30,12 +30,15 @@ function render() {
   let pi = 0, prev = hero.img || null; beats.forEach(b => { if (!b.img) b.img = pool[pi++] || prev; prev = b.img || prev; });
   const vis = [...new Set(beats.map(b => b.img).filter(Boolean))];
 
+  /* Context · Year · Country (and the categories under the text) come from the project list; the case's own extra facts (team, tools, supervisors) follow */
+  const listing = ALL_PROJECTS.find(q => q.caseId === id), pm = listing ? projMeta(listing, rtl() ? 'ar' : 'en') : {}, own = (hero.meta || []).filter(m => !['Context', 'Category', 'Year', 'Type', 'Location', 'Where'].includes(m[0][0]));
+  const facts = { cats: listing ? listing.cats : [], dl: [[T('cFor'), pm.ctx || '—'], [T('cYear'), pm.year || ((hero.meta || []).map(m => m[0][0] === 'Year' ? (B(m[1]).match(/\d{4}/) || [''])[0] : '').find(Boolean)) || '—'], [T('cSheet'), pm.country || '—'], ...own.map(m => [B(m[0]), B(m[1])])] };
   const next = ids[(ids.indexOf(id) + 1) % ids.length], ar = rtl() ? '↖' : '↗';
   main.innerHTML = `
   <section class="cs-top${hero.img ? '' : ' plain'}">${hero.img ? `<img src="${hero.img}"${ss(hero.img)} alt="${esc(B(C.name))}" decoding="async" data-onerr="plain">` : ''}
-    <div class="cs-top-in"><p class="mono">${B(hero.k)}</p><h1>${em(B(hero.h))}</h1><p class="lead">${first(B(hero.p))}</p>
-      ${hero.chips ? `<div class="cs-chips mono">${hero.chips.map(c => `<span>${B(c)}</span>`).join('')}</div>` : ''}<button type="button" class="cs-share mono" id="csShare">${T('wShare')}</button></div>
-    <dl class="mono">${(hero.meta || []).map(m => `<div><dt>${B(m[0])}</dt><dd>${B(m[1])}</dd></div>`).join('')}</dl></section>
+    <div class="cs-top-in"><p class="mono">${B(hero.k)}</p><h1>${em(B(hero.h))}</h1><p class="lead">${first(B(hero.p))}</p><div class="cs-row"><div class="cs-cats mono">${facts.cats.map(c => `<span>${esc(CATS[c][rtl() ? 'ar' : 'en'])}</span>`).join('')}</div><button type="button" class="cs-share mono" id="csShare">${T('wShare')}</button></div>
+      ${hero.chips ? `<div class="cs-chips mono">${hero.chips.map(c => `<span>${B(c)}</span>`).join('')}</div>` : ''}</div>
+    <dl class="mono">${facts.dl.map(m => `<div><dt>${m[0]}</dt><dd>${m[1]}</dd></div>`).join('')}</dl></section>
   ${stats.length ? `<div class="cs-stats rv">${stats.map(s => `<div><b data-count="${s[0]}" data-suf="${esc(B(s[1]))}" dir="ltr">0</b><span class="mono">${B(s[2])}</span></div>`).join('')}</div>` : ''}
   ${beats.length ? `<section class="cs-st${vis.length ? '' : ' novis'}"><div class="cs-vis">${vis.map((s, i) => `<img src="${s}"${ss(s, '(max-width: 767px) 100vw, 60vw')} alt="" class="${i ? '' : 'on'}" data-onerr="hide">`).join('')}<span class="mono ct" dir="ltr"></span><i class="bar"></i></div>
     <div class="cs-beats">${beats.map((b, i) => `<article class="cs-beat${i ? '' : ' on'}" data-v="${vis.indexOf(b.img)}" data-i="${i}">${b.img ? `<img src="${b.img}"${ss(b.img)} alt="" loading="lazy" data-onerr="remove">` : ''}

@@ -75,7 +75,7 @@ Object.assign(SCENES, {
   /* A2O: a page translated in place */
   translate: S2('#eef0f3', (c, w, h, t, u) => { const dw = w * .28, dh = h * .66, y = h * .14, scan = (t * .35) % 1.2;
     [[w * .12, 'A', '#15181b'], [w * .6, 'ع', '#1f3fd8']].forEach((d, k) => { c.fillStyle = '#fff'; c.strokeStyle = '#15181b'; lw(c, u, 1.5); c.fillRect(d[0], y, dw, dh); c.strokeRect(d[0], y, dw, dh);
-      c.fillStyle = d[2]; c.font = `800 ${dh * .2}px ${k ? '"Readex Pro"' : 'Archivo'}, sans-serif`; c.textAlign = k ? 'right' : 'left'; c.textBaseline = 'top'; c.fillText(d[1], k ? d[0] + dw * .9 : d[0] + dw * .1, y + dh * .06);
+      c.fillStyle = d[2]; c.font = `400 ${dh * .2}px ${k ? '"Readex Pro"' : 'Readex Pro'}, sans-serif`; c.textAlign = k ? 'right' : 'left'; c.textBaseline = 'top'; c.fillText(d[1], k ? d[0] + dw * .9 : d[0] + dw * .1, y + dh * .06);
       for (let i = 0; i < 6; i++) { const ly = y + dh * (.36 + i * .095), ll = dw * (.8 - (i * 37 % 5) * .08), done = !k || (i + 1) / 7 < scan; c.fillStyle = done ? (k ? '#1f3fd8' : '#9aa1a8') : '#dfe3e8'; c.fillRect(k ? d[0] + dw * .9 - ll : d[0] + dw * .1, ly, ll, dh * .035); } });
     c.textAlign = 'left'; c.fillStyle = '#e63b1f'; c.fillRect(w * .6, y + dh * Math.min(1, scan), dw, u * .008); c.strokeStyle = '#15181b'; lw(c, u, 2); c.beginPath(); c.moveTo(w * .44, h * .47); c.lineTo(w * .56, h * .47); c.moveTo(w * .53, h * .43); c.lineTo(w * .56, h * .47); c.lineTo(w * .53, h * .51); c.stroke();
     label(c, w, h, 'A2O', 'LAYOUT INTACT', '#15181b'); }),

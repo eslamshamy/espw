@@ -114,7 +114,7 @@ def load(folder, img_dir, Image=None, written=None):
 
         case = {'style': look, **ACCENT, 'title': _pair('%s · Case study · Eslam ElShamy' % title, '%s · دراسة حالة · إسلام الشامي' % t_ar), 'name': _pair(title, t_ar), 'blocks': blocks}
         listing = {'slug': slug, 'cats': cats, 'img': cover, 'scene': scene if re.match(r'^[a-z]+$', scene) else 'bauhaus', 'seed': int(hashlib.md5(slug.encode()).hexdigest()[:4], 16) % 40,
-                   'href': None, 'caseId': slug, 'year': year,
+                   'href': None, 'caseId': slug, 'year': year, 'country': _pair(m.get('country') or '', m.get('country_ar')),
                    'en': {'kind': '%s · %s' % (kind, year) if year else kind, 'title': title, 'desc': summary},
                    'ar': {'kind': '%s · %s' % (kind_ar, year) if year else kind_ar, 'title': t_ar, 'desc': _s(m.get('summary_ar')) or summary}}
         out.append({'id': slug, 'case': case, 'listing': listing})

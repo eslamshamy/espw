@@ -121,10 +121,16 @@ content:
         type: string
         description: "For example 2026. Newest first."
       - name: kind
-        label: Kind of project (English)
+        label: Context (English, for example Studio project)
         type: string
       - name: kind_ar
-        label: Kind of project (Arabic)
+        label: Context (Arabic)
+        type: string
+      - name: country
+        label: Country (English)
+        type: string
+      - name: country_ar
+        label: Country (Arabic)
         type: string
       - name: categories
         label: Categories
