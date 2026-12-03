@@ -142,7 +142,7 @@ The signature under articles ("Eslam" in English, "إسلام" in Arabic) is set
 
 ## The playground's side missions (credits)
 
-The four missions in the playground's My flat tab (Trash Sorter, Road Rules, Bureaucracy Battle, Finding Community) are based on the project at https://des.incom.org/project/6352. The credit is shown in the Missions panel and at the bottom of every mission screen (`CRED` / `CREDURL` in `v2/playground.js`). Keep it when editing them.
+The three missions in the playground's My flat tab (Trash Sorter, Road Rules, Bureaucracy Battle) are based on the project at https://des.incom.org/project/6352. The credit is shown in the Missions panel and at the bottom of every mission screen (`CRED` / `CREDURL` in `v2/playground.js`). Keep it when editing them.
 
 ## Adding a project page in Pages CMS
 
