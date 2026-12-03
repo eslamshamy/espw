@@ -781,7 +781,7 @@ body[data-for=design] .rd-sheet { border-top: 14px solid rgb(var(--hot)); }
 #pgPK { cursor: grab; transition: background .4s; } #pgPK:active { cursor: grabbing; }
 
 .pg-btn.pk-z { width: 42px; padding: 11px 0; font-size: 16px; line-height: 1; }
-.pg-btn.pk-z:first-of-type, .pg-btn.pk-z:nth-of-type(5) { margin-inline-start: 10px; }
+.pg-btn.pk-z:first-of-type, .pg-btn.pk-z:nth-of-type(4) { margin-inline-start: 10px; }
 
 /* the one universe glitch */
 #glitch { position: fixed; inset: 0; z-index: 958; display: none; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: normal; }
@@ -1073,3 +1073,9 @@ body { font-synthesis: none; }
 .mark .beta { font-size: 9px !important; letter-spacing: .1em !important; align-self: flex-start; margin-inline-start: 6px; }
 
 .mark { font-family: 'Archivo', system-ui, sans-serif !important; font-weight: 900 !important; font-synthesis: weight; font-variation-settings: 'wdth' 125 !important; }
+
+.pg-cv:fullscreen { background: #101010; border: 0; }
+
+/* phone: full-screen mode (works without the browser's own full-screen support, so phones can use it) with a back button */
+.pk-back { display: none; position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline-end: 14px; z-index: 6; }
+.pg-cv.full { position: fixed; inset: 0; z-index: 900; border: 0; background: #101010; } .pg-cv.full .pk-back { display: inline-flex; }

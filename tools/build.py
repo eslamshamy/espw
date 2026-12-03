@@ -188,7 +188,7 @@ def post_page(p, ar):
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(tldr)}"><meta name="twitter:image" content="{img}">
 <meta name="theme-color" content="#f2efe8"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <script src="{up}boot.js?v=1"></script>
-<script src="{up}sig.js?v=1" defer></script>
+<script src="{up}sig.js?v=2" defer></script>
 <link rel="stylesheet" href="{up}fonts.css?v=1"><link rel="stylesheet" href="{up}post.css?v=1">
 {ld}
 </head>

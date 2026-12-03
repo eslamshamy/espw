@@ -138,7 +138,11 @@ The Google Docs feed still works if `blogFeed` is set, and both sources can be u
 
 ## The signature font (licence)
 
-The signature under articles ("Eslam" in English, "إسلام" in Arabic) is set in **Nikasha MC** by Aria Fakhari, from arfonts.net, converted to outlines inside `v2/sig.js`. The font is free, but its page says it **must not be edited or reproduced without the designer's approval** (contact@arfonts.net). Ask for that approval before relying on it. The earlier Flatlion font was personal-use only and is no longer used.
+The signature under articles ("Eslam" in English, "إسلام" in Arabic) is set in **Djadli LinearHour**, from arfonts.net, converted to outlines inside `v2/sig.js`. arfonts.net states that it **knows of no licence** for this font, so it is used at your own risk; if the designer is ever found, ask for permission. The earlier Nikasha MC font (which could not be edited or reproduced without the designer's approval) and the Flatlion font (personal use only) are no longer used.
+
+## The playground's side missions (credits)
+
+The four missions in the playground's My flat tab (Trash Sorter, Road Rules, Bureaucracy Battle, Finding Community) are based on the project at https://des.incom.org/project/6352. The credit is shown in the Missions panel and at the bottom of every mission screen (`CRED` / `CREDURL` in `v2/playground.js`). Keep it when editing them.
 
 ## Adding a project page in Pages CMS
 

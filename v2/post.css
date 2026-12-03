@@ -31,8 +31,8 @@ h2[id] { scroll-margin-top: 24px; }
 .refs ol { padding-inline-start: 22px; } .refs li { margin-bottom: 8px; font-size: 15px; line-height: 1.55; } .refs a { text-decoration: underline; text-underline-offset: 3px; }
 .sig { margin-top: 56px; } .sig .mono { display: block; opacity: .6; }
 .sig-w { display: block; margin-top: 10px; font: italic 400 clamp(38px, 6vw, 60px)/1.1 'Newsreader', Georgia, serif; } .sig-w .sg { display: block; width: clamp(80px, 14vw, 120px); height: auto; overflow: visible; }
-.sg.ar { width: clamp(56px, 9vw, 78px); } .sg .st { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; } .sg.go .st { animation: sgd linear both; } @keyframes sgd { 0% { opacity: 0; stroke-dashoffset: 1; } 1% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .sg .st { opacity: 1; stroke-dashoffset: 0; animation: none; } }
+.sg.ar { width: clamp(80px, 14vw, 120px); } .sg .wp { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); } .sg.ar .wp { transform-origin: right center; } .sg.go .wp { animation: sgw cubic-bezier(.45,.1,.35,1) .15s both; } @keyframes sgw { to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .sg .wp { transform: none; animation: none; } }
 [lang=ar] .refs h2 { letter-spacing: 0; text-transform: none; }
 [lang=ar] .refs h2 { font-family: 'Readex Pro', sans-serif; font-size: 13px; }
 
