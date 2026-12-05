@@ -577,3 +577,7 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
   const k = SHORT && WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
   if (k !== who) jump(k); });
 })();
+
+/* header turns into a rounded pill after a little scrolling */
+(() => { const n = document.getElementById('nav'); if (!n) return; const f = () => n.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop || 0) > 24);
+  addEventListener('scroll', f, { passive: true }); document.addEventListener('scroll', f, { passive: true, capture: true }); f(); })();

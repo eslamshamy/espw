@@ -35,3 +35,7 @@ addEventListener('pageshow', () => document.body.classList.remove('leaving'));
 const arrive = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('entering')));
 return { T, lang: () => lang, rtl, onLang: f => subs.push(f), apply, arrive, pad, $, $$, clamp, lerp };
 })();
+
+/* header turns into a rounded pill after a little scrolling */
+(() => { const n = document.getElementById('nav'); if (!n) return; const f = () => n.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop || 0) > 24);
+  addEventListener('scroll', f, { passive: true }); document.addEventListener('scroll', f, { passive: true, capture: true }); f(); })();

@@ -6,13 +6,20 @@ const root = document.documentElement, $ = id => document.getElementById(id), ca
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* the visitor's own sheet colour, accent and language (the same choices the rest of the site remembers) */
-let ar = /^\/ar(\/|$)/.test(location.pathname);
-try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); if (localStorage.getItem('lang') === 'ar') ar = true;
-  const acc = { architecture: '22 132 92', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
+let ar = /^\/ar(\/|$)/.test(location.pathname), acc0 = '';
+try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); { const lg = localStorage.getItem('lang'); if (lg === 'ar') ar = true; else if (lg === 'en') ar = false; }
+  const acc = { architecture: '22 132 92', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; acc0 = acc || ''; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
 const base = ar ? '/ar/' : '/';
-if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة — إسلام الشامي';
+if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة - إسلام الشامي - معماري ومصمم';
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
   $('hint').textContent = 'حرّك المؤشر لتبعثر النقاط · اضغط مع الاستمرار لتجمعها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
+/* header: the same sections as the home page, the language switch and the sheet colour */
+const nav = [...$('vnav').children], navAr = ['المشاريع', 'نبذة', 'المدونة', 'تواصل'];
+nav.forEach((a, i) => { a.href = base + ['#work', '#about', '#blog', '#contact'][i]; if (ar) a.textContent = navAr[i]; });
+$('lang').addEventListener('click', () => { try { localStorage.setItem('lang', ar ? 'en' : 'ar'); } catch (e) {} location.reload(); });
+const sheet = () => { const b = root.classList.contains('blue'); $('themeT').textContent = ar ? (b ? 'أزرق' : 'ورقي') : (b ? 'Blue' : 'Paper'); };
+$('theme').addEventListener('click', () => { const b = root.classList.toggle('blue'); try { localStorage.setItem('sheet', b ? 'blue' : 'paper'); } catch (e) {} if (b) root.style.removeProperty('--hot'); else if (acc0) root.style.setProperty('--hot', acc0); sheet(); colours(); });
+sheet();
 const names = ar ? ['الرئيسية', 'أرسل لي رسالة'] : null;
 [...$('links').children].forEach((a, i) => { a.href = [base, base + '#contact'][i]; if (names) a.textContent = names[i]; });
 document.querySelector('.mark').href = base;
@@ -25,9 +32,7 @@ const colours = () => { ink = rgb('--ink') || ink; hot = rgb('--hot') || hot; };
 const px = { x: -9999, y: -9999, down: false, on: false };
 
 /* where the digits sit: to the right of the words on a wide window (to the left in Arabic), under them on a narrow one */
-const region = () => { const wide = W / H > 1.05 && W > 760, m = ar ? v => W - v : v => v;
-  if (wide) { const x0 = .46 * W, x1 = .96 * W; return { x: ar ? W - x1 : x0, y: .22 * H, w: x1 - x0, h: .56 * H }; }
-  return { x: .06 * W, y: .58 * H, w: .88 * W, h: .3 * H }; };
+const region = () => ({ x: .06 * W, y: Math.max(74, .13 * H), w: .88 * W, h: Math.min(.42 * H, W < 768 ? .3 * H : 1e9) });
 
 const sample = () => { const r = region(), step = clamp(Math.round(Math.min(r.w, r.h * 1.8) / 84), 3, 8), o = document.createElement('canvas'), q = o.getContext('2d');
   o.width = Math.ceil(r.w); o.height = Math.ceil(r.h); q.fillStyle = '#000'; q.textAlign = 'center'; q.textBaseline = 'alphabetic';
@@ -69,3 +74,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) cance
 size(); colours();
 (document.fonts && document.fonts.load ? document.fonts.load('400 100px "Milan Display"', '404').catch(() => {}) : Promise.resolve()).then(() => { build(true); raf = requestAnimationFrame(frame); });
 })();
+
+/* header turns into a rounded pill after a little scrolling */
+(() => { const n = document.getElementById('nav'); if (!n) return; const f = () => n.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop || 0) > 24);
+  addEventListener('scroll', f, { passive: true }); document.addEventListener('scroll', f, { passive: true, capture: true }); f(); })();

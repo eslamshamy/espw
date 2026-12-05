@@ -107,6 +107,7 @@ scr.addEventListener('scroll', prog, { passive: true });
 onLang(render); render();
 /* arriving on #blog/slug: wait for the loader, bring the blog into view and open the post */
 { const m0 = location.hash.match(/^#blog\/(.+)$/), i0 = m0 ? POSTS.findIndex(p => p.slug === decodeURIComponent(m0[1])) : -1;
+  if (m0 && i0 < 0) { location.replace('/404.html'); return; }
   if (i0 >= 0) { const wait = () => { if (!document.body.classList.contains('ready')) return setTimeout(wait, 120);
       toBlog(false); go(i0); setTimeout(() => openPost(i0, $(`.bk[data-i="${i0}"]`, deck)), 450); }; wait(); } }
 })();

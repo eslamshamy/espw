@@ -4,50 +4,66 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found — Eslam ElShamy</title>
+<title>Page not found - Eslam ElShamy - Architect and Designer</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#f2efe8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- Written with root-relative addresses on purpose: a 404 can be served at any path, so nothing here may depend on a relative one. -->
 <link rel="stylesheet" href="/fonts.css?v=1">
 <style>
-  :root { --bg: 242 239 232; --ink: 17 17 17; --red: 230 59 31; --blue: 16 52 166; --yel: 242 185 15; --hot: 16 52 166; --pad: clamp(18px, 3vw, 48px); --U: min(100vw, 100vh); }
-  :root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: 242 185 15; --blue: 244 243 238; }
+  :root { --bg: 242 239 232; --ink: 17 17 17; --red: 230 59 31; --blue: 16 52 166; --yel: 242 185 15; --hot: 16 52 166; --hot-t: 16 52 166; --pad: clamp(18px, 3vw, 48px); --e: cubic-bezier(.2, .7, .2, 1); }
+  :root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: 242 185 15; --hot-t: 242 185 15; --blue: 244 243 238; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { overflow: hidden; background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Readex Pro', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
-  [lang=ar] body { font-family: 'Readex Pro', 'Readex Pro', system-ui, sans-serif; }
-  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgb(var(--ink) / .05) 1px, transparent 1px) 0 0 / 24px 24px, linear-gradient(90deg, rgb(var(--ink) / .05) 1px, transparent 1px) 0 0 / 24px 24px; }
+  /* the same film grain as the rest of the site */
+  body::after { content: ''; position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: .11; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.3 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; }
+  :root.blue body::after { mix-blend-mode: soft-light; opacity: .35; }
   .mono { font-family: 'Readex Pro', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
-  [lang=ar] .mono { font-family: 'Readex Pro', 'Readex Pro', monospace; font-size: 13px; letter-spacing: 0; text-transform: none; }
-  a { color: inherit; text-decoration: none; }
+  [lang=ar] .mono { font-size: 13px; letter-spacing: 0; text-transform: none; }
+  a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid rgb(var(--hot)); outline-offset: 3px; }
 
-  header { position: fixed; top: 0; left: 0; right: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 var(--pad); }
-  .mark { font: 800 21px/1 'Archivo', sans-serif; letter-spacing: -.02em; } .mark span { color: rgb(var(--hot)); }
+  /* the header: the same bar as the home page */
+  #nav { position: fixed; top: 0; left: 0; right: 0; z-index: 800; height: 56px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; background: rgb(var(--bg) / .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgb(var(--ink) / .14); }
+  .mark { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: -.02em; font-variation-settings: 'wdth' 125; } .mark span { color: rgb(var(--hot-t)); display: inline-block; transition: transform .5s var(--e); } .mark:hover span { transform: rotate(180deg) scale(1.3); }
+  .mark .beta { margin-inline-start: 6px; font: 500 9px 'Readex Pro', monospace; letter-spacing: .1em; text-transform: uppercase; vertical-align: super; opacity: .6; font-variation-settings: normal; }
+  .vnav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid rgb(var(--ink) / .2); border-radius: 999px; background: rgb(var(--bg) / .8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .vnav a { padding: 7px 12px; border-radius: 999px; transition: background .25s, color .25s; white-space: nowrap; } .vnav a:hover, .vnav a:focus-visible { background: rgb(var(--ink) / .08); }
+  .nav-r { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
+  #lang { width: 34px; height: 34px; border: 1px solid rgb(var(--ink) / .35); border-radius: 50%; display: inline-grid; place-items: center; padding: 0 0 7px; font: 600 15px/1 'Readex Pro', sans-serif; transition: background .3s, color .3s, transform .6s var(--e); }
+  [lang=ar] #lang { padding: 0; font-size: 11px; } #lang:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); transform: rotate(-12deg); }
+  #theme { display: flex; align-items: center; gap: 8px; } #theme i { width: 22px; height: 12px; border: 1px solid currentColor; border-radius: 12px; position: relative; }
+  #theme i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--hot)); transition: transform .5s var(--e); } .blue #theme i::after { transform: translateX(10px); }
 
-  /* the point cloud: a field of dots that spells 404; the script draws and moves them */
+  /* the point cloud: a field of dots that spells 404 in the middle; the script draws and moves them */
   #cloud { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 
-  main { position: fixed; z-index: 2; left: var(--pad); top: 50%; transform: translateY(-50%); max-width: min(640px, 62vw); pointer-events: none; }
+  main { position: fixed; z-index: 2; left: var(--pad); right: var(--pad); top: 58%; margin: 0 auto; max-width: 720px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
   main a { pointer-events: auto; }
   .code { opacity: .6; }
-  h1 { margin: 14px 0 22px; font: 400 clamp(52px, 12.5vw, 188px)/.9 'Milan Display', sans-serif; letter-spacing: -.03em; text-transform: uppercase; }
-  [lang=ar] h1 { font-family: 'Milan Display', 'Readex Pro', sans-serif; font-weight: 400; line-height: 1.12; letter-spacing: 0; font-size: clamp(44px, 9vw, 130px); }
-  h1 span { display: block; } h1 span:last-child { color: rgb(var(--hot)); }
-  .msg { max-width: 30ch; font-size: clamp(15px, 1.5vw, 19px); line-height: 1.5; opacity: .8; }
-  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-  .links a { padding: 13px 22px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
+  h1 { margin: 12px 0 14px; font: 400 clamp(34px, 6.4vw, 84px)/1.05 'Milan Display', sans-serif; letter-spacing: -.02em; word-spacing: .22em; text-transform: uppercase; }
+  [lang=ar] h1 { font-family: 'Milan Display', 'Readex Pro', sans-serif; line-height: 1.3; letter-spacing: 0; word-spacing: .1em; font-size: clamp(30px, 5.4vw, 70px); }
+  h1 span:last-child { color: rgb(var(--hot-t)); }
+  .msg { max-width: 38ch; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; opacity: .8; }
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+  .links a { padding: 12px 22px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
   .links a:hover, .links a:focus-visible { background: rgb(var(--ink)); color: rgb(var(--bg)); }
   .links a.primary { background: rgb(var(--ink)); color: rgb(var(--bg)); } .links a.primary:hover, .links a.primary:focus-visible { background: transparent; color: rgb(var(--ink)); }
   .hint { position: fixed; z-index: 3; left: 50%; bottom: 18px; transform: translateX(-50%); opacity: .55; pointer-events: none; white-space: nowrap; }
-  [dir=rtl] main { left: auto; right: var(--pad); text-align: right; }
   @media (pointer: coarse) { .links a { min-height: 44px; display: inline-flex; align-items: center; } }
-  @media (max-width: 760px) { main { top: 84px; transform: none; max-width: calc(100% - 2 * var(--pad)); } h1 { font-size: clamp(46px, 17vw, 100px); } .hint { white-space: normal; text-align: center; width: calc(100% - 2 * var(--pad)); } }
+  @media (max-width: 900px) { .vnav { display: none; } }
+  @media (max-width: 767px) { #nav { padding-inline: 14px; } .nav-r { gap: 6px; } #lang { width: 44px; height: 44px; } #theme { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px; } #themeT { display: none; }
+    main { top: 52%; } .hint { white-space: normal; text-align: center; width: calc(100% - 2 * var(--pad)); } }
 </style>
 </head>
 <body>
-<header><a class="mark" href="/" dir="ltr" aria-label="Home">E<span>/</span>S</a></header>
+<header id="nav">
+  <a class="mark" href="/" dir="ltr" aria-label="Home">E<span>/</span>S<small class="beta">beta</small></a>
+  <nav class="vnav mono" id="vnav" aria-label="Sections"><a href="/#work">Projects</a><a href="/#about">About</a><a href="/#blog">Blog</a><a href="/#contact">Contact</a></nav>
+  <div class="nav-r"><button id="lang" type="button" aria-label="Switch language / تغيير اللغة">ع</button><button id="theme" class="mono" type="button" aria-label="Switch sheet colour"><i></i><span id="themeT">Paper</span></button></div>
+</header>
 <canvas id="cloud" aria-hidden="true"></canvas>
 <main>
   <p class="mono code" id="code">Error 404</p>
@@ -58,6 +74,6 @@
   </nav>
 </main>
 <p class="hint mono" id="hint">Move to scatter the dots · press and hold to gather them</p>
-<script src="/404.js?v=1"></script>
+<script src="/404.js?v=3"></script>
 </body>
 </html>

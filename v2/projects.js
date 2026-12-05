@@ -8,7 +8,7 @@ const grid = $('#grid'), filters = $('#filters'), cnt = $('#cnt'); let cards = [
 const matches = p => filter === 'all' || p.cats.includes(filter);
 
 function render() {
-  const L = lang(); document.title = (rtl() ? 'المشاريع — ' : 'Projects — ') + T('name');
+  const L = lang(); document.title = rtl() ? 'المشاريع - إسلام الشامي - معماري ومصمم' : 'Projects - Eslam ElShamy - Architect and Designer';
   filters.innerHTML = ['all', ...Object.keys(CATS)].map(k => { const n = k === 'all' ? ALL_PROJECTS.length : ALL_PROJECTS.filter(p => p.cats.includes(k)).length;
     return `<button type="button" class="chipf${k === filter ? ' on' : ''}" data-k="${k}" aria-pressed="${k === filter}"><span>${k === 'all' ? T('pAll') : CATS[k][L]}</span><sup dir="ltr">${pad(n)}</sup></button>`; }).join('');
   $$('.chipf', filters).forEach(b => b.addEventListener('click', () => setFilter(b.dataset.k)));

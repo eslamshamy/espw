@@ -27,7 +27,7 @@ cases:{
 /* ------------------------------------------------------------ IMET */
 imet:{
  style:'imet',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Explore Imet · Case study · Eslam ElShamy','استكشف إيمت · دراسة حالة · إسلام الشامي'],
+ title:['Explore Imet · Case study · Eslam ElShamy - Architect and Designer','استكشف إيمت · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Explore Imet','استكشف إيمت'],
  blocks:[
  {type:'hero',k:['Explore Imet · Immersive heritage case study','استكشف إيمت · دراسة حالة في التراث الغامر'],
@@ -87,7 +87,7 @@ imet:{
 /* ------------------------------------------------------------ BAUHAUSIFIER */
 bauhausifier:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['The Bauhausifier · Case study · Eslam ElShamy','The Bauhausifier · دراسة حالة · إسلام الشامي'],
+ title:['The Bauhausifier · Case study · Eslam ElShamy - Architect and Designer','The Bauhausifier · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['The Bauhausifier','The Bauhausifier'],
  blocks:[
  {type:'hero',k:['The Bauhausifier · Installation case study','The Bauhausifier · دراسة حالة لعمل تركيبي'],
@@ -127,7 +127,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ AI MEMORY BOX */
 'memory-box':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['AI Memory Box · Case study · Eslam ElShamy','AI Memory Box · دراسة حالة · إسلام الشامي'],
+ title:['AI Memory Box · Case study · Eslam ElShamy - Architect and Designer','AI Memory Box · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['AI Memory Box','AI Memory Box'],
  blocks:[
  {type:'hero',k:['AI Memory Box · Research case study','AI Memory Box · دراسة حالة بحثية'],
@@ -172,7 +172,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ NEW LANDS */
 'new-lands':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['NEW LANDS · Case study · Eslam ElShamy','NEW LANDS · دراسة حالة · إسلام الشامي'],
+ title:['NEW LANDS · Case study · Eslam ElShamy - Architect and Designer','NEW LANDS · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['NEW LANDS','NEW LANDS'],
  blocks:[
  {type:'hero',k:['NEW LANDS · Digital humanities case study','NEW LANDS · دراسة حالة في الإنسانيات الرقمية'],
@@ -207,7 +207,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ DESSCOVER */
 desscover:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['DESSCOVER · Case study · Eslam ElShamy','DESSCOVER · دراسة حالة · إسلام الشامي'],
+ title:['DESSCOVER · Case study · Eslam ElShamy - Architect and Designer','DESSCOVER · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['DESSCOVER','DESSCOVER'],
  blocks:[
  {type:'hero',k:['DESSCOVER · Studio project case study','DESSCOVER · دراسة حالة لمشروع استوديو'],
@@ -245,7 +245,7 @@ desscover:{
 /* ------------------------------------------------------------ BIOMORPHIC SHELL */
 'biomorphic-shell':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Biomorphic Shell 1.0 · Case study · Eslam ElShamy','Biomorphic Shell 1.0 · دراسة حالة · إسلام الشامي'],
+ title:['Biomorphic Shell 1.0 · Case study · Eslam ElShamy - Architect and Designer','Biomorphic Shell 1.0 · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Biomorphic Shell 1.0','Biomorphic Shell 1.0'],
  blocks:[
  {type:'hero',k:['Biomorphic Shell 1.0 · Studio project case study','Biomorphic Shell 1.0 · دراسة حالة لمشروع استوديو'],
@@ -284,7 +284,7 @@ desscover:{
 /* ------------------------------------------------------------ PARAMETRIC POTTERY */
 'parametric-pottery':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Parametric Pottery · Case study · Eslam ElShamy','Parametric Pottery · دراسة حالة · إسلام الشامي'],
+ title:['Parametric Pottery · Case study · Eslam ElShamy - Architect and Designer','Parametric Pottery · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Parametric Pottery','Parametric Pottery'],
  blocks:[
  {type:'hero',k:['Parametric Pottery · Fabrication case study','Parametric Pottery · دراسة حالة في التصنيع'],
@@ -318,7 +318,7 @@ desscover:{
 /* ------------------------------------------------------------ HOLODECK DESSAU */
 'holodeck-dessau':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['VR Explorations · Holodeck Dessau · Case study · Eslam ElShamy','استكشافات الواقع الافتراضي · Holodeck Dessau · دراسة حالة · إسلام الشامي'],
+ title:['VR Explorations · Holodeck Dessau · Case study · Eslam ElShamy - Architect and Designer','استكشافات الواقع الافتراضي · Holodeck Dessau · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Holodeck Dessau','Holodeck Dessau'],
  blocks:[
  {type:'hero',k:['VR Explorations · Holodeck Dessau','استكشافات الواقع الافتراضي · Holodeck Dessau'],
@@ -352,7 +352,7 @@ desscover:{
 /* ------------------------------------------------------------ THE FINE LINE */
 'fine-line':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['The Fine Line · Case study · Eslam ElShamy','The Fine Line · دراسة حالة · إسلام الشامي'],
+ title:['The Fine Line · Case study · Eslam ElShamy - Architect and Designer','The Fine Line · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['The Fine Line','The Fine Line'],
  blocks:[
  {type:'hero',k:['The Fine Line · Visual storytelling case study','The Fine Line · دراسة حالة في السرد البصري'],
@@ -385,7 +385,7 @@ desscover:{
 /* ------------------------------------------------------------ EONS */
 eons:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['EONS · Case study · Eslam ElShamy','EONS · دراسة حالة · إسلام الشامي'],
+ title:['EONS · Case study · Eslam ElShamy - Architect and Designer','EONS · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['EONS','EONS'],
  blocks:[
  {type:'hero',k:['EONS · Exploring Organic Nodes Structure','EONS · استكشاف بنية العُقد العضوية'],
@@ -418,7 +418,7 @@ eons:{
 /* ------------------------------------------------------------ BAHRAIN PAVILION */
 'bahrain-pavilion':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Bahrain Pavilion · Case study · Eslam ElShamy','جناح البحرين · دراسة حالة · إسلام الشامي'],
+ title:['Bahrain Pavilion · Case study · Eslam ElShamy - Architect and Designer','جناح البحرين · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Bahrain Pavilion','جناح البحرين'],
  blocks:[
  {type:'hero',k:['Bahrain Pavilion · Competition case study','جناح البحرين · دراسة حالة لمسابقة'],
@@ -451,7 +451,7 @@ eons:{
 /* ------------------------------------------------------------ A2O DOCUMENT TRANSLATOR */
 a2o:{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['A2O Document Translator · Case study · Eslam ElShamy','A2O لترجمة المستندات · دراسة حالة · إسلام الشامي'],
+ title:['A2O Document Translator · Case study · Eslam ElShamy - Architect and Designer','A2O لترجمة المستندات · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['A2O Document Translator','A2O لترجمة المستندات'],
  blocks:[
  {type:'hero',k:['A2O · Chrome extension','A2O · إضافة كروم'],
@@ -496,7 +496,7 @@ a2o:{
 /* ------------------------------------------------------------ MURRINE */
 murrine:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Murrine · Case study · Eslam ElShamy','Murrine · دراسة حالة · إسلام الشامي'],
+ title:['Murrine · Case study · Eslam ElShamy - Architect and Designer','Murrine · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Murrine','Murrine'],
  blocks:[
  {type:'hero',k:['Murrine · Educational center, Venice','Murrine · مركز تعليمي، البندقية'],
@@ -530,7 +530,7 @@ murrine:{
 /* ------------------------------------------------------------ NEW HOPE */
 'new-hope':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['New Hope · Case study · Eslam ElShamy','الأمل الجديد · دراسة حالة · إسلام الشامي'],
+ title:['New Hope · Case study · Eslam ElShamy - Architect and Designer','الأمل الجديد · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['New Hope','الأمل الجديد'],
  blocks:[
  {type:'hero',k:['New Hope · Homeless center, Cairo','الأمل الجديد · مركز للمشرّدين، القاهرة'],
@@ -563,7 +563,7 @@ murrine:{
 /* ------------------------------------------------------------ SAKHIR OASIS */
 'sakhir-oasis':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Sakhir Oasis · Case study · Eslam ElShamy','واحة صخير · دراسة حالة · إسلام الشامي'],
+ title:['Sakhir Oasis · Case study · Eslam ElShamy - Architect and Designer','واحة صخير · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Sakhir Oasis','واحة صخير'],
  blocks:[
  {type:'hero',k:['Sakhir Oasis · Botanical garden, Bahrain','واحة صخير · حديقة نباتية، البحرين'],
@@ -590,7 +590,7 @@ murrine:{
 /* ------------------------------------------------------------ MOSQUE OF UNITY */
 'mosque-of-unity':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Mosque of Unity · Case study · Eslam ElShamy','مسجد الوحدة · دراسة حالة · إسلام الشامي'],
+ title:['Mosque of Unity · Case study · Eslam ElShamy - Architect and Designer','مسجد الوحدة · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Mosque of Unity','مسجد الوحدة'],
  blocks:[
  {type:'hero',k:['Mosque of Unity · Islamic center, Bahrain','مسجد الوحدة · مركز إسلامي، البحرين'],
@@ -617,7 +617,7 @@ murrine:{
 /* ------------------------------------------------------------ RAMADA PALACE */
 'ramada-palace':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Ramada Palace · Case study · Eslam ElShamy','رمادا بالاس · دراسة حالة · إسلام الشامي'],
+ title:['Ramada Palace · Case study · Eslam ElShamy - Architect and Designer','رمادا بالاس · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Ramada Palace','رمادا بالاس'],
  blocks:[
  {type:'hero',k:['Ramada Palace · Hotel interior','رمادا بالاس · تصميم داخلي لفندق'],
@@ -643,7 +643,7 @@ murrine:{
 /* ------------------------------------------------------------ HIDD ESKAN */
 'hidd-eskan':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Hidd Eskan · Case study · Eslam ElShamy','بيت الحد · دراسة حالة · إسلام الشامي'],
+ title:['Hidd Eskan · Case study · Eslam ElShamy - Architect and Designer','بيت الحد · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Hidd Eskan','بيت الحد'],
  blocks:[
  {type:'hero',k:['Hidd Eskan · Residential house','بيت الحد · منزل سكني'],
@@ -669,7 +669,7 @@ murrine:{
 /* ------------------------------------------------------------ AL RAJHI SUNNA */
 'al-rajhi-sunna':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['AlRajhi Sunna campaign · Case study · Eslam ElShamy','حملة جائزة الراجحي للسنة · دراسة حالة · إسلام الشامي'],
+ title:['AlRajhi Sunna campaign · Case study · Eslam ElShamy - Architect and Designer','حملة جائزة الراجحي للسنة · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['AlRajhi Sunna','الراجحي للسنة'],
  blocks:[
  {type:'hero',k:['AlRajhi Sunna · Advertising campaign','الراجحي للسنة · حملة إعلانية'],
@@ -696,7 +696,7 @@ murrine:{
 /* ------------------------------------------------------------ CAN COMPANY */
 'can-company':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['CAN Company · Case study · Eslam ElShamy','شركة كان · دراسة حالة · إسلام الشامي'],
+ title:['CAN Company · Case study · Eslam ElShamy - Architect and Designer','شركة كان · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['CAN Company','شركة كان'],
  blocks:[
  {type:'hero',k:['CAN Company · Branding and packaging','شركة كان · هوية وتغليف'],
@@ -720,7 +720,7 @@ murrine:{
 /* ------------------------------------------------------------ DIGITAL DESSAU */
 'digital-dessau':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Digital Dessau · Case study · Eslam ElShamy','ديساو الرقمية · دراسة حالة · إسلام الشامي'],
+ title:['Digital Dessau · Case study · Eslam ElShamy - Architect and Designer','ديساو الرقمية · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['Digital Dessau','ديساو الرقمية'],
  blocks:[
  {type:'hero',k:['Digital Dessau · Interactive 3D map','ديساو الرقمية · خريطة ثلاثية الأبعاد تفاعلية'],
@@ -751,7 +751,7 @@ murrine:{
 /* ------------------------------------------------------------ COMPREDICT VIRTUAL SENSORS SITE */
 'compredict-sensors':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['COMPREDICT virtual sensors website · Case study · Eslam ElShamy','موقع COMPREDICT للحساسات الافتراضية · دراسة حالة · إسلام الشامي'],
+ title:['COMPREDICT virtual sensors website · Case study · Eslam ElShamy - Architect and Designer','موقع COMPREDICT للحساسات الافتراضية · دراسة حالة · إسلام الشامي - معماري ومصمم'],
  name:['COMPREDICT Virtual Sensors','حساسات COMPREDICT الافتراضية'],
  blocks:[
  {type:'hero',k:['COMPREDICT · Interactive website','COMPREDICT · موقع تفاعلي'],

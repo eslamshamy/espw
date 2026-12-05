@@ -4,7 +4,7 @@
 (() => {
 const { T, rtl, onLang, apply, arrive, pad, $, $$, clamp } = Shell;
 const D = window.CASES_DATA, ids = D.order || Object.keys(D.cases), id = new URLSearchParams(location.search).get('id') || (document.querySelector('meta[name=case-id]') || {}).content, C = D.cases[id];
-if (!C) { location.replace('projects.html'); return; }
+if (!C) { location.replace('/404.html'); return; }
 const B = x => Array.isArray(x) ? x[rtl() ? 1 : 0] : (x == null ? '' : x);            // pick the language
 const em = s => String(s).replace(/\*(.+?)\*/g, '<em>$1</em>');                         // *word* becomes the highlight
 const paras = p => !p ? [] : (Array.isArray(p) && Array.isArray(p[0]) ? p : [p]);

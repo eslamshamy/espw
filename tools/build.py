@@ -177,7 +177,7 @@ def post_page(p, ar):
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp(False)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} — {'إسلام الشامي' if ar else 'Eslam ElShamy'}</title>
+<title>{esc(title)} - {'إسلام الشامي - معماري ومصمم' if ar else 'Eslam ElShamy - Architect and Designer'}</title>
 <meta name="description" content="{esc(tldr)}">
 {'<meta name="robots" content="noindex">' if draft else '<link rel="canonical" href="%s">' % url}
 {alternates(en_url, ar_url)}
@@ -229,7 +229,7 @@ def case_page(c, ar):
     name = pick(c['name']); desc = first_sentence(H.unescape(pick(c['p']) or pick(c['h']) or name)).replace('*', '')
     img = '%s/og/%s.jpg' % (SITE, cid) if Image else '%s/og-image.png' % SITE
     en_url, ar_url = '%s/projects/%s/' % (SITE, cid), '%s/ar/projects/%s/' % (SITE, cid)
-    url = ar_url if ar else en_url; t = '%s — %s' % (name, 'إسلام الشامي' if ar else 'Eslam ElShamy')
+    url = ar_url if ar else en_url; t = '%s - %s' % (name, 'إسلام الشامي - معماري ومصمم' if ar else 'Eslam ElShamy - Architect and Designer')
     pg = case_src
     if ar: pg = pg.replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
     pg = re.sub(r'<title>.*?</title>', lambda m: '<title>%s</title>' % esc(t), pg)
@@ -261,8 +261,8 @@ def ar_twin(src, path, title, desc):
     pg = pg.replace('<a class="skip" href="#main">', '<a class="skip" href="ar/%s#main">' % path) if 'projects' in path else pg
     write('ar/%s' % (path or 'index.html'), pg)
 A = I18N['ar']
-ar_twin('index.html', '', 'إسلام الشامي — معماري ومصمم وباحث', re.sub('<[^>]+>', '', A['tagline']))
-ar_twin('projects.html', 'projects.html', 'المشاريع — إسلام الشامي', 'كل مشاريع إسلام الشامي: عمارة، تصميم جرافيكي، وسائط متعددة، أعمال تركيبية وأبحاث.')
+ar_twin('index.html', '', 'إسلام الشامي - معماري ومصمم', re.sub('<[^>]+>', '', A['tagline']))
+ar_twin('projects.html', 'projects.html', 'المشاريع - إسلام الشامي - معماري ومصمم', 'كل مشاريع إسلام الشامي: عمارة، تصميم جرافيكي، وسائط متعددة، أعمال تركيبية وأبحاث.')
 
 # ---------------- 5. small copies of large photos (phones load these), and the packed phone model
 if Image:
