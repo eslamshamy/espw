@@ -145,15 +145,31 @@ function countUp(el) { const n = +el.dataset.count, s = el.dataset.suf || '', a 
   (function f(now) { const p = clamp((now - a) / 1400), v = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(n * v) + s; if (p < 1) requestAnimationFrame(f); })(a); }
 
 /* ---------- loader ---------- */
-const loader = $('#loader'), t0 = performance.now(), DUR = 1900; let introT = 0;
+const loader = $('#loader'), t0 = performance.now(), DUR = 2000; let introT = 0;
 const SEEN = root.classList.contains('seen'); try { sessionStorage.setItem('seen', '1'); } catch (e) {}
-if (SEEN) { loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now(); }
-else (function tick(now) {
-  const p = clamp((now - t0) / DUR), v = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-  $('#ldNum').textContent = pad(Math.round(v * 100), 3); $('#ldBar').style.transform = `scaleX(${v})`; $('#ldMsg').textContent = T('ldMsgs')[Math.min(3, Math.floor(v * 3.99))];
-  if (now - t0 < DUR + 200) return requestAnimationFrame(tick);
-  loader.classList.add('done'); document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now();
-})(t0);
+const LD = { on: false };   /* while the loader is up the intro's own dots are alive underneath it */
+const opened = () => { document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now(); };
+if (SEEN) { loader.classList.add('done'); loader.style.display = 'none'; opened(); }
+else {
+  /* a progress line sits exactly on the header's lower edge, with the name, title and a status word above it. The dots under the dark sheet are the
+     intro's real dots (same positions, same fade-in, same pointer physics), shown only below that line; the loader paints them light. At 100% the sheet
+     turns from dark to light while the dots turn from light to dark, so the intro is simply already there */
+  LD.on = true; const cv = $('#ldCv'), g = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), cs = getComputedStyle(loader);
+  const DARK = rgb(cs.backgroundColor), LIGHT = rgb(cs.color), LINE = 56; let tDone = 0, fin = false;
+  const fit = () => { cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); }; fit(); addEventListener('resize', fit);
+  const mixc = u => LIGHT.map((c, i) => Math.round(c + (ink.split(',')[i] - c) * u)).join(',');
+  loader.classList.add('in');
+  requestAnimationFrame(function frame(now) {
+    const e = now - t0, prog = clamp(e / DUR), v = prog < .5 ? 2 * prog * prog : 1 - Math.pow(-2 * prog + 2, 2) / 2, u = tDone ? clamp((now - tDone) / 1400) : 0, eu = u * u * (3 - 2 * u);
+    $('#ldBar').style.transform = `scaleX(${v})`; $('#ldMsg').textContent = T('ldMsgs')[Math.min(3, Math.floor(v * 3.99))];
+    if (prog >= 1 && !fin) { fin = true; setTimeout(() => { LD.on = false; tDone = performance.now(); loader.classList.add('done'); opened(); }, 350); }
+    g.clearRect(0, 0, innerWidth, innerHeight); loader.style.backgroundColor = `rgba(${DARK.join(',')},${1 - eu})`;
+    g.save(); g.beginPath(); g.rect(0, LINE, innerWidth, innerHeight); g.clip(); g.fillStyle = `rgb(${mixc(eu)})`;
+    for (const p of P) { if (p.a < .02) continue; g.globalAlpha = Math.min(1, p.a); g.fillRect(p.x, p.y, dot, dot); }
+    g.restore();
+    if (u >= 1) { loader.style.display = 'none'; removeEventListener('resize', fit); return; }
+    requestAnimationFrame(frame); });
+}
 
 /* ---------- text scramble (Latin only) ---------- */
 const GL = 'ABCDEFGHIKLMNOPRSTUVXYZ/—+';
@@ -443,7 +459,7 @@ function drawPts(t, y) {
   if (introT && !MAG.on) { elapsed += Math.min(100, now - (lastDraw || now));   /* holding the magnet pauses the scenes */ if (elapsed > (si < 0 ? SCATTER_MS : SEQ[si].ms)) go(si + 1); } lastDraw = now;
   dot += (dotTo - dot) * .05;
   MAG.m += ((MAG.on ? 1 : 0) - MAG.m) * (MAG.on ? .06 : .045); const mg = MAG.m > .02 && !CALM ? MAG.m : 0;
-  const D = clamp(y / (H * .8)), R = CALM ? Math.min(105, W * .11) : (Math.min(105, W * .11) + clamp(W * .1, 90, 125)) / 2, drift = si < 0 && !CALM, live = !!introT, since = now - stageT; let gone = false;
+  const D = clamp(y / (H * .8)), R = CALM ? Math.min(105, W * .11) : (Math.min(105, W * .11) + clamp(W * .1, 90, 125)) / 2, drift = si < 0 && !CALM, live = !!introT || LD.on, since = now - stageT; let gone = false;
   const uni = SKIN, mx = moved && fine ? px : -999, my = moved && fine ? py + y : -999;
   if (PEEK.w) PEEK.k = PEEK.w; PEEK.m += ((PEEK.w ? 1 : 0) - PEEK.m) * (CALM ? 1 : .07); const pm = PEEK.m > .01 && PEEK.k !== uni ? PEEK.m : 0, pk = PEEK.k;
   const drawDot = (p, pass) => {
@@ -468,6 +484,7 @@ function drawPts(t, y) {
         /* dots the pointer has disturbed snap back on springier physics (a stiffer spring and lighter damping than the calm flow, halfway to the particle writer's), then ease back to the calm flow used for scene changes */
         const hv = p.hv || 0; if (hv) p.hv = hv > .02 ? hv * .975 : 0; const k = (.007 + .0215 * hv) * (mg ? 1 - .85 * mg : 1), dmp = .88 - .02 * hv;
         p.vx = (p.vx + (gx - p.x) * k) * dmp; p.vy = (p.vy + (gy - p.y) * k) * dmp; p.x += p.vx; p.y += p.vy;
+
         p.dsp = hv > .02 && Math.abs(gx - p.x) + Math.abs(gy - p.y) > 3; }   /* dots the pointer has moved turn the accent colour until they are home */
     } }
   if (uni === 'research' && P.length) { /* a network: each dot reaches for a neighbour, and a few become nodes */
@@ -581,3 +598,14 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
 /* header turns into a rounded pill after a little scrolling */
 (() => { const n = document.getElementById('nav'); if (!n) return; const f = () => n.classList.toggle('scrolled', (window.scrollY || document.documentElement.scrollTop || 0) > 24);
   addEventListener('scroll', f, { passive: true }); document.addEventListener('scroll', f, { passive: true, capture: true }); f(); })();
+
+/* footer reveal: wide desktop only; the wrapper takes the block's height so the page can slide away from it */
+(() => { const c = document.getElementById('contact'), inner = c && c.querySelector('.c-in'); if (!inner) return;
+  const mq = matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const fit = () => { c.classList.remove('reveal'); c.style.removeProperty('height'); if (!mq.matches || calm.matches) return;
+    c.classList.add('reveal'); const h = Math.ceil(inner.getBoundingClientRect().height);
+    if (h > 0 && h <= innerHeight) c.style.height = h + 'px'; else c.classList.remove('reveal'); };   /* a block taller than the screen can't be pinned: it scrolls normally */
+  let raf = 0; const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
+  addEventListener('resize', again, { passive: true }); addEventListener('load', again, { once: true }); document.fonts && document.fonts.ready.then(again);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!c.classList.contains('reveal')) return; const h = Math.ceil(inner.getBoundingClientRect().height); if (h && Math.abs(h - parseFloat(c.style.height || 0)) > 1) again(); }); ro.observe(inner); }
+  mq.addEventListener && mq.addEventListener('change', again); fit(); })();

@@ -18,16 +18,12 @@ a { color: inherit; text-decoration: none; } button { font: inherit; color: inhe
 @keyframes wipe { from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0%)); } to { clip-path: circle(150vmax at var(--tx, 50%) var(--ty, 0%)); } }
 
 /* ---------- loader ---------- */
-#loader { position: fixed; inset: 0; z-index: 1000; color: rgb(var(--bg)); pointer-events: none; }
-.cols { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(5, 1fr); }
-.cols i { background: rgb(var(--ink)); transform-origin: top; transition: transform 1s var(--io); margin-right: -1px; }
-#loader.done .cols i { transform: scaleY(0); }
-.cols i:nth-child(2) { transition-delay: .07s; } .cols i:nth-child(3) { transition-delay: .14s; } .cols i:nth-child(4) { transition-delay: .21s; } .cols i:nth-child(5) { transition-delay: .28s; }
-.ld-top { position: absolute; top: var(--pad); left: var(--pad); right: var(--pad); display: flex; justify-content: space-between; transition: opacity .3s; }
-.ld-bar { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--pad) + 22vw); height: 1px; background: rgb(var(--bg) / .25); transition: opacity .3s; }
-.ld-bar i { display: block; height: 100%; width: 100%; background: rgb(var(--bg)); transform: scaleX(0); transform-origin: left; }
-.ld-num { position: absolute; left: var(--pad); bottom: calc(var(--pad) - 2vw); font-size: 24vw; line-height: .8; font-weight: 800; font-variation-settings: 'wdth' 70; letter-spacing: -.03em; transition: transform .7s var(--io), opacity .3s .2s; }
-#loader.done .ld-top, #loader.done .ld-bar { opacity: 0; } #loader.done .ld-num { transform: translateY(-40%); opacity: 0; }
+#loader { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; background: rgb(var(--ink)); color: rgb(var(--bg)); pointer-events: none; }
+#ldCv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ld-top { position: absolute; top: 0; left: var(--pad); right: var(--pad); height: 55px; display: flex; align-items: center; justify-content: space-between; transition: opacity .4s; }
+.ld-bar { position: absolute; top: 55px; left: 0; right: 0; height: 1px; background: rgb(var(--bg) / .22); transition: opacity .4s; }   /* sits on the header's own bottom border */
+.ld-bar i { display: block; height: 100%; background: rgb(var(--bg)); transform: scaleX(0); transform-origin: left; }
+#loader.done .ld-top, #loader.done .ld-bar { opacity: 0; }
 
 /* ---------- cursor ---------- */
 #xh i { position: fixed; z-index: 890; background: rgb(var(--ink) / .09); pointer-events: none; }
@@ -1113,3 +1109,10 @@ body[data-accent=design] .marquee { --mq-x: 255 105 75; } body[data-accent=archi
 .mq-in i { color: rgb(var(--mq-x)); }
 .mq-in span { transform: translateY(-.05em); } .mq-in i { transform: translateY(.04em); }
 footer a.dessau { text-decoration: none; } footer a.dessau:hover { color: rgb(var(--hot-t)); }
+
+/* Footer reveal: on a wide desktop the contact block stays put at the bottom of the screen and the page slides up to uncover it
+   (the wrapper clips it to its own box, so it only shows once the wrapper scrolls into view) */
+#contact.reveal { clip-path: inset(0); padding: 0; margin-top: 18vh; overflow: visible; }
+#contact.reveal > .c-in { position: fixed; left: 0; right: 0; bottom: 0; padding: 12vh var(--pad) 0; background: rgb(var(--ink)); color: rgb(var(--bg)); overflow: hidden; }
+#contact:not(.reveal) > .c-in { display: contents; }
+#contact.reveal > .c-in { padding: 7vh var(--pad) 22px; } #contact.reveal .c-head { margin: 3vh 0 5vh; } #contact.reveal footer { margin-top: 6vh; }
