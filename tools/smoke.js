@@ -50,7 +50,7 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
   browser = await puppeteer.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox', '--enable-unsafe-swiftshader', '--use-angle=swiftshader'] });
   console.log('Smoke tests on ' + path.relative(process.cwd(), root) + '  (' + (await browser.version()) + ')\n');
 
-  const PAGES = ['/', '/ar/', '/projects.html', '/ar/projects.html', '/projects/imet/', '/ar/projects/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', NF].filter(Boolean);
+  const PAGES = ['/', '/ar/', '/work.html', '/ar/work.html', '/work/imet/', '/ar/work/bahrain-pavilion/', SLUG && '/blog/' + SLUG + '/', NF].filter(Boolean);
   for (const u of PAGES) await test('page loads cleanly: ' + u, async () => { const p = await open(u, { expect404: u === NF }); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
 
   await test('every page has CSP, one h1, a language, alt text, and no inline scripts', async () => { for (const u of PAGES) { const p = await open(u, { expect404: u === NF });
@@ -110,8 +110,8 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
 
   await test('share menu: projects and articles offer LinkedIn, X, WhatsApp, Facebook, e-mail and copy link', async () => {
     const menu = async p => p.evaluate(() => [...document.querySelectorAll('.sh-pop a, .sh-pop button')].map(e => e.textContent.trim() + '|' + (e.href || '')));
-    const p = await open('/projects/imet/'); await p.click('#csShare'); await sleep(300); const m = await menu(p);
-    ok(m.length === 6 && m[0].startsWith('LinkedIn|https://www.linkedin.com/sharing/share-offsite/?url=') && decodeURIComponent(m[0]).includes('/projects/imet/'), 'project menu: ' + m.join(' ; '));
+    const p = await open('/work/imet/'); await p.click('#csShare'); await sleep(300); const m = await menu(p);
+    ok(m.length === 6 && m[0].startsWith('LinkedIn|https://www.linkedin.com/sharing/share-offsite/?url=') && decodeURIComponent(m[0]).includes('/work/imet/'), 'project menu: ' + m.join(' ; '));
     await p.keyboard.press('Escape'); await sleep(200); ok(!(await p.$('.sh-pop')), 'menu did not close'); ok((await done(p)).length === 0, 'errors');
     const q = await open('/blog/' + SLUG + '/'); ok(true);
     const r = await open('/#blog/' + SLUG); await waitFor(r, () => !document.getElementById('rd').hidden, null, 20000); await r.click('#rdShare'); await sleep(300); const n = await menu(r);
@@ -119,20 +119,20 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
 
   await test('loading screen: plays on the first visit only, not when coming back from a project', async () => {
     const p = await open('/', {}); ok(await p.evaluate(() => sessionStorage.getItem('seen') === '1'), 'the visit was not remembered');
-    await p.goto(base + '/projects/imet/', { waitUntil: 'load' }); await p.goto(base + '/', { waitUntil: 'load' }); await sleep(400);
+    await p.goto(base + '/work/imet/', { waitUntil: 'load' }); await p.goto(base + '/', { waitUntil: 'load' }); await sleep(400);
     ok(await p.evaluate(() => document.documentElement.classList.contains('seen') && document.body.classList.contains('ready') && getComputedStyle(document.getElementById('loader')).display === 'none'), 'the loading screen played again'); await done(p); });
 
   await test('search: finds projects, sections and Arabic text; Enter opens; Esc closes; "/" and Ctrl+E open it', async () => {
     const p = await open('/'); await p.keyboard.press('/'); await waitFor(p, () => !document.getElementById('srch').hidden); await p.keyboard.type('imet'); await sleep(500);
     const r = await p.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].map(a => a.getAttribute('href')));
-    ok(r.includes('/projects/imet/'), 'no imet project: ' + r.join(' '));
+    ok(r.includes('/work/imet/'), 'no imet project: ' + r.join(' '));
     await p.keyboard.press('Escape'); await waitFor(p, () => document.getElementById('srch').hidden);
     await p.keyboard.down('Control'); await p.keyboard.press('e'); await p.keyboard.up('Control'); await waitFor(p, () => !document.getElementById('srch').hidden);
-    await p.keyboard.type('experience'); await sleep(400); ok(await p.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '#experience')), 'no experience section');
+    await p.keyboard.type('experience'); await sleep(400); ok(await p.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '/about.html#experience')), 'no experience section');
     await p.keyboard.press('Escape'); ok((await done(p)).length === 0, 'errors');
     const q = await open('/ar/'); await q.click('#vnav .vnav-search'); await waitFor(q, () => !document.getElementById('srch').hidden); await q.keyboard.type('إيمت'); await sleep(500);
-    ok(await q.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '/ar/projects/imet/')), 'Arabic search found nothing');
-    await q.keyboard.press('Enter'); await waitFor(q, () => /\/ar\/projects\/imet\//.test(location.pathname), null, 15000); ok((await done(q)).length === 0, 'errors'); });
+    ok(await q.evaluate(() => [...document.querySelectorAll('#srch .sr-it')].some(a => a.getAttribute('href') === '/ar/work/imet/')), 'Arabic search found nothing');
+    await q.keyboard.press('Enter'); await waitFor(q, () => /\/ar\/work\/imet\//.test(location.pathname), null, 15000); ok((await done(q)).length === 0, 'errors'); });
 
   await test('playground: opens, the writer types, the canvas adds forms, the 3310 shows', async () => { const p = await open('/'); await answer(p); await p.evaluate(() => document.getElementById('pgTab').click()); await waitFor(p, () => document.body.classList.contains('pg'));
     await p.type('.pg-in', 'hi'); await sleep(900); ok(/^\d+\s/.test(await p.$eval('#pgHud', e => e.textContent)), 'writer hud: ' + await p.$eval('#pgHud', e => e.textContent));
@@ -141,13 +141,13 @@ const SLUG = (fs.readdirSync(path.join(root, 'blog')).filter(d => fs.existsSync(
     await p.evaluate(() => document.querySelector('#pgVer [data-v="2"]').click()); await sleep(2500); ok(await p.$eval('#pgPK', e => !e.hidden), '3310 canvas hidden');
     await p.keyboard.press('Escape'); await waitFor(p, () => !document.body.classList.contains('pg')); const bad = await done(p); ok(!bad.length, bad.join(' | ')); });
 
-  await test('projects page lists everything and the filters work', async () => { const p = await open('/projects.html'); const n = (await p.$$('.pc-frame')).length; ok(n >= 20, 'only ' + n + ' projects');
-    await p.evaluate(() => document.querySelector('.chipf:nth-child(2), #filters button:nth-child(2)').click()); await sleep(1200); const shown = await p.evaluate(() => document.querySelectorAll('.pc-frame:not([hidden]), .pc:not([hidden]) .pc-frame').length); ok(shown > 0 && shown < n + 1, 'filter shows ' + shown); await done(p); });
+  await test('projects page lists everything and the filters work', async () => { const p = await open('/work.html'); const n = (await p.$$('.pc-frame')).length; ok(n >= 20, 'only ' + n + ' projects');
+    await p.evaluate(() => document.querySelector('#filters button:nth-child(2)').click()); await sleep(1200); const shown = await p.evaluate(() => document.querySelectorAll('.pc:not([hidden]) .pc-frame').length); ok(shown > 0 && shown < n + 1, 'filter shows ' + shown); await done(p); });
 
-  await test('case study: title, pictures and the share link', async () => { const p = await open('/projects/imet/'); ok(await p.$eval('h1', e => e.textContent.trim().length > 5), 'no title'); ok((await p.$$('#cs img')).length > 3, 'few images'); ok(await p.$('#csShare'), 'no share button');
-    ok(await p.evaluate(() => /\/projects\/imet\//.test(document.querySelector('link[rel=canonical]').href)), 'canonical'); ok((await done(p)).length === 0, 'errors'); });
+  await test('case study: title, pictures and the share link', async () => { const p = await open('/work/imet/'); ok(await p.$eval('h1', e => e.textContent.trim().length > 5), 'no title'); ok((await p.$$('#cs img')).length > 3, 'few images'); ok(await p.$('#csShare'), 'no share button');
+    ok(await p.evaluate(() => /\/work\/imet\//.test(document.querySelector('link[rel=canonical]').href)), 'canonical'); ok((await done(p)).length === 0, 'errors'); });
 
-  for (const u of ['/', '/projects.html', '/projects/imet/', '/ar/']) await test('phone width: no sideways scrolling on ' + u, async () => { const p = await open(u, { w: 390, h: 844, mobile: true }); await answer(p);
+  for (const u of ['/', '/work.html', '/work/imet/', '/ar/']) await test('phone width: no sideways scrolling on ' + u, async () => { const p = await open(u, { w: 390, h: 844, mobile: true }); await answer(p);
     for (const f of [0, .3, .6, 1]) { await p.evaluate(f => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f); await sleep(500); const r = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth]); ok(r[0] <= r[1], 'page is ' + r[0] + ' px wide in a ' + r[1] + ' px screen'); } await done(p); });
 
   await test('phone menu has the universe row and the shortcuts switch', async () => { const p = await open('/', { w: 390, h: 844, mobile: true }); await answer(p); await p.evaluate(() => document.getElementById('menuBtn').click()); await sleep(1000);

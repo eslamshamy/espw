@@ -14,7 +14,7 @@ if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غ�
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
   $('hint').textContent = 'حرّك المؤشر لتبعثر النقاط · اضغط مع الاستمرار لتجمعها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
 /* header: the same sections as the home page, the language switch and the sheet colour */
-const nav = [...$('vnav').children], navAr = ['المشاريع', 'نبذة', 'المدونة', 'تواصل'];
+const nav = [...$('vnav').children], navAr = ['الأعمال', 'نبذة', 'المدونة', 'تواصل'];
 nav.forEach((a, i) => { a.href = base + ['#work', '#about', '#blog', '#contact'][i]; if (ar) a.textContent = navAr[i]; });
 $('lang').addEventListener('click', () => { try { localStorage.setItem('lang', ar ? 'en' : 'ar'); } catch (e) {} location.reload(); });
 const sheet = () => { const b = root.classList.contains('blue'); $('themeT').textContent = ar ? (b ? 'أزرق' : 'ورقي') : (b ? 'Blue' : 'Paper'); };

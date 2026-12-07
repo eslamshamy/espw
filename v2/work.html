@@ -7,24 +7,25 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/ReadexPro-normal-latin-23b22b.woff2" as="font" type="font/woff2" crossorigin>
 <script src="boot.js?v=138"></script>
+<script src="lsw.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Projects - Eslam ElShamy - Architect and Designer</title>
+<title>Work - Eslam ElShamy - Architect and Designer</title>
 <meta name="description" content="All projects by Eslam ElShamy, filterable by category.">
 <link rel="stylesheet" href="fonts.css?v=138">
 <link rel="stylesheet" href="style.css?v=138">
-<link rel="canonical" href="https://www.eslamshamy.com/projects">
-<link rel="alternate" hreflang="en" href="https://www.eslamshamy.com/projects">
-<link rel="alternate" hreflang="ar" href="https://www.eslamshamy.com/ar/projects">
-<link rel="alternate" hreflang="x-default" href="https://www.eslamshamy.com/projects">
+<link rel="canonical" href="https://www.eslamshamy.com/work">
+<link rel="alternate" hreflang="en" href="https://www.eslamshamy.com/work">
+<link rel="alternate" hreflang="ar" href="https://www.eslamshamy.com/ar/work">
+<link rel="alternate" hreflang="x-default" href="https://www.eslamshamy.com/work">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Eslam ElShamy - Architect and Designer">
-<meta property="og:title" content="Projects - Eslam ElShamy - Architect and Designer">
+<meta property="og:title" content="Work - Eslam ElShamy - Architect and Designer">
 <meta property="og:description" content="All projects by Eslam ElShamy, filterable by category: architecture, multimedia, graphic design, UI/UX, installations, coding and research.">
-<meta property="og:url" content="https://www.eslamshamy.com/projects">
+<meta property="og:url" content="https://www.eslamshamy.com/work">
 <meta property="og:image" content="https://www.eslamshamy.com/og-image.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Projects - Eslam ElShamy - Architect and Designer">
+<meta name="twitter:title" content="Work - Eslam ElShamy - Architect and Designer">
 <meta name="twitter:description" content="All projects by Eslam ElShamy, filterable by category: architecture, multimedia, graphic design, UI/UX, installations, coding and research.">
 <meta name="twitter:image" content="https://www.eslamshamy.com/og-image.png">
 </head>
@@ -40,7 +41,7 @@
 
 <header id="nav">
   <a href="index.html" class="mark leave" dir="ltr">E<span>/</span>S<small class="beta">beta</small></a>
-  <span class="mono nav-mid" data-i18n="pTitle">All projects</span>
+  <span class="mono nav-mid" data-i18n="pTitle">All work</span>
   <div class="nav-r">
     <button id="lang" type="button" aria-label="Switch language / تغيير اللغة" data-i18n="langBtn">ع</button>
     <button id="theme" class="mono" type="button" aria-label="Switch sheet colour"><i></i><span id="themeT">Paper</span></button>
@@ -49,12 +50,19 @@
 </header>
 
 <main id="main">
-  <section class="pp-head">
-    <p class="mono dim" data-i18n="pIndex">(Index)</p>
-    <h1><span data-i18n="pTitle">All projects</span><sup id="cnt" dir="ltr">16</sup></h1>
-    <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+  <h1 class="sr" data-i18n="pTitle">All work</h1>
+  <section class="wk" aria-label="Projects">
+    <div class="wk-bar">
+      <div class="wf-scroll"><div class="wf-row"><span class="mono wf-lab" id="wfLab">Category</span><div class="wf" id="filters" role="group" aria-label="Filter by category"></div></div></div>
+      <div class="wv" id="vsw" role="group" aria-label="Layout"><span class="wv-ind" aria-hidden="true"></span>
+        <button type="button" data-v="grid" aria-pressed="true"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="1" width="5" height="5" rx="1"/><rect x="8" y="1" width="5" height="5" rx="1"/><rect x="1" y="8" width="5" height="5" rx="1"/><rect x="8" y="8" width="5" height="5" rx="1"/></svg><span>Grid</span></button>
+        <button type="button" data-v="list" aria-pressed="false"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1" y="2" width="12" height="1.6" rx=".8"/><rect x="1" y="6.2" width="12" height="1.6" rx=".8"/><rect x="1" y="10.4" width="12" height="1.6" rx=".8"/></svg><span>Index</span></button>
+      </div>
+    </div>
+    <div class="pgrid wk-grid" id="grid" data-view="grid"></div>
+    <div class="wk-list" id="list" data-view="list" hidden></div>
   </section>
-  <section class="pgrid" id="grid"></section>
+  <div class="wl-prev" id="wkPrev" aria-hidden="true"></div>
   <footer class="pp-foot mono"><span data-i18n="copyright">© Eslam ElShamy 2026</span><a href="index.html#contact" class="leave" data-i18n="nContact">Contact</a></footer>
 </main>
 

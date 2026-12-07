@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; manifest-src 'self'; worker-src 'self' blob:">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/ReadexPro-normal-latin-23b22b.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Void - Eslam ElShamy - Architect and Designer</title>
+<meta name="description" content="Walk through Eslam ElShamy's story in a void made of points: one place for each chapter.">
+<link rel="stylesheet" href="fonts.css?v=1">
+<link rel="stylesheet" href="void.css?v=1">
+<link rel="canonical" href="https://www.eslamshamy.com/void">
+<link rel="alternate" hreflang="en" href="https://www.eslamshamy.com/void">
+<link rel="alternate" hreflang="ar" href="https://www.eslamshamy.com/ar/void">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Eslam ElShamy - Architect and Designer">
+<meta property="og:title" content="The Void - Eslam ElShamy - Architect and Designer">
+<meta property="og:description" content="Walk through Eslam ElShamy's story in a void made of points: one place for each chapter.">
+<meta property="og:url" content="https://www.eslamshamy.com/void">
+<meta property="og:image" content="https://www.eslamshamy.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The Void - Eslam ElShamy - Architect and Designer">
+<meta name="twitter:description" content="Walk through Eslam ElShamy's story in a void made of points: one place for each chapter.">
+</head>
+<body>
+<a class="skip" href="#rooms">Skip to the story</a>
+<canvas id="gl" aria-hidden="true"></canvas>
+<div class="cut" id="cut" aria-hidden="true"></div>
+
+<header class="hud">
+  <a class="logo" href="index.html" aria-label="Eslam ElShamy" dir="ltr" data-exit>E<span>/</span>S</a>
+  <span class="hud-t" data-s="title">The void</span>
+  <div class="hud-r">
+    <button type="button" class="snd" id="snd" aria-pressed="false" data-s="soundOff">Sound off</button>
+    <a class="lang" id="lang" href="ar/void.html" lang="ar">ع</a>
+    <a class="classic" href="index.html" data-s="classicL" data-exit>Classic site</a>
+  </div>
+</header>
+
+<div class="readout" aria-hidden="true">
+  <span id="pct">VOID 000%</span>
+  <span id="xyz">X 0.00 Y 1.60 Z 0.00</span>
+  <span id="pts">0 PTS</span>
+</div>
+<div class="rail" id="rail" aria-hidden="true"><i><b id="railF"></b></i><span id="railN">000</span></div>
+<div class="laser" id="laser" aria-hidden="true"><i></i><b></b></div>
+<div class="boot" id="boot" aria-hidden="true"><span id="bootN">000</span><i id="bootBar"></i></div>
+
+<main id="rooms"></main>
+
+<noscript><p class="nojs">This version needs JavaScript. <a href="index.html">Open the classic site.</a></p></noscript>
+<script src="lsw.js?v=1"></script>
+<script src="void.js?v=1"></script>
+</body>
+</html>

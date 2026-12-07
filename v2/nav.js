@@ -1,7 +1,7 @@
 /* The pill nav lights up the section you are in. The highlight is one pill that glides to the new link in a single smooth,
    eased slide (no spring, no overshoot): the further it has to go, the longer it takes, and going from the first section to
    the last is one long slide, not a hop through every link in between. Each link's text colour follows how much of it the
-   pill covers, so letters flip as the pill passes under them. Double click on "Projects" opens the page with all projects. */
+   pill covers, so letters flip as the pill passes under them. Double click on "Work" opens the page with all projects, on "About" the about page. */
 (() => { const nav = document.getElementById('vnav'); if (!nav) return;
   const links = [...nav.querySelectorAll('[data-v]')], calm = matchMedia('(prefers-reduced-motion: reduce)');
   const blob = nav.insertBefore(Object.assign(document.createElement('span'), { className: 'vnav-blob' }), nav.firstChild); blob.setAttribute('aria-hidden', 'true');
@@ -31,7 +31,7 @@
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => requestAnimationFrame(snap)); ro.observe(nav); links.forEach(a => ro.observe(a)); }   /* a late font (Arabic) or a zoom changes the link widths: the pill follows */
   if (document.fonts) document.fonts.addEventListener('loadingdone', () => requestAnimationFrame(snap));
   /* double click on "Projects": the whole projects page, with the same leaving transition as the project cards */
-  const proj = links.find(a => a.dataset.v === 'work');
-  if (proj) proj.addEventListener('dblclick', e => { e.preventDefault(); const url = (document.documentElement.lang === 'ar' ? 'ar/' : '') + 'projects.html';
-    document.body.classList.add('leaving'); setTimeout(() => { location.href = new URL(url, document.baseURI).href; }, window.NAVDELAY ?? 900); });
+  [['work', 'work.html'], ['about', 'about.html']].forEach(([v, page]) => { const a = links.find(x => x.dataset.v === v);
+    if (a) a.addEventListener('dblclick', e => { e.preventDefault(); const url = (document.documentElement.lang === 'ar' ? 'ar/' : '') + page;
+      document.body.classList.add('leaving'); setTimeout(() => { location.href = new URL(url, document.baseURI).href; }, window.NAVDELAY ?? 900); }); });
   tick(); })();

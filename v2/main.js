@@ -14,6 +14,10 @@ let lang = 'en'; try { if (localStorage.getItem('lang') === 'ar') lang = 'ar'; }
 const T = k => I18N[lang][k], rtl = () => lang === 'ar';
 /* "reduce motion": the dots stop drifting and the reel stops leaning; they still answer the pointer */
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* coming from the scan: its points were flattened onto these exact spots, so the loader's first dots start there (read once) */
+let SCAN_DOTS = null, handed = false;
+try { if (root.classList.contains('from-scan')) SCAN_DOTS = JSON.parse(sessionStorage.getItem('scanDots') || 'null'); sessionStorage.removeItem('scanDots'); } catch (e) {}
+const takeScanDots = () => { const v = SCAN_DOTS; SCAN_DOTS = null; if (v) handed = true; return Array.isArray(v) && v.length ? v : null; };
 /* ---------- who is visiting: architecture, design or research (?for=… or the chooser on the intro) ---------- */
 const WHO = ['all', 'architecture', 'design', 'research']; let who = 'all';
 try { const q = new URLSearchParams(location.search).get('for'); if (WHO.includes(q)) localStorage.setItem('for', q); const s = localStorage.getItem('for'); if (WHO.includes(s)) who = s; } catch (e) {}
@@ -24,7 +28,7 @@ let reel = [];
 const factsOf = s => { const a = ALL_PROJECTS.find(q => q.slug === s); if (!a) return {}; const m = projMeta(a, rtl() ? 'ar' : 'en'); return { ctx: m.ctx, country: m.country, cats: a.cats }; };
 const reelOf = () => who === 'all' || !LEAD[who] ? PROJECTS.slice(0, N).map((p, i) => Object.assign({}, p, rtl() ? I18N.ar.projects[i] : null, { cs: CASE_OF[p.slug] }, factsOf(SLUG_OF[p.slug] || p.slug)))
   : LEAD[who].map(s => { const p = ALL_PROJECTS.find(q => q.slug === s), x = p[rtl() ? 'ar' : 'en'], w = x.title.split(' '), yr = (x.kind.match(/\d{4}/) || [''])[0];
-    return { slug: s, scene: p.scene, cs: p.caseId, href: p.href || 'projects.html', cta: T('viewAll'), title: w.length > 1 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : ['', w[0]], years: yr, desc: x.desc, ...factsOf(s) }; });
+    return { slug: s, scene: p.scene, cs: p.caseId, href: p.href || 'work.html', cta: T('viewAll'), title: w.length > 1 ? [w.slice(0, -1).join(' '), w[w.length - 1]] : ['', w[0]], years: yr, desc: x.desc, ...factsOf(s) }; });
 const heroTxt = k => k === 1 && who !== 'all' ? T('whoLine')[who] : T('heroSeq')[k];
 const capOf = () => '';
 function setWho(w) { who = w; document.body.dataset.accent = w; try { localStorage.setItem('for', w); } catch (e) {} render(); }
@@ -69,7 +73,7 @@ function glitch(w, first) { hoverGlitch(false, true); const b = document.body, G
   /* 3. one fine render line sweeps down the sheet */
   const ln = $('#glline') || b.appendChild(Object.assign(document.createElement('i'), { id: 'glline' })); ln.classList.remove('go'); void ln.offsetWidth; ln.classList.add('go');
   /* 4. a console line types what just happened */
-  if (!first || w !== 'all') { const lg = $('#glog') || b.appendChild(Object.assign(document.createElement('div'), { id: 'glog', className: 'mono' })), cmd = `/Eslamverse.load("${w}")`;
+  if (!first || w !== 'all') { const lg = $('#glog') || b.appendChild(Object.assign(document.createElement('div'), { id: 'glog', className: 'mono' })), cmd = `/eslamverse.load("${w}")`;
     clearInterval(lg._i); clearTimeout(lg._t); lg.classList.add('on'); let i = 0; lg.innerHTML = '<span></span><b></b>';
     lg._i = setInterval(() => { lg.firstChild.textContent = cmd.slice(0, ++i); if (i >= cmd.length) { clearInterval(lg._i); setTimeout(() => lg.lastChild.textContent = ': Done;', 160); lg._t = setTimeout(() => lg.classList.remove('on'), 1700); } }, 18); }
   /* the swap itself happens at once, then the new page decodes into place */
@@ -88,7 +92,7 @@ const readCols = () => { const s = getComputedStyle(root), g = n => s.getPropert
 try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); } catch (e) {}
 const wipe = (e, fn) => { root.style.setProperty('--tx', e.clientX + 'px'); root.style.setProperty('--ty', e.clientY + 'px'); document.startViewTransition && !document.hidden ? (vt => { ['ready', 'finished', 'updateCallbackDone'].forEach(k => vt[k].catch(() => {})); return vt; })(document.startViewTransition(fn)) : fn(); };
 $('#theme').addEventListener('click', e => wipe(e, () => { const b = root.classList.toggle('blue'); try { localStorage.setItem('sheet', b ? 'blue' : 'paper'); } catch (e) {} readCols(); }));
-$('#lang').addEventListener('click', e => { if (document.querySelector('meta[name=page-lang]')) { try { localStorage.setItem('lang', 'en'); } catch (e) {} location.href = location.pathname.replace(/\/ar\//, '/') + location.search + location.hash; return; }   /* an /ar/ address switches to its English twin */ wipe(e, () => { lang = rtl() ? 'en' : 'ar'; try { localStorage.setItem('lang', lang); } catch (e) {} render(); }); });
+$('#lang').addEventListener('click', e => { if (document.querySelector('meta[name=page-lang]')) { try { localStorage.setItem('lang', 'en'); } catch (e) {} LSW.nav(false, location.pathname.replace(/\/ar\//, '/') + location.search + location.hash); return; }   /* an /ar/ address switches to its English twin */ LSW.inPage(!rtl(), () => { lang = rtl() ? 'en' : 'ar'; try { localStorage.setItem('lang', lang); } catch (e) {} render(); }); });
 
 /* ---------- render everything that carries text ---------- */
 const track = $('#track'), ruler = $('#ruler'), state = $('#state'), endcard = $('#endcard'), secs = $$('[data-sec]'), secName = $('#secName'); let secI = -1;
@@ -118,7 +122,7 @@ function render() {
     endcard.insertAdjacentHTML('beforebegin', `<article class="card" id="${p.slug}">
       <div class="num" dir="ltr">${pad(i + 1)}</div>
       <i class="u-bg" aria-hidden="true"><span class="u-cap">${capOf(p, i)}</span></i>
-      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}projects/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
+      <a class="frame" ${cs ? `href="${rtl() ? 'ar/' : ''}work/${cs}/" data-leave` : `href="${p.href}" target="_blank" rel="noopener"`} data-cursor="curOpen" draggable="false"><canvas aria-hidden="true"></canvas><span class="tag mono">${cs ? T('caseStudy') : p.cta} ${ar}</span></a>
       <div class="info"><h3><span><b>${p.title[0]}</b></span><span><b>${p.title[1]}</b></span></h3>
         <dl class="mono"><div><dt>${T('cFor')}</dt><dd>${p.ctx || p.org || '—'}</dd></div><div><dt>${T('cYear')}</dt><dd dir="ltr">${p.years || '—'}</dd></div><div><dt>${T('cSheet')}</dt><dd>${p.country || '—'}</dd></div></dl>
         <p>${p.desc}</p>${(p.cats || []).length ? `<div class="cats mono">${p.cats.map(c => `<span>${CATS[c][rtl() ? 'ar' : 'en']}</span>`).join('')}</div>` : ''}</div></article>`);
@@ -130,13 +134,6 @@ function render() {
     c.frame.addEventListener('click', e => { if (wasDrag) return e.preventDefault(); if (c.frame.hasAttribute('data-leave')) { e.preventDefault(); document.body.classList.add('leaving'); setTimeout(() => location.href = c.frame.href, window.NAVDELAY ?? 900); } }); });
   rBtns.forEach((b, i) => b.addEventListener('click', () => scrollTo({ top: cardY(i), behavior: 'smooth' })));
 
-  $('#xp').innerHTML = T('xp').map((x, i) => `<div class="xrow rv" data-chip="${x[3]}" style="transition-delay:${i * 50}ms"><span class="mono yr">${x[0]}</span><b>${x[1]}</b><span class="org" dir="ltr">${x[2]}</span><span class="ar">↗</span></div>`).join('');
-  $$('.xrow').forEach(r => r.addEventListener('pointerenter', e => { const b = r.getBoundingClientRect(); r.style.setProperty('--o', e.clientY < b.top + b.height / 2 ? 'top' : 'bottom'); }));
-  $('#rs').innerHTML = RESEARCH.map((r, i) => `<div class="rrow rv" style="transition-delay:${i * 50}ms"><button type="button" aria-expanded="false"><span class="t" dir="ltr">${r[1]}</span><span class="mono kind">${T('kinds')[r[3]]}</span><i class="pm"></i></button>
-    <div class="more"><div><p><span dir="ltr">${r[0]} · ${r[2]}</span>${r[4] ? `<br><a class="mono" href="${r[4]}" target="_blank" rel="noopener">${T('open')}</a>` : ''}</p></div></div></div>`).join('');
-  $$('.rrow > button').forEach(b => b.addEventListener('click', () => { const row = b.parentElement, open = !row.classList.contains('open');
-    $$('.rrow.open').forEach(r => { r.classList.remove('open'); r.firstElementChild.setAttribute('aria-expanded', false); });
-    row.classList.toggle('open', open); b.setAttribute('aria-expanded', open); setTimeout(measure, 750); }));
   state.innerHTML = T('about').split(' ').map(w => `<span>${w}</span>`).join(' '); sWords = $$('span', state);
   $$('.rv, .stats').forEach(el => io.observe(el));
   activeCard = -2; tx = 0; secI = -1; measure(); buildTargets(true); document.dispatchEvent(new Event('langchange'));
@@ -145,7 +142,7 @@ function countUp(el) { const n = +el.dataset.count, s = el.dataset.suf || '', a 
   (function f(now) { const p = clamp((now - a) / 1400), v = 1 - Math.pow(1 - p, 4); el.textContent = Math.round(n * v) + s; if (p < 1) requestAnimationFrame(f); })(a); }
 
 /* ---------- loader ---------- */
-const loader = $('#loader'), t0 = performance.now(), DUR = 2000; let introT = 0;
+const loader = $('#loader'), t0 = performance.now(), DUR = root.classList.contains('from-scan') ? 1300 : 2000; let introT = 0;
 const SEEN = root.classList.contains('seen'); try { sessionStorage.setItem('seen', '1'); } catch (e) {}
 const LD = { on: false };   /* while the loader is up the intro's own dots are alive underneath it */
 const opened = () => { document.body.classList.remove('loading'); document.body.classList.add('ready'); introT = performance.now(); };
@@ -245,7 +242,7 @@ function measure() { W = innerWidth; H = innerHeight; trackW = track.scrollWidth
 let rsT; addEventListener('resize', () => { measure(); clearTimeout(rsT); rsT = setTimeout(() => buildTargets(false), 200); });
 const cardY = i => { const c = cards[i].el.getBoundingClientRect(), t = track.getBoundingClientRect(), d = rtl() ? t.right - c.right : c.left - t.left; return workTop + clamp(d - (W - c.width) / 2, 0, span); };
 /* the sections in reading order, for the arrow keys */
-const SECS = ['hero', 'work', 'about', 'blog', 'contact'].map(id => document.getElementById(id));
+const SECS = ['hero', 'work', 'about', 'voices', 'blog', 'contact'].map(id => document.getElementById(id));
 const secDest = el => { const pt = ['hero', 'work', 'contact'].includes(el.id) ? 0 : (parseFloat(getComputedStyle(el).paddingTop) || 0) - 84; return el.id === 'hero' ? 0 : Math.max(0, el.getBoundingClientRect().top + scrollY + pt); };   /* same landing spot as the menu links */
 const secNow = () => { let k = 0; SECS.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .45) k = i; }); return k; };
 let secLast = { i: 0, t: -9999 };
@@ -253,7 +250,8 @@ const secGo = d => { const base = performance.now() - secLast.t < 1100 ? secLast
   secLast = { i, t: performance.now() }; scrollTo({ top: secDest(SECS[i]), behavior: 'smooth' }); };
 window.SECNAV = { go: secGo };
 /* /#experience, /#blog ... open straight at that section once the page is ready (shared links, the 404 page's shortcuts) */
-{ const el = [...SECS, $('#experience'), $('#research')].find(x => x && x.id === location.hash.slice(1)); if (el && el.id !== 'hero') { const t = setInterval(() => { if (document.body.classList.contains('ready')) { clearInterval(t); setTimeout(() => scrollTo({ top: secDest(el), behavior: 'instant' }), 350); } }, 100); } }
+if (/^#(experience|research)$/.test(location.hash)) location.replace((rtl() ? 'ar/' : '') + 'about.html' + location.hash);   /* experience and research now live on the about page */
+{ const el = [...SECS].find(x => x && x.id === location.hash.slice(1)); if (el && el.id !== 'hero') { const t = setInterval(() => { if (document.body.classList.contains('ready')) { clearInterval(t); setTimeout(() => scrollTo({ top: secDest(el), behavior: 'instant' }), 350); } }, 100); } }
 const blogShown = () => { const r = $('#blog').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
 /* left / right arrows: previous / next section (mirrored in Arabic). Inside the project reel they step through the projects first and carry on into the next
    section at either end; in the blog the same happens with the booklets (blog.js) */
@@ -391,7 +389,8 @@ const SKIN = 'all';   /* the cloud keeps one look in every universe */
 const tgCache = new Map(), PRINT = ['rgb(230,59,31)', 'rgb(242,185,15)', 'rgb(31,63,216)'];
 function getTargets(i) {
   const hh = hero.offsetHeight, mob = W < 768, isAr = rtl(), st = SEQ[i], mid = hh * .45, tg = []; if (!W || !hh) return null;
-  if (!st) { const n = mob || LOWEND ? 1500 : 3200; for (let k = 0; k < n; k++) tg.push([Math.random() * W, hh * (.06 + Math.random() * .86)]); tg.sort((p, q) => p[0] - q[0]); return { tg, dot: 2, maxY: hh * .6 }; }
+  if (!st) { const sd = takeScanDots(); if (sd) { sd.forEach(q => tg.push([q[0] * W, q[1] * hh])); tg.sort((p, q) => p[0] - q[0]); return { tg, dot: 2, maxY: hh * .6 }; }
+    const n = mob || LOWEND ? 1500 : 3200; for (let k = 0; k < n; k++) tg.push([Math.random() * W, hh * (.06 + Math.random() * .86)]); tg.sort((p, q) => p[0] - q[0]); return { tg, dot: 2, maxY: hh * .6 }; }
   const key = [i, lang, W, hh, who].join('|'); if (tgCache.has(key)) return tgCache.get(key);
   const o = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); o.canvas.width = W; o.canvas.height = hh; let g = 3.2;
   if (st.shape) { const bw = Math.min(W * (mob ? .82 : .46), hh * .42 * 1.8), bh = bw / 1.8;
@@ -434,7 +433,7 @@ function buildTargets(soft) {
     if (fresh.has(i)) { const a = Math.random() * 6.283, r = .3 + Math.random(), far = !st || !introT; p = { x: q[0] + (far ? 0 : (Math.random() - .5) * 60), y: q[1] + (far ? 0 : (Math.random() - .5) * 60), vx: 0, vy: 0, a: 0, rx: Math.cos(a) * r, ry: Math.sin(a) * r, hot: Math.random() < .045 }; p.tx = p.x; p.ty = p.y; }
     else p = keep[k++];
     p.ox = p.tx; p.oy = p.ty; p.tx = q[0]; p.ty = q[1]; p.dl = soft ? (isAr ? 1 - q[0] / W : q[0] / W) * 700 + Math.random() * 700 : 0; next.push(p); });
-  P = next.concat(dying); stageT = performance.now();
+  P = next.concat(dying); stageT = performance.now(); if (handed) { handed = false; P.forEach(p => { p.a = 1; }); }
   const capTop = Math.round(maxY + Math.max(26, hh * .045)) + 'px';
   const cap = !st ? '' : st.cap ? st.cap() : st.shape ? T('journey')[st.j] : ''; clearTimeout(capT); tagEl.classList.remove('show');
   capT = setTimeout(() => { heroC.style.top = capTop; tagEl.textContent = cap; tagEl.classList.toggle('show', !!cap); }, soft ? 650 : 0);
@@ -593,6 +592,71 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
   const b = document.body; if (b.classList.contains('pg') || b.classList.contains('reading')) return;
   const k = SHORT && WHO[{ '1': 0, '2': 1, '3': 2, '4': 3 }[e.key]]; if (!k) return; e.preventDefault();
   if (k !== who) jump(k); });
+/* ---------- into the void: press and hold the intro and the dots fly into the void's opening scene (this universe's opening line over its floor ring),
+   placed exactly where the void's camera will show it, so the void page picks the same dots up and settles them into its 3D points ---------- */
+(() => {
+  const href = () => rtl() ? 'ar/void.html' : 'void.html';
+  /* the scan's own camera for its first room, so the targets land where its points will be */
+  const persp = (fov, asp, n, f) => { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]; };
+  const look = (e, c) => { let zx = e[0] - c[0], zy = e[1] - c[1], zz = e[2] - c[2], l = Math.hypot(zx, zy, zz); zx /= l; zy /= l; zz /= l;
+    let xx = zz, xz = -zx; l = Math.hypot(xx, xz); xx /= l; xz /= l; const yx = zy * xz, yy = zz * xx - zx * xz, yz = -zy * xx;
+    return [xx, yx, zx, 0, 0, yy, zy, 0, xz, yz, zz, 0, -(xx * e[0] + xz * e[2]), -(yx * e[0] + yy * e[1] + yz * e[2]), -(zx * e[0] + zy * e[1] + zz * e[2]), 1]; };
+  const mul = (a, b) => { const o = new Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let v = 0; for (let k = 0; k < 4; k++) v += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = v; } return o; };
+  async function scanTargets(M) {
+    const w = innerWidth, h = innerHeight, AR = rtl(), small = Math.min(w, h) < 700, tall = h > w, TW = tall ? .72 : 1, STEP = small ? 4 : 2, asp = w / h, z = tall ? 25 : 21;
+    const VP = mul(persp((small && asp < 1 ? 74 : 56) * Math.PI / 180, asp, .1, 140), look([0, 2.6, z], [0, 3.6, z - 20]));
+    const pr = (x, y, zz) => { const cx = VP[0] * x + VP[4] * y + VP[8] * zz + VP[12], cy = VP[1] * x + VP[5] * y + VP[9] * zz + VP[13], cw = VP[3] * x + VP[7] * y + VP[11] * zz + VP[15]; return [(cx / cw * .5 + .5) * w, (.5 - cy / cw * .5) * h]; };
+    const font = AR ? '700 190px "Readex Pro"' : '190px "Milan Display"', str = (who === 'all' ? T('heroSeq')[0] : T('whoLine')[who]).replace(/’/g, "'");
+    try { await Promise.race([document.fonts.load(font, str), new Promise(r => setTimeout(r, 400))]); } catch (e) {}
+    const CW = 1400, CH = 300, c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d', { willReadFrequently: true });
+    x.font = font; x.direction = AR ? 'rtl' : 'ltr'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const mw = x.measureText(str).width, k = Math.min(1, (CW - 60) / mw); x.translate(CW / 2, CH / 2); x.scale(k, k); x.fillStyle = '#000'; x.fillText(str, 0, 0);
+    const d = x.getImageData(0, 0, CW, CH).data, u = 24 * TW / CW, TP = [];
+    for (let j = 0; j < CH; j += STEP) for (let i = 0; i < CW; i += STEP) if (d[(j * CW + i) * 4 + 3] > 140) TP.push(pr((i - CW / 2) * u, 2.6 + (CH / 2 - j) * u, 0));
+    for (let i = TP.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0, t = TP[i]; TP[i] = TP[j]; TP[j] = t; }
+    const nR = Math.round(M * .12), out = [];
+    for (let i = 0; i < nR; i++) { const a = Math.random() * 6.283; out.push(pr(Math.cos(a) * 8.5, .03, Math.sin(a) * 8.5)); }
+    for (let i = 0; out.length < M && TP.length; i++) out.push(TP[i % TP.length]);
+    return out; }
+  let going = false;
+  async function enter(to) { if (going) return; going = true;
+    if (CALM) { location.href = to; return; }
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), dp = Math.min(2, devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    cv.className = 'to-scan'; cv.width = w * dp; cv.height = h * dp; document.body.appendChild(cv); g.scale(dp, dp);
+    const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), INK = rgb(getComputedStyle(document.body).color), BG = rgb(getComputedStyle(document.body).backgroundColor), SB = [12, 12, 12], SI = [240, 236, 226];
+    const top = hero.getBoundingClientRect().top; let ds = P.filter(p => !p.dead && p.a > .05 && p.y + top > -10 && p.y + top < h + 10).map(p => ({ x: p.x, y: p.y + top }));
+    if (ds.length < 400) ds = Array.from({ length: 2400 }, () => ({ x: Math.random() * w, y: Math.random() * h }));
+    const M = Math.min(ds.length, Math.min(w, h) < 700 ? 1500 : 3200), tg = await scanTargets(M);
+    /* pair them so nobody crosses the screen: both sets cut into vertical strips, and matched top to bottom inside each strip */
+    for (let i = ds.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0, t = ds[i]; ds[i] = ds[j]; ds[j] = t; }
+    const fly = ds.slice(0, M), rest = ds.slice(M), K = Math.max(1, Math.round(Math.sqrt(M) / 2)), by = (A, f) => A.sort(f);
+    by(fly, (p, q) => p.x - q.x); by(tg, (p, q) => p[0] - q[0]);
+    for (let s = 0; s < K; s++) { const a = Math.floor(s * M / K), b = Math.floor((s + 1) * M / K), A = fly.slice(a, b).sort((p, q) => p.y - q.y), B = tg.slice(a, b).sort((p, q) => p[1] - q[1]);
+      A.forEach((p, i) => { p.tx = B[i][0]; p.ty = B[i][1]; p.d = Math.random() * .3; p.sw = (Math.random() - .5) * 90; }); }
+    const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(','), t0 = performance.now(), DURS = 1500, d0 = dot;
+    requestAnimationFrame(function f(now) { const t = Math.min(1, (now - t0) / DURS), ub = Math.min(1, t * 1.7), ue = ub * ub * (3 - 2 * ub);
+      g.clearRect(0, 0, w, h); g.fillStyle = `rgba(${mix(BG, SB, 1)},${ue})`; g.fillRect(0, 0, w, h); g.fillStyle = `rgb(${mix(INK, SI, ue)})`;
+      for (const p of fly) { const q = Math.max(0, Math.min(1, (t - p.d) / (1 - p.d))), e = q < .5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2, dx = p.tx - p.x, dy = p.ty - p.y, l = Math.hypot(dx, dy) || 1, bend = Math.sin(e * Math.PI) * p.sw;
+        const sz = d0 + (2 - d0) * e; g.fillRect(p.x + dx * e - dy / l * bend - sz / 2, p.y + dy * e + dx / l * bend - sz / 2, sz, sz); }
+      g.globalAlpha = Math.max(0, 1 - t * 3); for (const p of rest) g.fillRect(p.x, p.y, d0, d0); g.globalAlpha = 1;
+      if (t < 1) requestAnimationFrame(f);
+      else { try { sessionStorage.setItem('toScan', JSON.stringify(fly.map(p => [+(p.tx / w).toFixed(4), +(p.ty / h).toFixed(4)]))); } catch (e) {} location.href = to; } }); }
+  /* press and hold the intro: the magnet gathers the dots while a ring fills round the pointer; let go early and nothing happens */
+  const ring = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'holdR', className: 'mono' })); ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><circle cx="26" cy="26" r="23" pathLength="1"/></svg><span></span>';
+  const arc = ring.querySelectorAll('circle')[1], lab = ring.querySelector('span'), HOLD = 1500, WAIT = 260; let hd = null;
+  const stop = () => { if (!hd) return; cancelAnimationFrame(hd.raf); hd = null; ring.classList.remove('on'); };
+  pts.addEventListener('pointerdown', e => { if (e.button || going || scrollY > innerHeight * .5) return; stop(); lab.textContent = T('holdScan');
+    hd = { t: performance.now(), x: e.clientX, y: e.clientY };
+    const step = now => { if (!hd) return; const p = (now - hd.t - WAIT) / HOLD; ring.style.transform = `translate3d(${hd.x}px,${hd.y}px,0)`;
+      if (p > 0) { ring.classList.add('on'); arc.style.strokeDashoffset = String(1 - Math.min(1, p)); }
+      if (p >= 1) { stop(); MAG.on = false; enter(href()); return; } hd.raf = requestAnimationFrame(step); };
+    hd.raf = requestAnimationFrame(step); });
+  addEventListener('pointermove', e => { if (hd) { hd.x = e.clientX; hd.y = e.clientY; } }, { passive: true });
+  addEventListener('pointerup', stop); addEventListener('pointercancel', stop); addEventListener('blur', stop);
+  pts.addEventListener('contextmenu', e => { if (hd) e.preventDefault(); });
+  addEventListener('pageshow', e => { if (e.persisted) { going = false; stop(); document.querySelectorAll('.to-scan').forEach(c => c.remove()); } });
+})();
 })();
 
 /* header turns into a rounded pill after a little scrolling */
@@ -604,8 +668,26 @@ addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || e.r
   const mq = matchMedia('(min-width: 1200px) and (hover: hover) and (pointer: fine)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const fit = () => { c.classList.remove('reveal'); c.style.removeProperty('height'); if (!mq.matches || calm.matches) return;
     c.classList.add('reveal'); const h = Math.ceil(inner.getBoundingClientRect().height);
-    if (h > 0 && h <= innerHeight) c.style.height = h + 'px'; else c.classList.remove('reveal'); };   /* a block taller than the screen can't be pinned: it scrolls normally */
+    if (h > 0 && h <= innerHeight + 1) c.style.height = h + 'px'; else c.classList.remove('reveal'); };   /* a block taller than the screen can't be pinned: it scrolls normally */
   let raf = 0; const again = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); };
   addEventListener('resize', again, { passive: true }); addEventListener('load', again, { once: true }); document.fonts && document.fonts.ready.then(again);
   if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!c.classList.contains('reveal')) return; const h = Math.ceil(inner.getBoundingClientRect().height); if (h && Math.abs(h - parseFloat(c.style.height || 0)) > 1) again(); }); ro.observe(inner); }
   mq.addEventListener && mq.addEventListener('change', again); fit(); })();
+
+/* ---------- the contact shutter (scrubbed by scroll, with a little ease) ---------- */
+(() => {
+  const c = document.getElementById('contact'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const sh = document.createElement('div'); sh.className = 'shutter'; sh.setAttribute('aria-hidden', 'true');
+  const N = 14, RH = innerWidth < 768 ? 56 : 72, rows = Array.from({ length: N }, () => sh.appendChild(document.createElement('i'))), v = new Array(N).fill(1); c.prepend(sh); let raf = 0;
+  const step = () => { raf = 0; const top = c.getBoundingClientRect().top, D = Math.max(300, Math.min(c.offsetHeight, 760)), pr = clamp((innerHeight - top) / D, 0, 1), u = (innerHeight - top) / RH, i0 = Math.min(N - 1 - pr * (N + 5.2), u - 1); /* the dark starts at the bottom edge of the screen the moment the panel appears, then the bands open upward */ let busy = false;   /* the bands are gone by the time the page can scroll no further, whatever the screen height */
+    rows.forEach((r, i) => { let t = clamp(1 - .2 * (i - i0), 0, 1); if (t > .88) t = 1; else if (t < .12) t = 0;   /* no hairline slivers */
+      v[i] += (t - v[i]) * .5; if (Math.abs(t - v[i]) > .003) busy = true; else v[i] = t; r.style.transform = `scaleY(${v[i].toFixed(3)})`; });
+    sh.style.visibility = v[0] < .002 && v[N - 1] < .002 ? 'hidden' : ''; if (busy) raf = requestAnimationFrame(step); };
+  const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+  /* the panel's top edge sits on a whole device pixel: a fractional edge leaves a hairline where the clipped layers meet */
+  const snap = () => { c.style.marginTop = ''; const d = devicePixelRatio || 1, y = c.getBoundingClientRect().top + scrollY, o = Math.round(y * d) / d - y; if (Math.abs(o) > .001) c.style.marginTop = o + 'px'; };
+  snap(); addEventListener('load', snap, { once: true }); addEventListener('resize', snap, { passive: true }); document.fonts && document.fonts.ready.then(snap); setTimeout(snap, 1500); setTimeout(snap, 4000);
+  addEventListener('scroll', kick, { passive: true }); addEventListener('resize', kick, { passive: true }); kick();
+})();
+

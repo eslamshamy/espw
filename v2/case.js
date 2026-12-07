@@ -52,11 +52,11 @@ function render() {
   ${of('timeline').map(b => `<section class="cs-sec rv"><header class="cs-sh"><span class="mono dim">${B(b.k)}</span><h2>${em(B(b.h))}</h2></header><ol class="cs-tl">${b.items.map(it => `<li><span class="mono">${B(it[0])}</span><p>${em(B(it[1]))}</p></li>`).join('')}</ol></section>`).join('')}
   ${of('accordion').length ? `<section class="cs-sec cs-more rv"><p class="mono dim">${T('caseMore')}</p>${of('accordion').flatMap(b => b.items).map((it, i) => `<div class="rrow"><button type="button" aria-expanded="false"><span class="mono" dir="ltr">${pad(i + 1)}</span><span class="t">${B(it[0])}</span><span></span><i class="pm"></i></button><div class="more"><div><p>${em(B(it[1]))}</p></div></div></div>`).join('')}</section>` : ''}
   ${of('links').map(b => `<section class="cs-links rv"><div class="c-row">${b.links.map(l => `<a class="btn" href="${l[1]}" target="_blank" rel="noopener"><span>${B(l[0])} ${ar}</span></a>`).join('')}</div></section>`).join('')}
-  <a class="cs-next leave" href="${rtl() ? 'ar/' : ''}projects/${next}/" data-cursor="curOpen"><span class="mono">${B(D.ui.nextProject)}</span><b>${B(D.cases[next].name)}</b><i>${rtl() ? '←' : '→'}</i></a>`;
+  <a class="cs-next leave" href="${rtl() ? 'ar/' : ''}work/${next}/" data-cursor="curOpen"><span class="mono">${B(D.ui.nextProject)}</span><b>${B(D.cases[next].name)}</b><i>${rtl() ? '←' : '→'}</i></a>`;
 
   $$('.rv', main).forEach(el => io.observe(el));
   const sh = $('#csShare'); if (sh) sh.addEventListener('click', () => { if (!window.openShare) return;
-    openShare(sh, { url: new URL((rtl() ? 'ar/' : '') + 'projects/' + id + '/', document.baseURI).href, title: String(B(C.name)).replace(/&amp;/g, '&'), copy: T('wCopyLink'), copied: T('wCopied'), email: T('wEmail') }); });   /* the shareable address, with its own preview */
+    openShare(sh, { url: new URL((rtl() ? 'ar/' : '') + 'work/' + id + '/', document.baseURI).href, title: String(B(C.name)).replace(/&amp;/g, '&'), copy: T('wCopyLink'), copied: T('wCopied'), email: T('wEmail') }); });   /* the shareable address, with its own preview */
   $$('.rrow > button', main).forEach(b => b.addEventListener('click', () => { const row = b.parentElement, open = !row.classList.contains('open'); row.classList.toggle('open', open); b.setAttribute('aria-expanded', open); }));
   $$('.cs-cmp input', main).forEach(r => r.addEventListener('input', () => r.parentElement.style.setProperty('--x', r.value + '%')));
   const toy = $('#toy'); if (toy) { const paint = () => compose(toy); toy.addEventListener('click', paint); $('#toyBtn').addEventListener('click', paint); requestAnimationFrame(paint); }

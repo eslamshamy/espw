@@ -6,7 +6,7 @@
 Reads the source in  v2/  and the settings in  tools/site.config.json,  then
   1. checks the content for mistakes (tools/check.py)
   2. pulls the blog posts written in Google Docs (if "blogFeed" is set) and saves their images
-  3. writes the generated pages into v2/: blog posts (blog/<slug>/), project pages (projects/<id>/), their Arabic twins (ar/…),
+  3. writes the generated pages into v2/: blog posts (blog/<slug>/), project pages (work/<id>/), their Arabic twins (ar/…),
      share pictures (og/), per-project data (cases/), small image copies (img/*-800.webp), the packed phone model,
      sitemap.xml, robots.txt, _headers
   4. writes a fast, minified copy to  dist/  with content-hashed links.  dist/ is what gets published.
@@ -17,7 +17,9 @@ import os, re, sys, json, gzip, shutil, hashlib, subprocess, datetime, html as H
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC, DIST = os.path.join(ROOT, 'v2'), os.path.join(ROOT, 'dist')
+VER = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else 'v2'   # python3 tools/build.py --src v3  builds the v3 copy into dist-v3/
+TITLE_EN, TITLE_AR = ('Eslam ElShamy - Architect and Designer', 'إسلام الشامي - معماري ومصمم') if VER == 'v2' else ('Eslam ElShamy - Product Designer', 'إسلام الشامي - مصمم منتجات')
+SRC, DIST = os.path.join(ROOT, VER), os.path.join(ROOT, 'dist' if VER == 'v2' else 'dist-' + VER)
 ESB = os.path.join(ROOT, 'tools', 'node_modules', '.bin', 'esbuild')
 CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
@@ -64,6 +66,9 @@ def alternates(en_url, ar_url):
     return ('<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="ar" href="%s">\n<link rel="alternate" hreflang="x-default" href="%s">' % (en_url, ar_url, en_url)) if ar_url else ''
 
 I18N = node_json('i18n.js', 'c.I18N')
+if re.search(r"files: \[\], n: \d", open(os.path.join(SRC, 'about.js')).read()): problems.append('about.js: the travel photos (PHOTOS) still show empty frames; add your photos to v2/assets/photos/ and list them'); print('  PROBLEM  about.js: travel photos are still empty frames')
+_ph = [v for v in I18N['en'].get('voices', []) if 'Placeholder' in ' '.join(v)]
+if _ph: problems.append('i18n.js: %d testimonial(s) are still placeholders; replace them with real quotes (voices, in English and Arabic)' % len(_ph)); print('  PROBLEM  i18n.js: %d testimonial(s) are still placeholders' % len(_ph))
 CASES = node_json('case-data.js', 'Object.entries(c.window.CASES_DATA.cases).map(([id,cs])=>{const h=cs.blocks.find(b=>b.type==="hero")||{};return {id,name:cs.name,img:h.img||null,k:h.k||null,p:h.p||null,h:h.h||null}})')
 
 # Projects written in Pages CMS (content/projects/*.md): added to the hand-written ones, so they get a page, a card, search, a share picture and a sitemap entry
@@ -168,7 +173,9 @@ def post_page(p, ar):
     parts = [re.sub(r'<h2>(.*?)</h2>', ident, x) for x in parts]
     refs = (p.get('refsAr') or p.get('refs')) if ar else p.get('refs')
     if refs: heads.append(t['wRefs'])
-    toc = ('<details class="toc"><summary class="mono">%s</summary><ol>%s</ol></details>' % (t['wToc'], ''.join('<li><a href="#s%d">%s</a></li>' % (i + 1, h) for i, h in enumerate(heads)))) if len(heads) > 1 else ''
+    toc = ('<nav class="toc" aria-label="%s"><span class="mono">%s</span><ol>%s</ol></nav>' % (t['wToc'], t['wToc'], ''.join('<li><a href="#s%d">%s</a></li>' % (i + 1, h) for i, h in enumerate(heads)))) if len(heads) > 1 else ''
+    cover = p.get('cover') or next((b[1] for b in p['body'] if b[0] == 'img'), None)
+    cover_html = '<img class="cov" src="%s%s" alt="" decoding="async">' % (up, cover) if cover else ''
     refs_html = ('<section class="refs"><h2 id="s%d">%s</h2><ol>%s</ol></section>' % (len(heads), t['wRefs'], ''.join('<li>%s</li>' % x for x in refs))) if refs else ''
     sign = '<div class="sig"><span class="mono">%s</span><span class="sig-w" data-sig="%s">%s</span></div>' % (t['wSign'], t['wSignName'], t['wSignName'])
     return f'''<!doctype html>
@@ -177,7 +184,7 @@ def post_page(p, ar):
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{csp(False)}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{esc(title)} - {'إسلام الشامي - معماري ومصمم' if ar else 'Eslam ElShamy - Architect and Designer'}</title>
+<title>{esc(title)} - {TITLE_AR if ar else TITLE_EN}</title>
 <meta name="description" content="{esc(tldr)}">
 {'<meta name="robots" content="noindex">' if draft else '<link rel="canonical" href="%s">' % url}
 {alternates(en_url, ar_url)}
@@ -189,6 +196,7 @@ def post_page(p, ar):
 <meta name="theme-color" content="#f2efe8"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <script src="{up}boot.js?v=1"></script>
 <script src="{up}sig.js?v=2" defer></script>
+<script src="{up}post.js?v=1" defer></script>
 <link rel="stylesheet" href="{up}fonts.css?v=1"><link rel="stylesheet" href="{up}post.css?v=1">
 {ld}
 </head>
@@ -196,14 +204,20 @@ def post_page(p, ar):
 <a class="skip" href="#post">{'انتقل إلى المقال' if ar else 'Skip to the post'}</a>
 <header><a class="mark" href="{home}" dir="ltr">E<span>/</span>S</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
 <article id="post">
-<p class="meta mono"><span dir="{'rtl' if ar else 'ltr'}">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
+<aside class="side">
+{cover_html}
 <h1>{esc(title)}</h1>
-<div class="tldr"><span class="mono">{t['wTldr']}</span>{esc(tldr)}</div>
+<p class="meta mono"><span dir="{'rtl' if ar else 'ltr'}">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
 {toc}
+</aside>
+<div class="main">
+<span class="mono art-l">{'المقال' if ar else 'Article'}</span>
+<div class="tldr"><span class="mono">{t['wTldr']}</span>{esc(tldr)}</div>
 {chr(10).join(parts)}
 {refs_html}
 {sign}
 <div class="foot mono"><a href="{home}#blog">{back}</a></div>
+</div>
 </article>
 </body>
 </html>
@@ -228,7 +242,7 @@ def case_page(c, ar):
     cid = c['id']; pick = AR if ar else EN
     name = pick(c['name']); desc = first_sentence(H.unescape(pick(c['p']) or pick(c['h']) or name)).replace('*', '')
     img = '%s/og/%s.jpg' % (SITE, cid) if Image else '%s/og-image.png' % SITE
-    en_url, ar_url = '%s/projects/%s/' % (SITE, cid), '%s/ar/projects/%s/' % (SITE, cid)
+    en_url, ar_url = '%s/work/%s/' % (SITE, cid), '%s/ar/work/%s/' % (SITE, cid)
     url = ar_url if ar else en_url; t = '%s - %s' % (name, 'إسلام الشامي - معماري ومصمم' if ar else 'Eslam ElShamy - Architect and Designer')
     pg = case_src
     if ar: pg = pg.replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
@@ -240,29 +254,31 @@ def case_page(c, ar):
     ld = ldjson({'@context': 'https://schema.org', '@type': 'CreativeWork', 'name': H.unescape(name), 'description': desc, 'url': url, 'image': img,
                      'genre': H.unescape(pick(c['k']) or ''), 'inLanguage': 'ar' if ar else 'en', 'creator': PERSON})
     pg = pg.replace('</head>', '<meta name="description" content="%s">\n<link rel="canonical" href="%s">\n%s\n<script type="application/ld+json">%s</script>\n</head>' % (esc(desc), url, alternates(en_url, ar_url), ld), 1)
-    pg = pg.replace('<a class="skip" href="#cs">', '<a class="skip" href="%sprojects/%s/#cs">' % ('ar/' if ar else '', cid))
+    pg = pg.replace('<a class="skip" href="#cs">', '<a class="skip" href="%swork/%s/#cs">' % ('ar/' if ar else '', cid))
     pg = re.sub(r'src="case-data\.js\?v=(\d+)"', r'src="cases/%s.js?v=\1"' % cid, pg)
     return pg
 for c in CASES:
-    write('projects/%s/index.html' % c['id'], case_page(c, False)); write('ar/projects/%s/index.html' % c['id'], case_page(c, True))
+    write('work/%s/index.html' % c['id'], case_page(c, False)); write('ar/work/%s/index.html' % c['id'], case_page(c, True))
     if Image: share_picture(EN(c['name']), EN(c['k']) or 'Case study', c['img'], 'og/%s.jpg' % c['id'])
 
 # ---------------- 4. Arabic home and projects pages (same page, Arabic from the first paint, their own address for search engines)
 def ar_twin(src, path, title, desc):
     pg = open(src).read().replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
     pg = pg.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n<base href="../">\n<meta name="page-lang" content="ar">\n', 1)
-    url = '%s/ar/%s' % (SITE, re.sub(r'\.html$', '', path))      # without .html: hosts such as Cloudflare Pages redirect /projects.html to /projects
+    url = '%s/ar/%s' % (SITE, re.sub(r'\.html$', '', path))      # without .html: hosts such as Cloudflare Pages redirect /work.html to /work
     pg = re.sub(r'<title>.*?</title>', lambda m: '<title>%s</title>' % esc(title), pg)
     pg = re.sub(r'<meta name="description" content="[^"]*">', lambda m: '<meta name="description" content="%s">' % esc(desc), pg)
     for pat, val in (('property="og:title"', title), ('property="og:description"', desc), ('property="og:url"', url), ('name="twitter:title"', title), ('name="twitter:description"', desc)):
         pg = re.sub(r'<meta %s content="[^"]*">' % pat, lambda m, pat=pat, val=val: '<meta %s content="%s">' % (pat, esc(val)), pg)
     pg = re.sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % url, pg)
     if 'rel="canonical"' not in pg: pg = pg.replace('</head>', '<link rel="canonical" href="%s">\n</head>' % url, 1)
-    pg = pg.replace('<a class="skip" href="#main">', '<a class="skip" href="ar/%s#main">' % path) if 'projects' in path else pg
+    pg = pg.replace('<a class="skip" href="#main">', '<a class="skip" href="ar/%s#main">' % path) if path else pg
     write('ar/%s' % (path or 'index.html'), pg)
 A = I18N['ar']
-ar_twin('index.html', '', 'إسلام الشامي - معماري ومصمم', re.sub('<[^>]+>', '', A['tagline']))
-ar_twin('projects.html', 'projects.html', 'المشاريع - إسلام الشامي - معماري ومصمم', 'كل مشاريع إسلام الشامي: عمارة، تصميم جرافيكي، وسائط متعددة، أعمال تركيبية وأبحاث.')
+ar_twin('index.html', '', '' + TITLE_AR, re.sub('<[^>]+>', '', A['tagline']))
+ar_twin('about.html', 'about.html', 'نبذة - ' + TITLE_AR, 'إسلام الشامي: معماري ومصمم وباحث. الخبرة والأبحاث والمحاضرات.')
+ar_twin('work.html', 'work.html', 'الأعمال - ' + TITLE_AR, 'كل مشاريع إسلام الشامي: عمارة، تصميم جرافيكي، وسائط متعددة، أعمال تركيبية وأبحاث.')
+ar_twin('void.html', 'void.html', 'الفراغ - ' + TITLE_AR, 'تجوّل في قصة إسلام الشامي داخل فراغ من النقاط: مكان لكل فصل.')
 
 # ---------------- 5. small copies of large photos (phones load these), and the packed phone model
 if Image:
@@ -293,24 +309,24 @@ def _words(v):
 SEARCH = []
 for c in CASES:
     cs = CD['cases'][c['id']]; hero = next((b for b in cs['blocks'] if b.get('type') == 'hero'), {})
-    SEARCH.append({'t': 'p', 'u': 'projects/%s/' % c['id'], 'n': _pair(cs.get('name')), 's': _pair(hero.get('k') or ''), 'x': _words(cs['blocks'])[:5000].lower()})
+    SEARCH.append({'t': 'p', 'u': 'work/%s/' % c['id'], 'n': _pair(cs.get('name')), 's': _pair(hero.get('k') or ''), 'x': _words(cs['blocks'])[:5000].lower()})
 for p in POSTS:
     if p.get('draft'): continue
     SEARCH.append({'t': 'a', 'u': 'blog/%s/' % p['slug'], 'n': _pair(p['title']), 's': _pair(p['tldr']), 'ar': bool(p.get('hasAr')),
                    'x': (_words(p['body']) + ' ' + _words(p.get('bodyAr') or [])).lower()[:5000]})
 for en, ar in zip(I18N['en']['xp'], I18N['ar']['xp']):
-    SEARCH.append({'t': 'e', 'u': '#experience', 'n': [_clean(en[1]), _clean(ar[1])], 's': [_clean(en[2]), _clean(ar[2])], 'x': (_words(en) + ' ' + _words(ar)).lower()})
-for sec, key in (('work', 'nWork'), ('about', 'nAbout'), ('experience', 'nXp'), ('research', 'nRes'), ('blog', 'nWriting'), ('contact', 'nContact')):
-    SEARCH.append({'t': 's', 'u': '#' + sec, 'n': [I18N['en'][key], I18N['ar'][key]], 's': ['', ''], 'x': (I18N['en'][key] + ' ' + I18N['ar'][key]).lower()})
+    SEARCH.append({'t': 'e', 'u': 'about.html#experience', 'n': [_clean(en[1]), _clean(ar[1])], 's': [_clean(en[2]), _clean(ar[2])], 'x': (_words(en) + ' ' + _words(ar)).lower()})
+for sec, key in (('#work', 'nWork'), ('about.html', 'nAbout'), ('about.html#experience', 'nXp'), ('about.html#research', 'nRes'), ('#blog', 'nWriting'), ('#contact', 'nContact')):
+    SEARCH.append({'t': 's', 'u': sec, 'n': [I18N['en'][key], I18N['ar'][key]], 's': ['', ''], 'x': (I18N['en'][key] + ' ' + I18N['ar'][key]).lower()})
 write('search.json', json.dumps(SEARCH, ensure_ascii=True, separators=(',', ':')))
 
-urls = [('', 1.0), ('ar/', .9), ('projects', .8), ('ar/projects', .7)] + [(u % c['id'], .6) for c in CASES for u in ('projects/%s/', 'ar/projects/%s/')] + \
+urls = [('', 1.0), ('ar/', .9), ('work', .8), ('ar/work', .7), ('about', .8), ('ar/about', .7)] + [(u % c['id'], .6) for c in CASES for u in ('work/%s/', 'ar/work/%s/')] + \
        [(u % p['slug'], .5) for p in POSTS if not p.get('draft') for u in (('blog/%s/', 'ar/blog/%s/') if p.get('hasAr') else ('blog/%s/',))]
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     ''.join('  <url><loc>%s/%s</loc><lastmod>%s</lastmod><priority>%.1f</priority></url>\n' % (SITE, u, TODAY, pr) for u, pr in urls) + '</urlset>\n')
 write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: %s/sitemap.xml\n' % SITE)
-# Old project addresses keep working (Netlify and Cloudflare Pages both read _redirects); /projects/ with a slash is the list page
-write('_redirects', '/work/* /projects/:splat 301\n/ar/work/* /ar/projects/:splat 301\n/projects/ /projects 301\n/ar/projects/ /ar/projects 301\n')
+# Old project addresses keep working (Netlify and Cloudflare Pages both read _redirects): the pages were /projects, /projects.html and /projects/<id>/ before they became /work
+write('_redirects', '/projects/ /work 301\n/ar/projects/ /ar/work 301\n/projects.html /work 301\n/ar/projects.html /ar/work 301\n/projects /work 301\n/ar/projects /ar/work 301\n/projects/* /work/:splat 301\n/ar/projects/* /ar/work/:splat 301\n')
 write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pages read this file as it is.
 /*
   Content-Security-Policy: {csp()}; frame-ancestors 'none'; upgrade-insecure-requests
@@ -341,7 +357,7 @@ write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pag
   Cache-Control: public, max-age=2592000
 ''')
 # generated folders hold only what this run made: a deleted post or project disappears from the site too
-for d in ('blog', 'work', 'projects', 'ar', 'cases', 'og', 'img/blog'):
+for d in ('blog', 'work', 'ar', 'cases', 'og', 'img/blog'):
     for dp, dn, fn in os.walk(d, topdown=False):
         for f in fn:
             if os.path.normpath(os.path.join(dp, f)) not in WRITTEN: os.remove(os.path.join(dp, f))

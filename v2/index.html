@@ -7,6 +7,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/ReadexPro-normal-latin-23b22b.woff2" as="font" type="font/woff2" crossorigin>
 <script src="boot.js?v=138"></script>
+<script src="lsw.js?v=1"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Eslam ElShamy - Architect and Designer</title>
 <meta name="description" content="Eslam ElShamy — architect, designer and researcher working on human-AI co-design, immersive media and digital fabrication. Based in Germany.">
@@ -55,7 +56,7 @@
   <a href="#hero" class="mark" dir="ltr" data-tip="tipTop">E<span>/</span>S<small class="beta">beta</small></a>
   <div class="uni-sw" id="uniSw" role="group" aria-label="Universe"></div>
   <span class="mono nav-mid" id="secName"></span>
-  <nav class="vnav mono" id="vnav" aria-label="Sections"><a href="#work" data-v="work" data-i18n="nWork" data-tip="tipProj">Projects</a><a href="#about" data-v="about" data-i18n="nAbout">About</a><a href="#blog" data-v="blog" data-i18n="nWriting">Blog</a><a href="#contact" data-v="contact" data-i18n="nContact">Contact</a></nav>
+  <nav class="vnav mono" id="vnav" aria-label="Sections"><a href="#work" data-v="work" data-i18n="nWork" data-tip="tipProj">Work</a><a href="#about" data-v="about" data-i18n="nAbout" data-tip="tipAbout">About</a><a href="#blog" data-v="blog" data-i18n="nWriting">Blog</a><a href="#contact" data-v="contact" data-i18n="nContact">Contact</a></nav>
   <div class="nav-r">
     <span class="mono clock hide-m"><span dir="ltr">DE</span> <span class="clk" dir="ltr">00:00:00</span></span>
     <button id="lang" type="button" data-tip="tipLang" aria-label="Switch language / تغيير اللغة" data-i18n="langBtn">ع</button>
@@ -67,7 +68,7 @@
 <div id="menu" aria-hidden="true">
   <div class="cols"><i></i><i></i><i></i><i></i><i></i></div>
   <nav class="menu-in">
-    <a href="projects.html" data-go><span data-i18n="nWork">Projects</span></a>
+    <a href="work.html" data-go><span data-i18n="nWork">Work</span></a>
     <a href="#about"><span data-i18n="nAbout">About</span></a>
     <a href="#blog"><span data-i18n="nWriting">Blog</span></a>
     <a href="#contact"><span data-i18n="nContact">Contact</span></a>
@@ -103,10 +104,10 @@
       <div class="track" id="track">
         <div class="lead">
           <p class="mono" data-i18n="workK"></p>
-          <h2 data-i18n-html="workH"></h2>
+          <h2 data-i18n-html="workH">Work</h2>
           <p class="mono" data-i18n="workHint"></p>
         </div>
-        <a class="endcard" id="endcard" href="projects.html" data-cursor="curOpen" draggable="false">
+        <a class="endcard" id="endcard" href="work.html" data-cursor="curOpen" draggable="false">
           <span class="mono"><span data-i18n="seeMoreK"></span> (<span id="allN">16</span>)</span>
           <b data-i18n="seeMore">See more</b>
           <i class="go"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 20h24M22 10l10 10-10 10"/></svg></i>
@@ -133,14 +134,14 @@
         </div>
       </div>
     </div>
-    <section id="experience" class="sub">
-      <h3 class="sub-h rv" data-i18n="xpH">Experience</h3>
-      <div id="xp"></div>
-    </section>
-    <section id="research" class="sub">
-      <h3 class="sub-h rv" data-i18n-html="resH">Research <em>&amp;</em> talks</h3>
-      <div id="rs"></div>
-    </section>
+    <a class="ab-more mono" href="about.html" data-cursor="curOpen"><span data-i18n="abMore">Experience, research and talks</span> <span aria-hidden="true">→</span></a>
+  </section>
+
+  <!-- Kind words: testimonials as notes taped to the sheet; pick one up and move it -->
+  <section id="voices" class="pad" data-sec="nVoices">
+    <header class="sh rv"><h2 data-i18n-html="vH">Kind <em>words</em></h2><span class="mono" data-i18n="vK">(Testimonials)</span><i></i></header>
+    <div class="vsheet" id="vsheet"></div>
+    <p class="mono dim vhint" data-i18n="vHint">Pick a note up and move it around</p>
   </section>
 
   <!-- Blog: articles as booklets in a stack -->
@@ -202,5 +203,6 @@
 <script src="share.js?v=1"></script>
 <script src="search.js?v=1"></script>
 <script src="blog.js?v=139"></script>
+<script src="voices.js?v=1"></script>
 </body>
 </html>

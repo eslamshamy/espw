@@ -4,7 +4,9 @@
   const r = document.documentElement;
   try { if (localStorage.getItem('sheet') === 'blue') r.classList.add('blue'); } catch (e) {}
   /* the loading screen plays once per visit: coming back to the home page from a project or an article skips it */
-  try { if (sessionStorage.getItem('seen')) r.classList.add('seen'); } catch (e) {}
+  /* arriving from the scan (the separate point-cloud version) plays it again: the scan hands its points over to the loader's dots */
+  try { const home = /\/(ar\/)?(index\.html)?$/.test(location.pathname);
+    if (home && sessionStorage.getItem('fromScan')) { sessionStorage.removeItem('fromScan'); r.classList.add('from-scan'); } else if (sessionStorage.getItem('seen')) r.classList.add('seen'); } catch (e) {}
   if ('CSSViewTransitionRule' in window) { r.classList.add('vt'); window.NAVDELAY = 0; } else window.NAVDELAY = 900;
   /* a page transition the browser cancels (a fast second click, a hidden tab) is not an error worth reporting */
   const quiet = vt => { if (vt) ['ready', 'finished', 'updateCallbackDone'].forEach(k => { try { vt[k].catch(() => {}); } catch (e) {} }); };

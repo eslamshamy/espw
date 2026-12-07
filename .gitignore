@@ -21,3 +21,16 @@ tools/site.config.json.test
 
 # kept on this computer only
 instagram-carousel/
+
+# the v3 copy's built output and generated pages
+dist-v3/
+v3/blog/
+v3/work/
+v3/ar/
+v3/cases/
+v3/og/
+v3/img/blog/
+v3/assets/nokia3310.bin
+v3/sitemap.xml
+v3/robots.txt
+v3/_headers

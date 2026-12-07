@@ -14,7 +14,7 @@ def run(src):
     os.chdir(src); problems = []; notes = []
     P = lambda m: problems.append(m)
     # ---- the files every page links must exist
-    for f in ('index.html', 'projects.html', 'case.html', '404.html'):
+    for f in ('index.html', 'work.html', 'case.html', '404.html'):
         if not os.path.exists(f): P('missing page: ' + f); continue
         for m in re.finditer(r'(?:href|src)="([^"#?:][^"?#]*)', open(f).read()):
             u = m.group(1)
