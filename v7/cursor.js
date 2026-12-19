@@ -1,0 +1,91 @@
+/* The cursor (from v3): a small square of the tint that grows into a ring over links and into a labelled disc over things you
+   open or drag, two hairlines crossing the screen through it, and its coordinates riding along. Left alone for 15 seconds over the home
+   intro, it drifts off on a slow loop of its own and stirs the greeting's dots as it passes. Only for a mouse or trackpad; touch keeps the system's. */
+(function () {
+  'use strict';
+  const D = document, root = D.documentElement;
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches || D.getElementById('kc')) return;
+  const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches, AR = root.lang === 'ar';
+  const T = AR ? { open: 'افتح', drag: 'اسحب', down: 'انزل', write: 'اكتب', play: 'العب' } : { open: 'Open', drag: 'Drag', down: 'Down', write: 'Write', play: 'Play' };
+
+  const css = D.createElement('style'); css.textContent = `
+html.kc-on, html.kc-on * { cursor: none !important; }
+#kc, #kc-xy, #kc-xh i { position: fixed; top: 0; left: 0; pointer-events: none; }
+#kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: color-mix(in srgb, var(--acc, #1034a6) 76%, #fff); }
+:root[data-theme=light] #kc { --kc: var(--acc, #1034a6); }
+#kc.on { opacity: 1; }
+#kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 10px; height: 10px; transform: translate(-50%, -50%); background: var(--kc); color: #fff;
+  font: 500 .625rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-indent: -99px;
+  transition: width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), border-radius .45s cubic-bezier(.22,1,.36,1), background .3s; }
+#kc.link span { width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--kc) 50%, transparent); }
+#kc.tag span { width: 78px; height: 78px; border-radius: 50%; text-indent: 0; }
+#kc.down span { width: 6px; height: 6px; }
+#kc.fly span { width: 14px; height: 14px; border-radius: 50%; }
+/* the shape follows the corner setting: rounded (default) softens the square, square keeps every state square, glass goes round and frosted */
+#kc span { border-radius: 3px; }
+:root[data-style=square] #kc span, :root[data-style=square] #kc.link span, :root[data-style=square] #kc.fly span { border-radius: 0; }
+:root[data-style=square] #kc.tag span { border-radius: 2px; }
+:root[data-style=square] #kc.fly span { transform: translate(-50%, -50%) rotate(45deg); }
+:root[data-style=glass] #kc span { border-radius: 50%; }
+:root[data-style=glass] #kc.link span, :root[data-style=glass] #kc.tag span { background: color-mix(in srgb, var(--kc) 22%, rgba(255,255,255,.08)); color: var(--fg, #fff);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 0 0 1px rgba(255,255,255,.18), 0 8px 24px -10px rgba(0,0,0,.5); }
+:root[data-style=glass][data-theme=light] #kc.link span, :root[data-style=glass][data-theme=light] #kc.tag span { background: color-mix(in srgb, var(--kc) 16%, rgba(255,255,255,.4)); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.7), 0 8px 24px -10px rgba(0,0,0,.25); }
+[lang=ar] #kc span { font-family: 'Readex Pro', sans-serif; font-size: .75rem; letter-spacing: 0; }
+#kc-xh i { z-index: 2147482990; background: color-mix(in srgb, var(--fg, #fff) 9%, transparent); opacity: 0; transition: opacity .3s; }
+#kc-xh.on i { opacity: 1; }
+#kc-xh .h { right: 0; height: 1px; } #kc-xh .v { bottom: 0; width: 1px; }
+#kc-xy { z-index: 2147482995; font: 500 .5625rem/1 var(--mono, ui-monospace, monospace); color: #fff; mix-blend-mode: difference; opacity: 0; transition: opacity .3s; font-variant-numeric: tabular-nums; white-space: nowrap; direction: ltr; }
+#kc-xy.on { opacity: .6; }`;
+  D.head.appendChild(css);
+  const make = (h) => { const t = D.createElement('div'); t.innerHTML = h; return D.body.appendChild(t.firstChild); };
+  const xh = make('<div id="kc-xh" aria-hidden="true"><i class="h"></i><i class="v"></i></div>'), hx = xh.firstChild, vx = xh.lastChild;
+  const cur = make('<div id="kc" aria-hidden="true"><span></span></div>'), lab = cur.firstChild;
+  const xy = make('<div id="kc-xy" aria-hidden="true">0000, 0000</div>');
+  root.classList.add('kc-on');
+
+  /* what a thing under the pointer asks for: a label (open, drag, down...), a ring (any other control), or nothing */
+  const tagOf = (t) => {
+    const own = t.closest('[data-cursor]'); if (own) return own.dataset.cursor;
+    if (t.closest('#hatch')) return T.down;
+    const a = t.closest('a[href]'); if (a && /(^|\/)work\/[^/]+\/?$/.test(a.getAttribute('href') || '') && a.querySelector('img, canvas, .im')) return T.open;
+    if (t.closest('canvas#pk, canvas#pg, #ringCam, .deck')) return T.drag;
+    if (t.closest('canvas#arc')) return T.play;
+    if (a && /^mailto:/.test(a.getAttribute('href'))) return T.write;
+    return '';
+  };
+  const pad = (n) => String(n).padStart(4, '0');
+  const IDLE = 15000, KC = window.KCUR = { fly: false, x: 0, y: 0 };
+  let W = innerWidth, H = innerHeight, px = W / 2, py = H * .4, cx = px, cy = py, rx = px, ry = py, last = performance.now(), fly = 0, moved = false, raf = 0, prev = 0;
+  addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    px = rx = e.clientX; py = ry = e.clientY; last = performance.now(); fly = 0; moved = true; KC.fly = false;
+    cur.classList.add('on'); xh.classList.add('on'); cur.classList.remove('fly');
+    const t = e.target && e.target.closest ? e.target : D.body, tag = tagOf(t);
+    cur.classList.toggle('tag', !!tag); if (tag) lab.textContent = tag;
+    cur.classList.toggle('link', !tag && !!t.closest('a, button, [role=button], [role=tab], input, textarea, select, label, summary, canvas'));
+    xy.classList.toggle('on', !tag); xy.textContent = pad(Math.round(px)) + ', ' + pad(Math.round(py));
+    go(); }, { passive: true });
+  addEventListener('pointerdown', () => cur.classList.add('down')); addEventListener('pointerup', () => cur.classList.remove('down'));
+  D.addEventListener('pointerleave', () => { cur.classList.remove('on'); xy.classList.remove('on'); xh.classList.remove('on'); });
+  addEventListener('blur', () => { cur.classList.remove('on'); xy.classList.remove('on'); xh.classList.remove('on'); });
+
+  const go = () => { if (!raf) { prev = performance.now(); raf = requestAnimationFrame(frame); } };
+  function frame(now) {
+    raf = 0; const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+    /* idle over the home intro: it eases out of the pointer's spot into a slow loop */
+    const idle = now - last - IDLE, free = !REDUCE && moved && D.body.classList.contains('inhero') && !D.querySelector('.kg-panel.on, dialog[open]');
+    if (free && idle > 0) { fly = Math.min(1, fly + dt / 1.6); const s = idle / 1000, e = fly * fly * (3 - 2 * fly);
+      /* the loop weaves through the greeting, so its dots part as the cursor passes */
+      const h = D.querySelector('#stage h1'), b = h ? h.getBoundingClientRect() : null, ok = b && b.width > 40 && b.bottom > 0,
+        mx = ok ? b.left + b.width / 2 : W / 2, my = ok ? b.top + b.height / 2 : H * .42, sx = ok ? b.width * .62 : W * .3, sy = ok ? b.height * .7 : H * .17;
+      const ax = mx + sx * (Math.sin(s * .42) * .85 + .15 * Math.sin(s * 1.27 + 2)), ay = my + sy * (Math.sin(s * .97 + 1) * .85 + .15 * Math.cos(s * 1.9));
+      px = rx + (ax - rx) * e; py = ry + (ay - ry) * e; if (!cur.classList.contains('fly')) { cur.classList.remove('link', 'tag'); cur.classList.add('fly'); xy.classList.remove('on'); } }
+    const k = REDUCE ? 1 : .3; cx += (px - cx) * k; cy += (py - cy) * k;
+    KC.fly = free && idle > 0; KC.x = cx; KC.y = cy;
+    cur.style.transform = `translate3d(${cx}px,${cy}px,0)`; hx.style.transform = `translate3d(0,${py}px,0)`; vx.style.transform = `translate3d(${px}px,0,0)`;
+    xy.style.transform = `translate3d(${px + (px > W - 120 ? -96 : 14)}px,${py + (py > H - 40 ? -24 : 14)}px,0)`;
+    /* keep going while it is still catching up, or while it may drift */
+    if (Math.abs(px - cx) + Math.abs(py - cy) > .3 || free) raf = requestAnimationFrame(frame);
+  }
+})();

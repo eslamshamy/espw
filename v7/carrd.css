@@ -1,0 +1,221 @@
+/* v4 home, laid out like eslamtst.carrd.co: the original front page's dot cloud behind everything (dots.js), a frosted glass bar
+   along the bottom (who, where to go, small buttons) and one frosted panel above it at a time. Sora in wide, spaced capitals.
+   The same night blue, glass, pills and type are used on the inner pages (creative.css), so the whole site reads as one. */
+body.cr { --r: 13px; --gap: clamp(16px, 3.6vw, 37px);
+  --sora: 'Sora', 'Readex Pro', system-ui, sans-serif; --track: .36em;
+  margin: 0; min-height: 100svh; background: var(--nb); color: var(--ink-l); font-family: var(--sora); font-weight: 300; cursor: auto; }
+[lang=ar] body.cr { --sora: 'Readex Pro', system-ui, sans-serif; --track: 0; }
+body.cr * { cursor: inherit; }
+body.cr a, body.cr button { cursor: pointer; }
+
+/* ---------- the dot cloud (dots.js), fixed behind everything, on a night-blue sheet with a soft light from below ---------- */
+.cr-dots { position: fixed; inset: 0; z-index: 0; background: radial-gradient(120% 70% at 50% 110%, #0f2a78 0%, #081a52 35%, var(--nb) 75%); }
+.cr-dots canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.cr-dots .hero-c { position: absolute; left: 0; right: 0; top: 60%; display: flex; justify-content: center; pointer-events: none; }
+.cr-dots .tagline { max-width: min(640px, 86vw); margin: 0; text-align: center; font: 400 .6875rem/1.6 var(--sora); letter-spacing: var(--track); text-transform: uppercase; color: rgba(230, 237, 255, .75);
+  opacity: 0; transform: translateY(6px); transition: opacity .6s, transform .8s var(--ease-out); }
+.cr-dots .tagline.show { opacity: 1; transform: none; }
+/* empty space lets clicks through to the dots (a click moves to the next scene); the glass itself stays clickable */
+.cr-wrap { pointer-events: none; }
+.cr-wrap > *, .cr-main > * { pointer-events: auto; }
+
+/* ---------- the project notification: a small glass card in the top corner ---------- */
+body.cr .work-chip { position: fixed; z-index: 5; top: var(--gap); right: var(--gap); bottom: auto; left: auto; width: 300px; display: flex; align-items: center; gap: 12px;
+  padding: 10px 10px 12px; border-radius: var(--r); overflow: hidden; color: #fff; text-decoration: none; background: var(--glass); box-shadow: inset 0 0 0 1px var(--edge), 0 14px 50px rgba(0, 0, 0, .3);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .4s; }
+[dir=rtl] body.cr .work-chip { right: auto; left: var(--gap); }
+body.cr .work-chip::before { display: none; }
+body.cr .work-chip:hover { transform: translateY(-2px); }
+body.cr .wc-thumb { width: 52px; height: 52px; border-radius: 9px; background: rgba(255, 255, 255, .08); box-shadow: none; }
+body.cr .wc-text small { font: 400 .625rem/1 var(--sora); letter-spacing: var(--track); color: rgba(230, 237, 255, .75); }
+body.cr .wc-dot { background: var(--acc); }
+body.cr .wc-title { font: 600 .8125rem/1.2 var(--sora); letter-spacing: .08em; text-transform: uppercase; }
+[lang=ar] body.cr .wc-title { font: 700 .9375rem/1.3 'Readex Pro', sans-serif; letter-spacing: 0; }
+body.cr .wc-cat { font: 300 .6875rem/1.3 var(--sora); color: rgba(230, 237, 255, .65); }
+body.cr .wc-go { width: 30px; height: 30px; font-size: 14px; background: var(--pill); color: #fff; }
+body.cr .wc-bar { height: 2px; background: rgba(255, 255, 255, .08); }
+body.cr .wc-bar s { background: var(--acc); }
+/* a panel is about the work too: the notification steps aside while one is open on small screens */
+@media (max-width: 900px) { body.cr[data-panel=about] .work-chip, body.cr[data-panel=work] .work-chip, body.cr[data-panel=contact] .work-chip { opacity: 0; pointer-events: none; } }
+@media (max-width: 736px) { body.cr .work-chip, [dir=rtl] body.cr .work-chip { left: var(--gap); right: var(--gap); width: auto; } }
+
+/* ---------- layout: the panel sits on the bar; the page only scrolls when a panel is taller than the screen ---------- */
+.cr-wrap { position: relative; z-index: 2; min-height: 100svh; display: flex; flex-direction: column; gap: calc(var(--gap) * .72);
+  width: min(950px, 100% - var(--gap) * 2); margin: 0 auto; padding: var(--gap) 0; box-sizing: border-box; }
+.cr-main { display: contents; }
+
+/* ---------- glass ---------- */
+.cr-bar, .cr-panel { border-radius: var(--r); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.cr-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 30px 34px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22640%22 height=%22480%22 viewBox=%220 0 640 480%22 preserveAspectRatio=%22none%22%3E%3Cg stroke=%22rgba%28255,255,255,0.07%29%22 stroke-width=%221%22 vector-effect=%22non-scaling-stroke%22%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-1120%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-1040%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-960%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-880%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-800%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-720%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-640%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-560%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-480%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-400%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-320%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-240%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-160%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22-80%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%220%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%2280%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22160%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22240%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22320%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22400%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22480%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22560%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22640%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22720%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22800%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22880%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%22960%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%221040%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%22320%22 y1=%22-140%22 x2=%221120%22 y2=%22480%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%220.0%22 x2=%22640%22 y2=%220.0%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%2218.0%22 x2=%22640%22 y2=%2218.0%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%2241.0%22 x2=%22640%22 y2=%2241.0%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%2270.5%22 x2=%22640%22 y2=%2270.5%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%22108.3%22 x2=%22640%22 y2=%22108.3%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%22156.6%22 x2=%22640%22 y2=%22156.6%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%22218.4%22 x2=%22640%22 y2=%22218.4%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%22297.6%22 x2=%22640%22 y2=%22297.6%22 vector-effect=%22non-scaling-stroke%22/%3E%3Cline x1=%220%22 y1=%22398.9%22 x2=%22640%22 y2=%22398.9%22 vector-effect=%22non-scaling-stroke%22/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat, var(--glass); box-shadow: inset 0 0 0 1px var(--edge); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.cr-panel { padding: clamp(22px, 3.4vw, 34px); background: var(--glass); box-shadow: inset 0 0 0 1px var(--edge), 0 15px 107px rgba(0, 0, 0, .31);
+  opacity: 0; transform: translateY(14px); filter: blur(6px); transition: opacity .45s ease, transform .6s var(--ease-out), filter .45s ease; }
+.cr-panel.in { opacity: 1; transform: none; filter: none; }
+.cr-panel:focus { outline: none; }
+.cr-panel[hidden] { display: none !important; }
+
+/* ---------- the bar ---------- */
+.cr-id { display: grid; gap: 10px; color: inherit; text-decoration: none; }
+.cr-role { font-size: .75rem; font-weight: 400; letter-spacing: var(--track); text-transform: uppercase; }
+.cr-name { font-size: clamp(1.1rem, 1.9vw, 1.33rem); font-weight: 600; letter-spacing: calc(var(--track) * .55); text-transform: uppercase; }
+.cr-right { display: grid; justify-items: end; gap: 16px; }
+.cr-icons { display: flex; align-items: center; gap: 20px; }
+.cr-ico { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: none; color: #fff; transition: transform .3s, opacity .3s; }
+.cr-ico svg { width: 22px; height: 22px; }
+.cr-ico:hover { transform: translateY(-2px) scale(1.08); }
+.cr-lang { width: auto; min-width: 24px; font: 500 1.05rem/1 'Readex Pro', sans-serif; }
+body.cr #search { all: unset; display: grid; place-items: center; width: 24px; height: 24px; color: #fff; cursor: pointer; transition: transform .3s; }
+body.cr #search svg { width: 19px; height: 19px; } body.cr #search:hover { transform: translateY(-2px) scale(1.08); }
+
+/* ---------- pills ---------- */
+.cr-pills { display: flex; flex-wrap: wrap; gap: 9px; }
+.cr-pill { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 27px; padding: 0 13px 0 calc(13px + var(--track));
+  border: 0; border-radius: 27px; background: var(--pill); color: #fff; font: 400 .75rem/1 var(--sora); letter-spacing: var(--track); text-transform: uppercase; text-decoration: none; white-space: nowrap;
+  transition: background .25s, transform .25s; }
+[lang=ar] .cr-pill { font-size: .8125rem; padding: 0 14px; }
+.cr-pill:hover { background: rgba(255, 255, 255, .18); }
+.cr-pill:active { transform: scale(.96); }
+.cr-pill[aria-current], .cr-pill.on { background: var(--pill-on); }
+.cr-pill:focus-visible, .cr-ico:focus-visible, .cr-th:focus-visible, body.cr #search:focus-visible { outline: 1.5px solid #fff; outline-offset: 3px; }
+
+/* ---------- About ---------- */
+.cr-about { display: grid; grid-template-columns: 1fr minmax(170px, 215px); gap: clamp(20px, 3vw, 34px); align-items: center; }
+#bio { margin: 0 0 20px; font-size: .875rem; line-height: 1.55; text-align: justify; hyphens: auto; }
+[lang=ar] #bio { text-align: start; font-size: 1rem; line-height: 1.8; }
+.cr-pic { margin: 0; aspect-ratio: 4 / 5; border-radius: var(--r); overflow: hidden; background: rgba(255, 255, 255, .08); }
+.cr-pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Work ---------- */
+#work { display: grid; justify-items: center; gap: 18px; text-align: center; }
+.cr-filter { justify-content: center; }
+.cr-gal { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; width: 100%; transition: opacity .22s, transform .22s; }
+.cr-gal.swap { opacity: 0; transform: translateY(6px); }
+.cr-th { position: relative; display: block; aspect-ratio: 1; border-radius: var(--r); overflow: hidden; background: rgba(255, 255, 255, .1); }
+.cr-th img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease-out), filter .4s; }
+.cr-th:hover img { transform: scale(1.06); }
+.cr-gal:hover .cr-th:not(:hover) img { filter: brightness(.6) saturate(.7); }
+.cr-cap { min-height: 1.4em; margin: 0; font-size: .75rem; letter-spacing: var(--track); text-transform: uppercase; }
+#work > .cr-pills:last-child { justify-content: center; }
+
+/* ---------- Contact ---------- */
+.cr-contact { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(20px, 3vw, 40px); }
+.cr-h { margin: 0 0 18px; font: 600 1.33rem/1.1 var(--sora); letter-spacing: calc(var(--track) * .55); text-transform: uppercase; }
+body.cr #form { display: grid; gap: 14px; }
+body.cr .f-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+body.cr .fld { display: grid; gap: 6px; }
+body.cr .fld .mono, .cr-side .mono { font: 400 .6875rem/1.2 var(--sora); letter-spacing: var(--track); text-transform: uppercase; opacity: .8; }
+body.cr .fld input, body.cr .fld textarea { width: 100%; box-sizing: border-box; padding: 10px 14px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, .12);
+  color: #fff; font: 300 .9375rem/1.4 var(--sora); outline: none; resize: vertical; transition: background .25s, box-shadow .25s; }
+body.cr .fld input:focus, body.cr .fld textarea:focus { background: rgba(255, 255, 255, .2); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .6); }
+body.cr .hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.cr-send { justify-self: start; min-height: 34px; }
+.cr-send:disabled { opacity: .45; cursor: default; }
+.cr-side { display: grid; align-content: start; gap: 12px; }
+.cr-side p { margin: 0; }
+body.cr #mail { all: unset; cursor: pointer; font: 400 1rem/1.3 var(--sora); word-break: break-all; border-bottom: 1px solid rgba(255, 255, 255, .4); justify-self: start; }
+body.cr #mail:hover { border-color: #fff; }
+
+/* ---------- toast ---------- */
+body.cr #toast { font-family: var(--sora); letter-spacing: .12em; }
+
+/* ---------- phone: everything stacks and centres, as on the card ---------- */
+@media (max-width: 736px) {
+  .cr-bar { flex-direction: column; align-items: stretch; text-align: center; gap: 20px; padding: 26px 16px 22px; }
+  .cr-id { justify-items: center; }
+  .cr-role { font-size: .6875rem; }
+  .cr-name { font-size: 1.25rem; }
+  .cr-right { justify-items: stretch; }
+  .cr-nav { flex-direction: column; gap: 8px; }
+  .cr-nav .cr-pill { min-height: 30px; }
+  .cr-icons { justify-content: center; gap: 22px; }
+  .cr-about { grid-template-columns: 1fr; }
+  .cr-pic { width: min(260px, 80%); justify-self: center; order: -1; }
+  #bio { text-align: start; font-size: .9375rem; }
+  .cr-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cr-contact, body.cr .f-row2 { grid-template-columns: 1fr; }
+  .cr-pills { justify-content: center; }
+  .cr-send { justify-self: stretch; }
+}
+body.cr #lang { all: unset; display: grid; place-items: center; min-width: 24px; height: 24px; color: #fff; font: 500 1.05rem/1 'Readex Pro', sans-serif; cursor: pointer; transition: transform .3s; }
+body.cr #lang:hover { transform: translateY(-2px) scale(1.08); } body.cr #lang:focus-visible { outline: 1.5px solid #fff; outline-offset: 3px; }
+
+/* a spacer pushes the panel and bar to the bottom; unlike justify-content: flex-end it never pushes a tall panel off the top */
+.cr-wrap::before { content: ''; flex: 1 1 0; }
+/* v3's display-font rules for headings carry !important; the card keeps Sora */
+html body.cr #main .cr-h { font-family: var(--sora) !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: calc(var(--track) * .55) !important; transform: none !important; }
+html body.cr #mail { font-family: var(--sora) !important; }
+body.cr .fld { margin: 0; }
+
+/* press and hold the dots: a ring fills round the pointer, then the dots fly into the void (dots.js) */
+body.cr #holdR circle { stroke: var(--ink-l); }
+body.cr #holdR circle + circle { stroke: var(--acc); }
+body.cr #holdR span { font-family: var(--sora); letter-spacing: var(--track); color: var(--ink-l); }
+
+/* ---------- audit fixes (v4) ---------- */
+/* the dots step back while a panel is open, so the text on the glass reads on a quiet background; they come back when it closes */
+.cr-dots canvas, .cr-dots .hero-c { transition: opacity .6s ease; }
+body.cr:is([data-panel=about], [data-panel=work], [data-panel=contact]) .cr-dots canvas { opacity: .28; }
+body.cr:is([data-panel=about], [data-panel=work], [data-panel=contact]) .cr-dots .hero-c { opacity: 0; }
+/* panels leave faster than they arrive */
+.cr-panel:not(.in) { transition-duration: .18s, .18s, .18s; }
+/* bigger hit areas, same-size icons and pills */
+.cr-ico { width: 32px; height: 32px; margin: -4px; }
+.cr-icons { gap: 12px; }
+@media (pointer: coarse) {
+  .cr-ico { width: 44px; height: 44px; margin: -10px -6px; }
+  .cr-pill { min-height: 40px; }
+}
+/* small text up to 12 px */
+body.cr .fld .mono, .cr-side .mono, body.cr .clk, body.cr .wc-cat { font-size: .75rem; }
+/* form fields show before they are clicked */
+body.cr .fld input, body.cr .fld textarea { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .24); }
+body.cr .fld input:focus, body.cr .fld textarea:focus { box-shadow: inset 0 0 0 1.5px var(--acc); }
+/* phone: the four pills in a 2 x 2 grid, so the bar leaves room for the dots */
+@media (max-width: 736px) {
+  .cr-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .cr-nav .cr-pill { min-height: 40px; }
+}
+/* the hold hint: a faint ring and label near a resting pointer, until the visitor has held once */
+#holdR.hint { opacity: .75; }
+#holdR.hint circle + circle { stroke-dashoffset: 1; }
+
+/* the basement in the site's type and accent */
+#pg .pg-h h2 { font-family: var(--sora) !important; font-weight: 600; font-variation-settings: normal; letter-spacing: .06em; text-transform: uppercase; }
+[lang=ar] #pg .pg-h h2 { font-family: 'Readex Pro', sans-serif !important; letter-spacing: 0; }
+#pg .pg-tabs button { font-family: var(--sora); font-weight: 400; font-variation-settings: normal; }
+#pg .pg-tabs button.on { color: var(--acc, var(--acc)); font-weight: 600; font-variation-settings: normal; }
+#pg .pg-in:focus { border-color: var(--acc, var(--acc)); }
+
+/* the card's label at 11 px */
+body.cr .wc-text small { font-size: .6875rem; }
+/* reduced motion: panels and the card change by a short fade only, without rising or un-blurring */
+@media (prefers-reduced-motion: reduce) {
+  .cr-panel, .cr-panel.in { transform: none; filter: none; transition: opacity .2s linear; }
+  .cr-dots canvas, .cr-dots .hero-c, .cr-dots .tagline { transition: opacity .2s linear; transform: none; }
+  body.cr .work-chip, body.cr .work-chip:hover, .cr-pill, .cr-ico, body.cr #lang:hover { transition: none; transform: none; }
+  .wc-text, .wc-text.swap { transform: none; transition: opacity .2s linear; }
+  .wc-thumb img { transform: none; transition: opacity .2s linear; }
+}
+/* a panel takes focus for screen readers when it opens; it needs no ring (its controls keep theirs) */
+.cr-panel:focus, .cr-panel:focus-visible { outline: none !important; }
+/* phone: long pills wrap onto two lines instead of pushing the panel past the screen */
+.cr-panel, .cr-about > *, .cr-text { min-width: 0; }
+@media (max-width: 736px) {
+  .cr-pill { white-space: normal; text-align: center; line-height: 1.35; padding-block: 8px; max-width: 100%; box-sizing: border-box; }
+}
+/* the old site darkened focus rings inside #contact (it sat on a light sheet); on the dark glass they need the accent */
+html body.cr #contact :is(a, button, input, textarea):focus-visible { outline-color: var(--acc) !important; }
+
+/* ---------- tasteskill audit fixes ---------- */
+/* the name in the bar is the h1: same look as before */
+body.cr h1.cr-name { margin: 0; line-height: inherit; }
+html body.cr #home h1.cr-name { font-family: Sora, "Readex Pro", sans-serif !important; font-weight: 600 !important; text-transform: uppercase; }
+/* the old hidden headings and the basement's switch in Sora, so the home page loads no other faces */
+html body.cr .vh#h-about, html body.cr .vh#h-work, body.cr #pg .pg-ver button { font-family: Sora, "Readex Pro", sans-serif !important; }
+/* the card shows long titles on two lines instead of cutting them */
+body.cr .wc-title { white-space: normal; overflow: hidden; text-overflow: clip; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+/* phone: search and language are full-size targets with room between them */
+@media (max-width: 736px), (pointer: coarse) {
+  body.cr .cr-icons { gap: 4px; }
+  body.cr .cr-ico, body.cr #search, body.cr #lang { width: 44px; height: 44px; min-width: 44px; margin: 0; display: grid; place-items: center; }
+}

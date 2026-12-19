@@ -1,0 +1,93 @@
+/* ---------- search in the top bar (topsearch.js): the magnifier stretches into a field, a tray unfolds under it ---------- */
+.mid { display: flex; align-items: center; gap: 4px; }
+.qs { position: relative; display: flex; margin-inline-start: 6px; padding-inline-start: 10px; }
+.qs::before { content: ''; position: absolute; inset-inline-start: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--line); transition: opacity .3s; }
+.qs-f { position: relative; display: flex; align-items: center; width: 38px; height: 38px; border-radius: var(--pill); overflow: hidden; background: transparent;
+  transition: width .55s var(--e), background .3s, box-shadow .3s; }
+.qs-b { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--pill); color: var(--mute); transition: color .2s, background .2s; }
+.qs-b:hover { color: var(--fg); background: var(--s1); }
+.qs-b svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform .45s var(--e); transform-origin: 43% 43%; }
+.qs-b:hover svg { transform: rotate(-14deg) scale(1.06); }
+.qs-b:active svg { transform: scale(.86); }
+.qs input { flex: 1; min-width: 0; height: 30px; margin-inline-end: 4px; padding: 0 12px; border: 0; border-radius: calc(var(--pill) / 1.3); background: var(--win); color: var(--fg);
+  font: inherit; font-size: .9375rem; caret-color: var(--acc); outline: 0; opacity: 0; transform: translateX(-10px); transition: opacity .25s, transform .45s var(--e); }
+[dir=rtl] .qs input { transform: translateX(10px); }
+.qs input::placeholder { color: var(--dim); } .qs input::-webkit-search-cancel-button { display: none; }
+.qs input:focus-visible { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 60%, transparent); }
+.qs-x { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-inline-end: 4px; border-radius: var(--pill); color: var(--mute); opacity: 0; transform: rotate(-90deg) scale(.6); transition: opacity .25s, transform .45s var(--e), color .2s, background .2s; }
+.qs-x:hover { color: var(--fg); background: var(--s2); }
+.qs-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.qs.on .qs-f { width: var(--qw, 340px); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
+.qs.on .qs-b { color: var(--fg); background: transparent; }
+.qs.on input { opacity: 1; transform: none; transition-delay: .14s, .1s; }
+.qs.on .qs-x { opacity: 1; transform: none; transition-delay: .2s, .16s, 0s, 0s; }
+.qs.on::before { opacity: 0; }
+/* closing: the tray goes first, then the pill shrinks */
+.qs.folding .qs-f { transition-delay: .12s; }
+/* the tray: unfolds from the pill's top edge */
+.qs-drop { position: absolute; top: calc(100% + 8px); inset-inline-start: 10px; width: var(--qw, 340px); max-height: min(60vh, 420px); overflow: auto; padding: 8px; border-radius: calc(16px * var(--rs));
+  background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px -22px rgba(0, 0, 0, .55);
+  clip-path: inset(0 0 100% 0 round calc(16px * var(--rs))); opacity: 0; visibility: hidden; transition: clip-path .4s var(--e), opacity .2s, visibility 0s .4s; }
+.qs.on .qs-drop { clip-path: inset(0 0 0 0 round calc(16px * var(--rs))); opacity: 1; visibility: visible; transition: clip-path .5s var(--e) .16s, opacity .2s .16s, visibility 0s; }
+.qs-h { margin: 4px 8px 8px; font: 500 .6875rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+[lang=ar] .qs-h { font: 500 .75rem/1 'Readex Pro', sans-serif; letter-spacing: 0; }
+.qs-l { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.qs-l li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--pill); background: var(--s2); color: var(--fg); font-size: .875rem; cursor: pointer;
+  transition: background .2s, color .2s, transform .3s var(--e); }
+.qs-l li i { font-style: normal; color: var(--dim); transition: transform .35s var(--e), color .2s; }
+.qs-l li[aria-selected=true], .qs-l li:hover { background: color-mix(in srgb, var(--acc) 22%, var(--s2)); }
+.qs-l li[aria-selected=true] i, .qs-l li:hover i { color: var(--fg); transform: translateX(3px); }
+[dir=rtl] .qs-l li[aria-selected=true] i, [dir=rtl] .qs-l li:hover i { transform: translateX(-3px); }
+.qs-l li:active { transform: scale(.97); }
+.qs.typing .qs-l { display: block; } .qs.typing .qs-l li { border-radius: calc(10px * var(--rs)); background: transparent; padding: 10px 12px; margin-bottom: 2px; }
+.qs.typing .qs-l li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs.typing .qs-l li small { color: var(--mute); font-size: .75rem; white-space: nowrap; }
+.qs.typing .qs-l li[aria-selected=true], .qs.typing .qs-l li:hover { background: color-mix(in srgb, var(--acc) 22%, var(--s2)); }
+.qs-n { margin: 8px; font-size: .875rem; color: var(--mute); }
+/* the rows come in one after another */
+.qs-l.in li { animation: qsIn .42s var(--e) backwards; animation-delay: calc(var(--i) * 35ms + 60ms); }
+.qs.on .qs-l.in li { animation-delay: calc(var(--i) * 40ms + 260ms); }
+.qs.typing .qs-l.in li { animation-delay: calc(var(--i) * 30ms); }
+@keyframes qsIn { from { opacity: 0; transform: translateY(8px); } }
+:root[data-theme=light] .qs-drop { box-shadow: inset 0 0 0 1px var(--line), 0 24px 50px -24px rgba(0, 0, 0, .25); }
+:root[data-style=glass] .qs.on .qs-f, :root[data-style=glass] .qs-drop { background: var(--glass, rgba(18, 18, 22, .55)); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--glass-hi, rgba(255, 255, 255, .28)), inset 0 0 0 1px var(--glass-line, rgba(255, 255, 255, .16)), 0 24px 60px -22px rgba(0, 0, 0, .5); }
+:root[data-style=glass] .qs input { background: rgba(0, 0, 0, .28); } :root[data-style=glass][data-theme=light] .qs input { background: rgba(255, 255, 255, .7); }
+:root[data-style=glass] .qs-l li { background: rgba(255, 255, 255, .07); } :root[data-style=glass][data-theme=light] .qs-l li { background: rgba(255, 255, 255, .6); }
+/* on a phone the field takes the whole middle of the bar: the tabs fold to nothing while it is open */
+@media (max-width: 760px) {
+  .mid { justify-self: center; }
+  .qs { --qw: calc(100vw - 186px); margin-inline-start: 2px; padding-inline-start: 6px; }
+  .qs-drop { position: fixed; top: 64px; inset-inline: 12px; width: auto; }
+  body.qs-open .mid { justify-self: stretch; justify-content: flex-end; }
+  .mid .tabs { transition: max-width .5s var(--e), opacity .3s; max-width: 200px; overflow: hidden; }
+  body.qs-open .mid .tabs { max-width: 0; opacity: 0; }
+  body.qs-open .qs { --qw: calc(100vw - 186px); padding-inline-start: 0; margin: 0; }
+}
+/* case pages: their bar has two columns on a phone and no tabs there, so the search gets a column of its own,
+   and the project's name steps aside while the field is open */
+@media (max-width: 760px) {
+  .c6 .top:has(.mid) { grid-template-columns: 1fr auto auto; }
+  .c6 .qs, body.c6.qs-open .qs { --qw: calc(100vw - 148px); }
+  body.c6.qs-open .top .nm { display: none; }
+  .c6 .qs::before { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .qs-f, .qs input, .qs-x, .qs-drop, .qs.on .qs-drop, .mid .tabs { transition: none !important; } .qs-l.in li { animation: none; } }
+.qs input:focus-visible { outline: 0 !important; }
+
+/* the one arrow (arrows.js): a thin rounded shaft and head that slides out on hover and comes back in from behind */
+.ka { display: inline-block; width: .95em; height: .95em; vertical-align: -.13em; line-height: 0; }
+.ka svg { display: block; width: 100%; height: 100%; overflow: hidden; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ka .m { transform-box: view-box; }
+:has(> .ka) { transform: none !important; }   /* the arrow moves on its own now; the old nudge of its holder would double it */
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, [role=option], .wl-r):is(:hover, :focus-visible) .ka .m, [aria-selected=true] .ka .m { animation: ka-through .55s cubic-bezier(.5, 0, .2, 1); }
+  :is(a, button):is(:hover, :focus-visible) .ka.ka-dl .m { animation: ka-drop .55s cubic-bezier(.5, 0, .2, 1); }
+}
+@keyframes ka-through { 0% { translate: 0 0; } 42% { translate: calc(var(--dx) * 15px) calc(var(--dy) * 15px); } 42.01% { translate: calc(var(--dx) * -15px) calc(var(--dy) * -15px); } 100% { translate: 0 0; } }
+@keyframes ka-drop { 0% { translate: 0 0; } 42% { translate: 0 12px; } 42.01% { translate: 0 -12px; } 100% { translate: 0 0; } }
+
+/* v7: a quiet confirmation after an action (copy email) */
+.qs-toast { position: fixed; left: 50%; bottom: 28px; z-index: 300; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: .875rem; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+.qs-toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .qs-toast { transition: none; } }

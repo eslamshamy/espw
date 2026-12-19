@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
+<meta name="theme-color" content="#060607">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<title>The basement · Eslam ElShamy</title>
+<script src="boot.js?v=1"></script>
+<link rel="stylesheet" href="fonts.css?v=1">
+<link rel="stylesheet" href="basement.css?v=1">
+<link rel="stylesheet" href="stairs.css?v=1">
+<link rel="stylesheet" href="../fonts.css?v=1">
+<link rel="stylesheet" href="toys.css?v=1">
+</head>
+<body class="bm-in">
+<a class="bm-up" id="bmUp" href="../#about"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3v-3h3v-3h3V7h3"/><path d="M12 4h4v4"/></svg><span>Upstairs</span></a>
+<div class="scan" aria-hidden="true"></div>
+<section id="playground" class="view playground" aria-label="Playground" data-mode="pocket">
+  <canvas id="pk" aria-label="Pocket room. Use the arrow pad or drag to look around; click a glowing object to open it."></canvas>
+  <canvas id="pg" aria-label="Isometric studio. Drag to turn it, click a station to explore its work."></canvas>
+  <div class="pg-labels" id="pgLabels"></div>
+  <div class="pg-head">
+    <h2 class="board-title" data-scramble>Playground</h2>
+    <span class="board-count" id="pgCount">06 stations</span>
+    <div class="pg-mode" role="group" aria-label="Playground mode">
+      <button type="button" data-m="pocket" aria-pressed="true">Pocket</button>
+      <button type="button" data-m="studio" aria-pressed="false">Studio</button>
+      <button type="button" data-m="toys" aria-pressed="false" aria-haspopup="dialog" aria-controls="toy">Toys</button>
+    </div>
+  </div>
+  <div class="pk-ui" id="pkUi">
+    <div class="pk-desk" id="pkDesk"></div>
+    <div class="pk-dial" id="pkDial">
+      <button type="button" class="pk-cap" id="pkCap"></button>
+      <div class="pk-pad" id="pkPad" role="group" aria-label="Controller">
+        <button type="button" class="pk-d u" data-d="u" aria-label="Open this station"><b></b><em>Open</em></button>
+        <button type="button" class="pk-d l" data-d="l" aria-label="Previous station"><b></b></button>
+        <span class="pk-hub" aria-hidden="true"></span>
+        <button type="button" class="pk-d r" data-d="r" aria-label="Next station"><b></b></button>
+        <button type="button" class="pk-d d" data-d="d" aria-label="Close the top window"><b></b><em>Back</em></button>
+      </div>
+    </div>
+    <nav class="pk-bar" id="pkBar" aria-label="Minimised windows" hidden></nav>
+    <div class="pk-tour" id="pkTour" hidden>
+      <div class="pk-tip"><b>Things that glow open up.</b><span>Click them, or use the arrow pad to walk the room. Click anywhere to start.</span></div>
+    </div>
+  </div>
+  <div class="pg-hint"><b>Drag</b> to turn the studio <i>·</i> <b>Click</b> a station <i>·</i> <a href="#arcade">Insert coin &rarr;</a></div>
+  <aside class="pg-panel" id="pgPanel" aria-labelledby="pgT" hidden>
+    <header class="pg-bar"><span id="pgCat"></span><button type="button" id="pgX" aria-label="Close station">&times;</button></header>
+    <div class="pg-body">
+      <div class="pg-media" id="pgMedia"></div>
+      <span class="pg-k" id="pgK"></span>
+      <h3 class="pg-t" id="pgT"></h3>
+      <p class="pg-d" id="pgD"></p>
+      <button type="button" class="more" id="pgOpen">Open project</button>
+    </div>
+    <nav class="pg-tabs" id="pgTabs" aria-label="Works at this station"></nav>
+    <div class="pg-tick" aria-hidden="true"><span></span></div>
+  </aside>
+</section>
+
+<!-- TOYS: the old side panel (Bauhaus, 3310, My flat), moved down from the home page. Opens over the room; toys.js loads the first time. -->
+<button type="button" id="toyTab" hidden aria-expanded="false">Toys</button>
+<aside id="toy" aria-hidden="true" aria-label="Toys">
+  <header class="toy-h"><div><h2>Toys</h2><p class="mono"></p></div>
+    <div class="toy-ver mono" id="toyVer" role="group" aria-label="Edition"><button type="button" data-v="1">Bauhaus</button><button type="button" data-v="2">3310</button><button type="button" data-v="3">My flat</button></div>
+    <button id="toyClose" type="button" aria-label="Back to the room"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 10H4M9 5l-5 5 5 5"/></svg></button></header>
+  <div class="toy-body"><nav class="toy-tabs" id="toyTabs" role="tablist"></nav>
+    <div class="toy-stage"><div class="toy-cv"><canvas id="toyC" tabindex="0" aria-describedby="toyHint"></canvas><canvas id="toyPK" hidden tabindex="0" aria-label="Nokia 3310 phone, 3D"></canvas><canvas id="toyGL" hidden tabindex="0" aria-label="3D runner game"></canvas><div id="toyHud" class="mono"></div><div id="toyMsg"></div></div><div class="toy-bar"><div class="toy-ui" id="toyUi"></div><p class="mono toy-hint" id="toyHint"></p></div></div></div>
+</aside>
+
+<!-- ARCADE -->
+<section id="arcade" class="view arcade" aria-label="Arcade">
+  <div class="ar-head">
+    <h2 class="board-title" data-scramble>Arcade</h2>
+    <span class="board-count">Crit Night</span>
+    <a class="bm-back" href="#">&larr; Back to the room</a>
+  </div>
+  <div class="ar-cab">
+    <canvas id="arc" width="320" height="180" aria-label="Crit Night, a side-scrolling beat 'em up. Press Enter to start."></canvas>
+  </div>
+  <div class="ar-keys"><span><b>WASD</b> move</span><span><b>O</b> hit</span><span><b>P</b> jump</span><span><b>O+P</b> special</span><span><b>Enter</b> start</span><span><b>Esc</b> pause</span><button type="button" id="arSound">Sound off · M</button></div>
+  <div class="ar-pad" aria-hidden="true">
+    <div class="ar-dpad"><button data-k="U">▲</button><button data-k="L">◀</button><button data-k="R">▶</button><button data-k="D">▼</button></div>
+    <div class="ar-btns"><button data-k="START">START</button><button data-k="JUMP">P</button><button data-k="HIT">O</button></div>
+
+<div id="about" hidden><div class="rail">
+      <p>Eslam ElShamy is an interdisciplinary designer and researcher, and co-founder of LOCAI, the Lab of Creative/Critical AI.</p>
+      <p>He holds a Master's from Anhalt University at Bauhaus Dessau and has over five years of design experience, including Zaha Hadid Architects and the Materiability Research Group.</p>
+      <p>His work blends computational tools, mixed media and participatory workflows to connect design research with real-world application.</p>
+      </div>
+<dl class="facts">
+        <div><dt>Practice</dt><dd>Architecture, computational design, immersive media, installations, graphic design</dd></div>
+        <div><dt>Research</dt><dd>Human-AI co-design for lost ancient cities (Master's thesis, published). Four papers under review.</dd></div>
+        <div><dt>Lab</dt><dd>Co-founder, LOCAI, Lab of Creative/Critical AI</dd></div>
+        <div><dt>Languages</dt><dd>Arabic, English, German</dd></div>
+        <div><dt>Based</dt><dd>Dessau, Germany</dd></div>
+        <div><dt>Contact</dt><dd><a href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">LinkedIn ↗</a></dd></div>
+      </dl></div>
+
+<div class="bm-dark" id="bmDark" aria-hidden="true"></div>
+<script src="../i18n.js?v=1"></script>
+<script src="toys-loader.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="playground.js?v=1"></script>
+<script src="../skycore.js?v=1"></script>
+<script src="pocket.js?v=1"></script>
+<script src="pocketui.js?v=1"></script>
+<script src="arcade.js?v=1"></script>
+<script src="basement.js?v=1"></script>
+<script src="../cursor.js?v=1" defer></script>
+</body>
+</html>

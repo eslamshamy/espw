@@ -53,6 +53,7 @@ origin = lambda u: '%s://%s' % (urlparse(u).scheme, urlparse(u).netloc) if u els
 AN = CFG.get('analytics') or None
 SCRIPT_X = ' ' + origin(AN['src']) if AN else ''
 CONNECT_X = ''.join(' ' + o for o in dict.fromkeys(o for o in (origin(CFG.get('formEndpoint', '')), origin((AN or {}).get('connect') or (AN or {}).get('src', ''))) if o))
+if VER in ('v6', 'v7'): CONNECT_X += ' https://api.open-meteo.com https://geocoding-api.open-meteo.com'   # the live sky's weather and city search (v6/sky.js)
 def csp(extra=True):
     return ("default-src 'self'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'%s; "
             "media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; manifest-src 'self'; worker-src 'self' blob:") % ((SCRIPT_X, CONNECT_X) if extra else ('', ''))
@@ -193,7 +194,7 @@ def post_page(p, ar):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="article:published_time" content="{p['date']}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(tldr)}"><meta name="twitter:image" content="{img}">
-<meta name="theme-color" content="#f2efe8"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="{'#040b1f' if VER == 'v4' else '#f2efe8'}"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
 <script src="{up}boot.js?v=1"></script>
 <script src="{up}sig.js?v=2" defer></script>
 <script src="{up}post.js?v=1" defer></script>
@@ -202,7 +203,7 @@ def post_page(p, ar):
 </head>
 <body>
 <a class="skip" href="#post">{'انتقل إلى المقال' if ar else 'Skip to the post'}</a>
-<header><a class="mark" href="{home}" dir="ltr">E<span>/</span>S</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
+<header><a class="mark" href="{home}" dir="ltr">{'eslam<span>.</span>' if VER == 'v4' else 'E<span>/</span>S'}</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
 <article id="post">
 <aside class="side">
 {cover_html}
@@ -327,14 +328,16 @@ write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="htt
 write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: %s/sitemap.xml\n' % SITE)
 # Old project addresses keep working (Netlify and Cloudflare Pages both read _redirects): the pages were /projects, /projects.html and /projects/<id>/ before they became /work
 write('_redirects', '/projects/ /work 301\n/ar/projects/ /ar/work 301\n/projects.html /work 301\n/ar/projects.html /ar/work 301\n/projects /work 301\n/ar/projects /ar/work 301\n/projects/* /work/:splat 301\n/ar/projects/* /ar/work/:splat 301\n')
+# v6's sky panel may ask for the visitor's location; only from this site
+FA, XFO, GEO = ("'none'", 'DENY', '(self)' if VER in ('v6', 'v7') else '()')
 write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pages read this file as it is.
 /*
-  Content-Security-Policy: {csp()}; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: {csp()}; frame-ancestors {FA}; upgrade-insecure-requests
   Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
+  X-Frame-Options: {XFO}
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Permissions-Policy: camera=(), microphone=(), geolocation={GEO}, payment=(), usb=(), interest-cohort=()
   Cross-Origin-Opener-Policy: same-origin
 
 /*.html

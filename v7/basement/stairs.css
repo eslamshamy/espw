@@ -1,0 +1,38 @@
+/* the settings from upstairs: dark or light, the tint (boot.js sets --acc, --acc-rgb, --glow-rgb, --on-acc) and the corners */
+:root{--bg:#000;--win:#0b0b0c;--s1:#151517;--fg:#ecebe6;--dim:#8b8a85;--line:#2a2a2c;--ink-rgb:236,235,230;--paper-rgb:6,6,7;
+  --acc:#1034a6;--acc-rgb:16,52,166;--glow-rgb:96,121,197;--on-acc:#fff;--r:0px;color-scheme:dark}
+:root[data-theme=light]{--bg:#ebebeb;--win:#fff;--s1:#f2f2f2;--fg:#121212;--dim:#6b6b6b;--line:rgba(0,0,0,.12);--ink-rgb:18,18,18;--paper-rgb:246,246,244;color-scheme:light}
+:root[data-style=glass]{--r:10px}
+:root[data-theme=light] .scan{display:none}
+:root[data-theme=light] .bm-up{background:rgba(255,255,255,.75)}
+/* the basement's own bits: which room shows, the way up, and the light coming on and going out */
+.view{display:none}
+body[data-view=playground] #playground,body[data-view=arcade] #arcade{display:block}
+.arcade{position:fixed;inset:0;overflow:auto}
+.bm-up{position:fixed;z-index:70;top:max(14px,env(safe-area-inset-top));left:var(--pad);display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 10px;
+  border:1px solid rgba(236,235,230,.28);border-radius:99px;background:rgba(8,8,10,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  font-size:11px;letter-spacing:.16em;text-transform:uppercase;transition:border-color .2s,color .2s,transform .2s}
+.bm-up svg{width:16px;height:16px;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bm-up:hover{border-color:var(--acc);color:var(--acc);transform:translateY(-2px)}
+.bm-up:active{transform:scale(.97)}
+.playground .pg-head,.ar-head{top:64px}
+.bm-back{margin-inline-start:14px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);pointer-events:auto}
+.bm-back:hover{color:var(--acc)}
+.bm-hit{animation:bmhit .32s steps(3) 1}
+@keyframes bmhit{0%{transform:translateX(-3px);color:var(--acc)}50%{transform:translateX(3px)}100%{transform:none}}
+/* arriving: you have just come down the stairs, the room is dark and the light comes up from the floor */
+.bm-dark{position:fixed;inset:0;z-index:80;pointer-events:none;background:rgb(var(--paper-rgb));opacity:0;transition:opacity .9s cubic-bezier(.2,.7,.2,1)}
+.bm-dark::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:linear-gradient(0deg,rgba(var(--glow-rgb),.3),transparent);opacity:0;transition:opacity .5s}
+body.bm-in .bm-dark{opacity:1;transition:none}
+body.bm-in .bm-dark::after{opacity:1}
+body.bm-out .bm-dark{opacity:1;transition-duration:.4s}
+@media (prefers-reduced-motion: reduce){.bm-dark{transition:none}.bm-hit{animation:none}}
+@view-transition{navigation:none}   /* the stairs do their own fade */
+/* the canvases fill their room (these were missing: without them a canvas sized itself from its own pixels and grew on every resize) */
+#pg,#pk{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#arc{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+/* down the stairs from the hatch: the bulb catches, flickers twice and stays on */
+body.bm-flick .bm-dark{opacity:0;transition:none;animation:bmflick 1.25s linear forwards}
+body.bm-flick .bm-dark::after{opacity:0}
+@keyframes bmflick{0%{opacity:1}14%{opacity:1}17%{opacity:.35}21%{opacity:1}38%{opacity:1}41%{opacity:.15}45%{opacity:.8}52%{opacity:.25}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){body.bm-flick .bm-dark{animation:none}}
