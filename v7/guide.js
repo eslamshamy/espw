@@ -19,8 +19,8 @@
 
   /* ---------- words ---------- */
   const W = AR ? {
-    name: 'دليلك', hi: 'أهلاً، أنا إسلام', lineWork: 'نسخة صغيرة مني، في خدمتك. إلى أين؟', lineAbout: 'سعيد بلقائك. هل نرى الأعمال؟',
-    about: 'تعرّف عليّ', work: 'شاهد المشاريع', cv: 'حمّل سيرتي الذاتية', mail: 'راسلني', follow: 'تابعني',
+    name: 'دليلك', hi: 'أهلاً، أنا إسلام', lineWork: 'نسخة صغيرة مني، في خدمتك.', lineAbout: 'سعيد بلقائك. هل نرى الأعمال؟', lineBlog: 'اختر كتيباً واقرأ.',
+    about: 'تعرّف عليّ', blog: 'اقرأ المدونة', work: 'شاهد المشاريع', cv: 'حمّل سيرتي الذاتية', mail: 'راسلني', follow: 'تابعني',
     min: 'إخفاء النصائح', close: 'إغلاق الدليل', launch: 'دليل الموقع', launchL: 'افتح دليل الموقع',
     body: 'إسلام، دليل الموقع. Enter للنصائح، الأسهم لتحريكه، Home لإعادته، + و − للحجم',
     reset: 'أعده إلى الزاوية', idle: 'حسناً، ستجدني هنا إن احتجتني!',
@@ -28,8 +28,8 @@
     excited: 'حسناً حسناً، أنا متحمس أيضاً!', grab: 'أوه!', land: 'هبطت بأمان', dizzy: 'كل شيء يدور…', home: 'عدت إلى زاويتي',
     sleep: 'ززز… أيقظني حين تحتاجني', wake: 'استيقظت! تحتاج شيئاً؟', bye: 'أراك قريباً!', go: 'من هنا!', getCv: 'تفضّل سيرتي!', here: 'تفضّل!', q: 'إلى أين؟ جرّب «السيرة» أو اسم مشروع', qL: 'ابحث في الموقع', qGo: 'اذهب', none: 'لم أجد ذلك. جرّب «نبذة» أو «السيرة» أو اسم مشروع.', onIt: 'حاضر!', mailIt: 'سأفتح بريدك', liIt: 'لينكدإن في نافذة جديدة', sec: 'قسم', cat: 'فئة', proj: 'مشروع'
   } : {
-    name: 'Your guide', hi: 'Hey, I’m Eslam.', lineWork: 'A mini me, at your service. Where to?', lineAbout: 'Nice to meet you. Shall we look at the work?',
-    about: 'Read about me', work: 'See the projects', cv: 'Download my CV', mail: 'Write to me', follow: 'Follow me',
+    name: 'Your guide', hi: 'Hey, I’m Eslam.', lineWork: 'A mini me, at your service.', lineAbout: 'Nice to meet you. Shall we look at the work?', lineBlog: 'Pick a booklet and read.',
+    about: 'Read about me', blog: 'Read the blog', work: 'See the projects', cv: 'Download my CV', mail: 'Write to me', follow: 'Follow me',
     min: 'Hide tips', close: 'Close the guide', launch: 'Site guide', launchL: 'Open the site guide',
     body: 'Eslam, your site guide. Enter for tips, arrow keys move him, Home sends him back, plus and minus resize',
     reset: 'Send him back to his corner', idle: 'OK, you’ll find me here if you need me!',
@@ -130,15 +130,18 @@
 
   /* ---------- DOM ---------- */
   let el, cvBox, hitHead, hitBody, sayEl, srEl, btnHome, panel, launcher;
-  const view = () => (D.body.dataset.v === 'about' ? 'about' : 'work');
+  const view = () => (D.body.dataset.v === 'about' ? 'about' : D.body.dataset.v === 'blog' ? 'blog' : 'work');
+  /* About has no tab any more: it opens from the profile picture */
+  const tabSel = (t) => (t === 'about' ? '.top .av' : `.top .tabs a[data-tab="${t}"]`);
   function links() {
     const v = view(), cv = 'assets/Eslam-ElShamy-CV.pdf';
-    const a = v === 'about' ? { t: W.work, h: '#work', tab: 'work' } : { t: W.about, h: '#about', tab: 'about' };
-    return [a, { t: W.cv, h: cv, dl: true }, { t: W.mail, h: 'mailto:' + EMAIL, to: 'contact' }];
+    const L = { work: { t: W.work, h: '#work', tab: 'work' }, about: { t: W.about, h: '#about', tab: 'about' }, blog: { t: W.blog, h: '#blog', tab: 'blog' } };
+    const a = ['work', 'about', 'blog'].filter((k) => k !== v).map((k) => L[k]);
+    return [...a, { t: W.cv, h: cv, dl: true }, { t: W.mail, h: 'mailto:' + EMAIL, to: 'contact' }];
   }
   function fillPanel() {
     const v = view();
-    panel.querySelector('.kg-line').textContent = v === 'about' ? W.lineAbout : W.lineWork;
+    panel.querySelector('.kg-line').textContent = v === 'about' ? W.lineAbout : v === 'blog' ? W.lineBlog : W.lineWork;
     panel.querySelector('.kg-links').innerHTML = links().map((l) => `<li><a class="kg-go" href="${l.h}"${l.tab ? ` data-tab="${l.tab}"` : ''}${l.dl ? ' download' : ''}${l.to ? ` data-to="${l.to}"` : ''}><span>${l.t}</span></a></li>`).join('');
   }
   function build() {
@@ -166,7 +169,7 @@
       if (b) { if (b.dataset.act === 'min') { setPanel(false); store.set(K_TIPS, '0'); hitBody.focus({ preventScroll: true }); } else closeGuide(); return; }
       const a = e.target.closest('a'); if (!a) return;
       if (a.dataset.to === 'contact' && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); setPanel(false); writeMe(); return; }
-      const tgt = a.dataset.tab ? D.querySelector(`.top .tabs a[data-tab="${a.dataset.tab}"]`) : a.hasAttribute('download') ? D.querySelector('.top .dl-cv') : null;
+      const tgt = a.dataset.tab ? D.querySelector(tabSel(a.dataset.tab)) : a.hasAttribute('download') ? D.querySelector('.top .dl-cv') : null;
       if (tgt && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); e.stopPropagation(); setPanel(false); seek(tgt, a.hasAttribute('download') ? W.getCv : W.go); return; }
       activity(); setTimeout(() => setPanel(false), 60); });
     const qIn = panel.querySelector('.kg-q input'), sugEl = panel.querySelector('.kg-sug'), noneEl = panel.querySelector('.kg-none');
@@ -218,7 +221,8 @@
     if (INDEX) return INDEX;
     const L = AR ? 'ar' : 'en', out = [];
     const add = (label, sub, keys, act) => out.push({ label, sub, keys: keys.map(norm).filter(Boolean), act });
-    add(AR ? 'نبذة عني' : 'About me', W.sec, ['about', 'about me', 'me', 'who', 'bio', 'background', 'story', 'person', 'eslam', 'نبذه', 'عني', 'من انت', 'تعرف'], sendTo('.top .tabs a[data-tab="about"]'));
+    add(AR ? 'نبذة عني' : 'About me', W.sec, ['about', 'about me', 'me', 'who', 'bio', 'background', 'story', 'person', 'eslam', 'نبذه', 'عني', 'من انت', 'تعرف'], sendTo(tabSel('about')));
+    add(AR ? 'المدونة' : 'Blog', W.sec, ['blog', 'writing', 'articles', 'article', 'posts', 'post', 'read', 'booklet', 'notes', 'المدونه', 'مدونه', 'مقالات', 'مقال', 'كتابات'], sendTo(tabSel('blog')));
     add(AR ? 'الأعمال' : 'Work', W.sec, ['work', 'projects', 'portfolio', 'selected work', 'case studies', 'الاعمال', 'المشاريع', 'اعمال', 'مشاريع'], sendTo('.top .tabs a[data-tab="work"]'));
     add(AR ? 'السيرة الذاتية (PDF)' : 'CV (PDF)', W.sec, ['cv', 'resume', 'résumé', 'download', 'السيره الذاتيه', 'السيره', 'سيره', 'تحميل'], sendTo('.top .dl-cv', W.getCv));
     add(AR ? 'قل مرحباً: نموذج التواصل' : 'Say hello: contact form', W.sec, ['contact', 'say hello', 'hello', 'form', 'قل مرحبا', 'مرحبا', 'email', 'mail', 'write', 'hire', 'reach', 'message', 'تواصل', 'بريد', 'راسل', 'راسلني', 'ايميل'], () => { const b = q$('#hiBtn'); if (b && onScreen(b)) seek(b, W.go); else if (b) b.click(); else { say(W.mailIt, 1400); location.href = 'mailto:' + EMAIL; } });

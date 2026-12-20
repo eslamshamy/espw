@@ -3,10 +3,10 @@
 
     python3 tools/build.py
 
-Reads the source in  v2/  and the settings in  tools/site.config.json,  then
+Reads the source in  v7/  and the settings in  tools/site.config.json,  then
   1. checks the content for mistakes (tools/check.py)
   2. pulls the blog posts written in Google Docs (if "blogFeed" is set) and saves their images
-  3. writes the generated pages into v2/: blog posts (blog/<slug>/), project pages (work/<id>/), their Arabic twins (ar/…),
+  3. writes the generated pages into v7/: blog posts (blog/<slug>/), project pages (work/<id>/), their Arabic twins (ar/…),
      share pictures (og/), per-project data (cases/), small image copies (img/*-800.webp), the packed phone model,
      sitemap.xml, robots.txt, _headers
   4. writes a fast, minified copy to  dist/  with content-hashed links.  dist/ is what gets published.
@@ -17,9 +17,9 @@ import os, re, sys, json, gzip, shutil, hashlib, subprocess, datetime, html as H
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else 'v2'   # python3 tools/build.py --src v3  builds the v3 copy into dist-v3/
+VER = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else 'v7'   # python3 tools/build.py --src v6  builds an older copy into dist-v6/; the default (v7) builds into dist/
 TITLE_EN, TITLE_AR = ('Eslam ElShamy - Architect and Designer', 'إسلام الشامي - معماري ومصمم') if VER == 'v2' else ('Eslam ElShamy - Product Designer', 'إسلام الشامي - مصمم منتجات')
-SRC, DIST = os.path.join(ROOT, VER), os.path.join(ROOT, 'dist' if VER == 'v2' else 'dist-' + VER)
+SRC, DIST = os.path.join(ROOT, VER), os.path.join(ROOT, 'dist' if VER == 'v7' else 'dist-' + VER)
 ESB = os.path.join(ROOT, 'tools', 'node_modules', '.bin', 'esbuild')
 CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
 SITE = CFG['domain'].rstrip('/')
@@ -367,7 +367,7 @@ for d in ('blog', 'work', 'ar', 'cases', 'og', 'img/blog'):
         if not os.listdir(dp): os.rmdir(dp)
 
 # ---------------- 7. the optimized copy
-SKIP = {'.DS_Store'}; EXCLUDE = {os.path.normpath('assets/nokia3310.obj')}        # the model ships packed; its source stays in v2
+SKIP = {'.DS_Store'}; EXCLUDE = {os.path.normpath('assets/nokia3310.obj')}        # the model ships packed; its source stays in v7
 os.makedirs(DIST, exist_ok=True)
 for dp, dn, fn in os.walk('.'):
     for f in fn:

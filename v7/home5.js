@@ -218,10 +218,11 @@ sbBtn.addEventListener('click', () => setSb(!body.classList.contains('sb-open'))
 try { if (localStorage.getItem('k-sb') === '1' && innerWidth > 1100) setSb(true); } catch (e) {}
 
 /* ---------- views ---------- */
-const views = ['work', 'about'];
-const go = (v, push) => { if (!views.includes(v)) v = 'work'; body.dataset.v = v;
+const views = ['work', 'about', 'blog'];
+const go = (v, push) => { v = String(v || '').split('/')[0]; if (!views.includes(v)) v = 'work'; body.dataset.v = v;
   $$('.view').forEach((s) => { s.hidden = s.dataset.view !== v; });
   $$('#tabs a').forEach((a) => a.setAttribute('aria-selected', a.dataset.tab === v ? 'true' : 'false'));
+  { const av = $('.top .av'); if (av) { if (v === 'about') av.setAttribute('aria-current', 'page'); else av.removeAttribute('aria-current'); } }
   ringOn(v === 'work' && (shelf.dataset.mode === 'ring' || FX));
   if (v === 'work') requestAnimationFrame(hLayout); else body.classList.remove('inhero', 'morph');
   if (push) { history.pushState(null, '', '#' + v); scrollTo(0, 0); }
