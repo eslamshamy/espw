@@ -2,7 +2,7 @@
    node tools/lib/pack-model.js <in.obj> <out.bin>
    Per object: positions quantized to 16 bits inside its own box, normals to 8 bits, shared vertices indexed. */
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const V = path.join(__dirname, '..', '..', 'v2', 'assets', 'vendor');
+const V = path.join(__dirname, '..', '..', 'v7', 'assets', 'vendor');
 const ctx = { self: {}, window: {}, console }; ctx.globalThis = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(V, 'three.min.js'), 'utf8'), ctx);
 ctx.THREE = ctx.THREE || ctx.self.THREE || ctx.window.THREE;

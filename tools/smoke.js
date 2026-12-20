@@ -3,7 +3,7 @@
 
      node tools/smoke.js              run everything against dist/   (build first:  python3 tools/build.py)
      node tools/smoke.js --only form  run just the checks whose name contains "form"
-     node tools/smoke.js --dist v2    test another folder
+     node tools/smoke.js --dist dist-v6    test another folder
      node tools/smoke.js --clean-urls serve addresses the way Cloudflare Pages does (without .html)
 
    Needs Chrome installed (it is driven with puppeteer-core, nothing is downloaded). Exit code 1 if anything fails.

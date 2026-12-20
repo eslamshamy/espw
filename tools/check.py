@@ -61,7 +61,7 @@ def run(src):
 
 if __name__ == '__main__':
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    pr, nt = run(os.path.join(root, 'v2'))
+    pr, nt = run(os.path.join(root, 'v7'))
     for m in pr: print('PROBLEM ', m)
     for m in nt: print('note    ', m)
     print('%d problem(s), %d note(s)' % (len(pr), len(nt))); sys.exit(1 if pr else 0)

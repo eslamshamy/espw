@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finds (and with --write removes) CSS in v2/style.css that can never match anything.
+"""Finds (and with --write removes) CSS in v7/style.css that can never match anything.
 
     python3 tools/prune-css.py            # report only
     python3 tools/prune-css.py --write    # remove the dead rules and unused @keyframes
@@ -11,7 +11,7 @@ Run the browser smoke tests afterwards:  node tools/smoke.js
 """
 import re, os, sys, glob
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V2 = os.path.join(ROOT, 'v2')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); V2 = os.path.join(ROOT, 'v7')
 path = os.path.join(V2, 'style.css'); css = open(path).read()
 src = ''.join(open(f).read() for f in glob.glob(V2 + '/*.html') + glob.glob(V2 + '/*.js'))
 dyn = set(re.findall(r"['\"`]([a-z][\w-]*-)['\"`]\s*\+", src)) | set(re.findall(r"`([a-z][\w-]*-)\$\{", src))
