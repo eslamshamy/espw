@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#0a0a0a">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/ReadexPro-normal-latin-23b22b.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/Archivo-normal-latin-b42cd5.woff2" as="font" type="font/woff2" crossorigin>
 <script src="lsw.js?v=1"></script>
 <script src="cc-boot.js?v=1"></script>
@@ -34,6 +35,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Eslam ElShamy","url":"https://www.eslamshamy.com/","jobTitle":"Product Designer","description":"Eslam ElShamy is a product designer at COMPREDICT, designing B2B SaaS and AI tools. Trained as an architect, Master's from Bauhaus Dessau. Based in Dessau, Germany.","worksFor":{"@type":"Organization","name":"COMPREDICT GmbH"},"address":{"@type":"PostalAddress","addressLocality":"Dessau","addressCountry":"DE"},"sameAs":["https://linkedin.com/in/eslamshamy"],"knowsAbout":["Product design","UX research","Design systems","Prototyping","Human-AI co-design"]}</script>
 </head>
 <body class="k">
+<div class="intro-ov" id="intro" aria-hidden="true"><canvas></canvas><p class="in-cap" data-i18n="kIntroCap">Eslam's portfolio</p><p class="in-n" dir="ltr">000</p><button type="button" class="in-skip" tabindex="-1" data-i18n="kSkipIntro">Skip intro</button></div>
 <a class="skip" href="#views" data-i18n="skip">Skip to content</a>
 
 <!-- the sidebar: opens beside the page and pushes it into a rounded window -->
@@ -52,9 +54,8 @@
     <a href="#blog" data-tab="blog" role="tab" id="tabBlog"><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 16.5V4.5a1.5 1.5 0 0 1 1.5-1.5h9A1.5 1.5 0 0 1 16 4.5v11.5H5.5A1.5 1.5 0 0 0 4 17.5"/><path d="M7.5 7h5M7.5 10h5"/></svg></i><span data-i18n="nWriting">Blog</span></a>
   </nav>
   <div class="tr">
-    <button type="button" class="dl" data-open="frag"><span data-i18n="kFrag">Fragments</span><kbd>F</kbd></button>
-    <a class="dl dl-cv" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCV">CV</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v6.2M3.4 5.2 6 7.8l2.6-2.6M2 10.5h8"/></svg></a>
-    <a class="hi-btn" id="hiBtn" href="#contact"><i class="hi-dot" aria-hidden="true"></i><span data-i18n="fSay">Say hello</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 5.5h13v9h-13z"/><path d="m3.8 5.8 6.2 5 6.2-5"/></svg></a>
+    <a class="hi-btn cv-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCVdl">Download CV</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.2 9 10 12.8 13.8 9M4 16.2h12"/></svg></a>
+    <button type="button" class="sq nf-b" id="nfBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="What’s new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.2 1.5H4.3z"/><path d="M8.3 16.8a1.8 1.8 0 0 0 3.4 0"/></svg><i class="nf-dot" aria-hidden="true"></i></button>
     <button type="button" class="sq" id="prefBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pref" data-i18n-label="kPref"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.8" width="12.5" height="5" rx="1.6"/><path d="M15 5.3h1.6a.9.9 0 0 1 .9.9v2.7a.9.9 0 0 1-.9.9H10.2a.9.9 0 0 0-.9.9v1.5"/><rect x="7.9" y="12.2" width="2.8" height="5.3" rx="1"/></svg></button>
   </div>
 </header>
@@ -77,9 +78,6 @@
   <div class="tints" data-k="tint" role="group"><button type="button" data-v="" class="t0" data-i18n-label="kTintNone"></button><button type="button" data-v="#f0643c" style="--c:#f0643c" aria-label="Orange"></button><button type="button" data-v="#e8467c" style="--c:#e8467c" aria-label="Pink"></button><button type="button" data-v="#8b6cf6" style="--c:#8b6cf6" aria-label="Violet"></button><button type="button" data-v="#2f7cf6" style="--c:#2f7cf6" aria-label="Blue"></button><button type="button" data-v="#4caf50" style="--c:#4caf50" aria-label="Green"></button><label class="tplus"><input type="color" id="tintPick" value="#f6c544" data-i18n-label="kTintPick"><span aria-hidden="true">+</span></label></div>
   <p class="pl" data-i18n="kSound">Sound</p>
   <div class="pseg" data-k="sound" role="group"><button type="button" data-v="on" data-i18n="kOn">On</button><button type="button" data-v="off" data-i18n="kOff">Off</button></div>
-  <!-- the sky's Live / Still / Off now lives only in the weather panel (sky.js), which works these hidden buttons -->
-  <p class="pl" data-i18n="kSky" hidden>Sky</p>
-  <div class="pseg" data-k="sky" role="group" hidden><button type="button" data-v="live" data-i18n="kSkyLive">Live</button><button type="button" data-v="still" data-i18n="kSkyStill">Still</button><button type="button" data-v="off" data-i18n="kOff">Off</button></div>
   <p class="pl" id="langL" data-i18n="kLangL">Language</p>
   <div class="pseg" role="group" aria-labelledby="langL"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ar" lang="ar">العربية</button></div>
 </div>
@@ -98,6 +96,7 @@
           <a class="go" href="#shelf" id="goWork"><span data-i18n="gView">Work</span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></svg></i></a>
           <button type="button" class="play" id="play" aria-pressed="false"><kbd>P</kbd><span data-i18n="kPlay">Play with the site</span></button>
           <p class="pmsg" id="playMsg" aria-live="polite"></p>
+          <a class="play-how" id="playHow" href="work/play-with-the-site/"><span data-i18n="kPlayHow">How the games work</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 10h10M11 6l4 4-4 4"/></svg></a>
         </div>
         <div class="wbody" id="wbody">
         <div class="head">
@@ -114,7 +113,7 @@
       </div>
       <div class="hero-sp" aria-hidden="true"></div>
     </div>
-    <p class="archv"><a href="work.html"><span data-i18n="kArchive">Earlier work: architecture, installations, graphics</span><small data-i18n="kArchiveN">All 30 projects</small><i aria-hidden="true">→</i></a></p>
+    <p class="archv"><a class="hi-btn" href="work.html"><span data-i18n="kArchive">Access to the archive</span></a></p>
   </section>
 
   <!-- ABOUT -->
@@ -125,6 +124,7 @@
     <div class="sig"><svg viewBox="0 0 120 50" aria-hidden="true"><path d="M8 34c10-2 18-10 18-17 0-5-6-4-8 2-3 8 1 16 8 16 8 0 13-9 16-15-2 6-3 13 2 13 4 0 7-6 9-11 0 5 1 10 5 10 5 0 8-8 10-14 1 6 1 12 6 12 4 0 8-7 10-12M4 42c30-4 70-6 112-4"/></svg><span dir="ltr">ESLAM ELSHAMY</span></div>
     <h3 class="lab" data-i18n="kBg">Background</h3><ul class="bgl" id="bgl"></ul>
     <h3 class="lab" data-i18n="kEdu">Education</h3><ul class="bgl" id="edu"></ul>
+    <section class="abx" id="skills" aria-labelledby="skH"></section>
     <p class="mail"><a id="mail" href="#" dir="ltr"></a></p>
     <section class="abx" id="philosophy" aria-labelledby="phH">
       <div class="ph-track" id="phTrack"><div class="ph-pin"><div class="ph-hd"><h3 class="lab" id="phH">My philosophy</h3><p class="lf-sub" id="phS">The principles I work by</p></div><div class="ph-stage" id="phStage"><svg class="rings" id="rings" viewBox="0 0 504 504" aria-hidden="true"></svg><div id="phCards"></div></div></div></div>
@@ -132,15 +132,12 @@
     <section class="abx" id="stages" aria-labelledby="wsH">
       <h3 class="lab" id="wsH">Stages of work</h3><p class="lf-sub" id="wsI"></p>
       <div class="st-chart" id="stChart"></div>
-      <div class="st-card" id="stCard" aria-live="polite"></div>
       <a class="st-cta" href="#contact" id="wsCta">Discuss a project</a>
     </section>
+    <section class="abx" id="fit" aria-labelledby="fitH"></section>
     <h3 class="lab" id="resH">Research <em>&amp;</em> talks</h3>
     <div id="rs"></div>
-    <h3 class="lab" id="outH">Outside the studio</h3><p class="lf-sub" id="outS">Shot on my phone</p>
-    <div class="phs" id="phs"></div>
-    <h3 class="lab" data-i18n="kLifeH">Life right now</h3><p class="lf-sub" data-i18n="kLifeSub"></p>
-    <div class="life" id="life"></div>
+    <section class="abx" id="imsg" aria-labelledby="imH"></section>
     <div class="sign" id="sign">
       <p class="sn-note" data-i18n="kSignNote"></p>
       <nav class="sn-links" data-i18n-label="kSignLinks">
@@ -172,7 +169,7 @@
     </div>
   </section>
   <section class="contact" id="contact" aria-labelledby="h-contact">
-    <h2 class="c-head" id="h-contact" data-i18n="fHead">Let’s work on something!</h2>
+    <h2 class="c-head" id="h-contact" data-i18n="fHead">Let’s create something extraordinary!</h2>
     <div class="c-grid">
       <form class="cf" id="cf" novalidate>
         <div class="cf-2">
@@ -190,7 +187,6 @@
         <p class="c-or"><span data-i18n="germany">Germany</span> · <span class="clk" dir="ltr">00:00</span></p>
         <div class="c-row">
           <a class="c-btn" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">LinkedIn <i aria-hidden="true">↗</i></a>
-          <a class="c-btn" href="https://doi.org/10.25673/124351" target="_blank" rel="noopener"><span data-i18n="fThesis">Thesis</span> <i aria-hidden="true">↗</i></a>
           <a class="c-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCV">CV</span> <i aria-hidden="true">↓</i></a>
         </div>
       </div>
@@ -213,14 +209,6 @@
 
 <div class="wl-prev" id="wlPrev" aria-hidden="true"></div>
 
-<!-- Fragments (after tcosta.com): the pictures in the dark, found with a moving light -->
-<div class="frag" id="frag" role="dialog" aria-modal="true" aria-labelledby="fragH" hidden>
-  <div class="frag-f" id="fragF"></div>
-  <div class="frag-dark" aria-hidden="true"></div>
-  <h2 id="fragH" class="frag-h"><span data-i18n="kFrag">Fragments</span><small data-i18n="kFragH"></small></h2>
-  <p class="frag-t" id="fragT" aria-live="polite"></p>
-  <button type="button" class="frag-x" id="fragX" data-i18n-label="kClose"><kbd>esc</kbd></button>
-</div>
 
 <!-- the highlights viewer -->
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Highlights">
@@ -236,18 +224,21 @@
 <script src="scenes.js?v=1"></script>
 <script src="projects-data.js?v=1"></script>
 <script src="posts-data.js?v=1"></script>
+<script src="mono.js?v=1"></script>
 <script src="home5.js?v=1"></script>
+<script src="news.js?v=1" defer></script>
+<script src="fit.js?v=1" defer></script>
+<script src="skills.js?v=1" defer></script>
+<script src="booklets.js?v=1" defer></script>
+<script src="imsg.js?v=1" defer></script>
+<script src="intro.js?v=1" defer></script>
 <i id="vtReady" hidden></i>
 <script src="guide.js?v=1" defer></script>
 <script src="hatch.js?v=1" defer></script>
-<script src="life.js?v=1" defer></script>
 <script src="about-more.js?v=1" defer></script>
 <script src="blog7.js?v=1" defer></script>
 <script src="arrows.js?v=1" defer></script>
 <script src="dotfly.js?v=1" defer></script>
-<script src="skycore.js?v=1" defer></script>
-<script src="sky.js?v=1" defer></script>
-<script type="module" src="skyatmo.js?v=1"></script>
 <script src="maze.js?v=1" defer></script>
 <script src="stack.js?v=1" defer></script>
 <script src="contact.js?v=1" defer></script>

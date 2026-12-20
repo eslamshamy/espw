@@ -111,10 +111,14 @@ const load = (id) => cache[id] ? Promise.resolve(cache[id]) : new Promise((res, 
 
 /* ---------- the write-up ---------- */
 const art = $('#art'), ixNav = $('#ix');
-let gal = [];
+let gal = [], shownId = '', playP = null;
+/* "Play with the site" has chapters with working demos: their code and styles (play/) load only when that project is on screen */
+const ensurePlay = () => playP || (playP = new Promise((res, rej) => { if (window.KPlay) return res();
+  const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = 'play/play.css?v=1'; D.head.append(l);
+  const s = D.createElement('script'); s.src = 'play/play.js?v=1'; s.onload = () => res(); s.onerror = () => { playP = null; rej(); }; D.head.append(s); }));
 const render = (id) => {
   const c = cache[id], p = PJ[ids.indexOf(id)]; if (!c) return;
-  caseAcc = c.acc || ''; accent();
+  caseAcc = c.acc || ''; accent(); if (window.KPlay) KPlay.destroy(); shownId = id;
   const B = c.blocks || [], hero = B.find((b) => b.type === 'hero') || {}, yr = yearOf(p, c), nm = titleOf(p, c);
   gal = []; const toc = [['ov', w('overview')]]; let n = 0, h = '';
   /* pictures: in the story, one column of frames; the gallery, the Work grid's masonry (its columns, corners, zoom and caption pill) */
@@ -139,6 +143,8 @@ const render = (id) => {
     : `<li><div><b>${rich(r[0])}</b>${r[1] ? `<span>${rich(r[1])}</span>` : ''}</div></li>`).join('')}</ol>`;
   const galI = [];
   for (const b of B) {
+    if (b.type === 'play') { if (!window.KPlay) continue;   /* the chapters and their demos, drawn by play/play.js */
+      for (const x of KPlay.sections(AR ? 'ar' : 'en')) { const sid = 's' + (++n); toc.push([sid, x.nav]); h += `<section id="${sid}" class="pgx"><h2>${esc(x.k)}</h2><h3>${esc(x.h)}</h3>${x.body}</section>`; } continue; }
     if (['hero', 'tldr', 'links', 'toy'].includes(b.type)) continue;
     if (b.type === 'gallery') { galI.push(...(b.items || []).map((it) => [it[1], t(it[2])])); continue; }
     if (b.type === 'quote') { h += `<section><blockquote><p>${rich(b.q)}</p>${b.by ? `<cite>${esc(t(b.by))}</cite>` : ''}</blockquote></section>`; continue; }
@@ -162,6 +168,7 @@ const render = (id) => {
   h += `<a class="back" href="${pre}index.html#work"><span aria-hidden="true">${AR ? '→' : '←'}</span> ${esc(w('back'))}</a>
     <a class="next" href="${pre}work/${np.caseId}/" data-next="${ni}"><small>${esc(w('nextP'))}</small><b>${esc(titleOf(np, cache[np.caseId]))}</b></a>`;
   art.innerHTML = h;
+  if (B.some((b) => b.type === 'play')) { if (window.KPlay) KPlay.init(); else ensurePlay().then(() => { if (shownId === id) render(id); }).catch(() => {}); }
   ixNav.innerHTML = toc.map(([s, l]) => `<a href="#${s}">${esc(l)}</a>`).join('');
   /* a picture that is not there yet leaves no empty frame; a gallery left with none goes, with its line in the contents */
   $$('.gal img', art).forEach((im) => im.addEventListener('error', () => { const g = im.closest('.gal'); im.closest('button').remove();

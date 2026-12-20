@@ -854,5 +854,17 @@ murrine:{
    [['Motion','الحركة'],['Every animation has a reduced-motion version, and numbers are written into the page before they count up.','لكل حركة نسخة مخففة لمن يفضّل تقليل الحركة، والأرقام مكتوبة في الصفحة قبل أن تتحرك.']],
    [['Two reading directions','اتجاها قراءة'],['English and Arabic share one layout, mirrored. Switching language sweeps the page in the new reading direction.','تتشارك الإنجليزية والعربية تخطيطاً واحداً معكوساً. وتبديل اللغة يمسح الصفحة في اتجاه القراءة الجديد.']]]},
  {type:'links',links:[[['Open the recruiter view','افتح العرض السريع'],'/?view=recruiter']]}
+ ]},
+'play-with-the-site':{
+ style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
+ title:['Play with the site · Case study · Eslam ElShamy - Product Designer','العب بالموقع · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ name:['Play with the site','العب بالموقع'],
+ blocks:[
+ {type:'hero',k:['Interactive article · Three games hidden in this site','مقال تفاعلي · ثلاث ألعاب مخبّأة في هذا الموقع'],
+  h:['Three small games that *use the page itself.*','ثلاث ألعاب صغيرة *تستخدم الصفحة نفسها.*'],
+  p:['Three small games hidden in the first screen of this website. They don’t load a separate world. They use the page that’s already there: my name, my buttons, my words.','ثلاث ألعاب صغيرة مخبّأة في الشاشة الأولى من هذا الموقع. لا تحمّل عالمًا منفصلًا، بل تستخدم الصفحة الموجودة أصلًا: اسمي، وأزراري، وكلماتي.'],
+  meta:[[['Role','الدور'],['Design, writing and build','التصميم والكتابة والبناء']],[['Year','السنة'],['2026','2026']],[['Built with','البناء'],['JavaScript, a canvas of dots, and tones made in the browser (no audio files)','JavaScript ولوحة من النقاط ونغمات تُصنع في المتصفح (بلا ملفات صوتية)']],[['Languages','اللغات'],['English and Arabic, mirrored','الإنجليزية والعربية، بتخطيط معكوس']]],
+  chips:[['Games','ألعاب'],['Interaction','تفاعل'],['Storytelling','سرد']],img:'img/play-with-the-site.webp'},
+ {type:'play',nav:['The games','الألعاب']}
  ]}
 }};

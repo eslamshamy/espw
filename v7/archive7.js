@@ -6,8 +6,7 @@ const $ = (s, c = D) => c.querySelector(s), $$ = (s, c = D) => [...c.querySelect
 const AR = !!$('meta[name=page-lang]'); if (AR) { root.lang = 'ar'; root.dir = 'rtl'; }
 const L = AR ? 1 : 0, lang = AR ? 'ar' : 'en', pre = AR ? 'ar/' : '';
 const W = {
-  all: ['All work', 'كل الأعمال'], work: ['Work', 'الأعمال'], about: ['About', 'نبذة'], close: ['Back to the home page', 'العودة إلى الصفحة الرئيسية'],
-  sub: ['Every project in one place. Filter by field, or switch to the index.', 'كل المشاريع في مكان واحد. صفِّ حسب المجال، أو انتقل إلى الفهرس.'],
+  all: ['Archive', 'الأرشيف'], work: ['Work', 'الأعمال'], about: ['About', 'نبذة'], close: ['Back to the home page', 'العودة إلى الصفحة الرئيسية'],
   filter: ['Filter by field', 'تصفية حسب المجال'], view: ['View', 'العرض'], grid: ['Grid', 'شبكة'], list: ['Index', 'فهرس'], everything: ['All', 'الكل'],
   shown: ['{n} projects', '{n} مشروعًا'], soon: ['No write-up yet', 'لا توجد دراسة بعد'], foot: ['© 2026 Eslam ElShamy · Product Designer', '© 2026 إسلام الشامي · مصمم منتجات'], contact: ['Contact', 'تواصل'],
   pref: ['Interface preferences', 'تفضيلات الواجهة'], langL: ['Language', 'اللغة'], themeL: ['Theme', 'المظهر'], light: ['Light', 'فاتح'], dark: ['Dark', 'داكن'], style: ['Style', 'الشكل'],
@@ -59,7 +58,7 @@ $('#nmY').textContent = String(all.length);
 const params = new URLSearchParams(location.search);
 let kind = KINDS.includes(params.get('k')) ? params.get('k') : '', view = params.get('v') === 'list' ? 'list' : 'grid';
 try { if (!params.get('v') && sessionStorage.getItem('a7-view') === 'list') view = 'list'; } catch (e) {}
-const F = $('#arcF'), G = $('#arcG'), N = $('#arcN');
+const F = $('#arcF'), G = $('#arcG');
 F.innerHTML = [['', w('everything'), all.length], ...KINDS.map((c) => [c, catName(c), all.filter((p) => (p.cats || []).includes(c)).length])]
   .map(([k, label, n]) => `<button type="button" data-k7="${k}"><span>${esc(label)}</span><small dir="ltr">${n}</small></button>`).join('');
 
@@ -75,7 +74,6 @@ const card = (p, i) => { const x = X(p), u = href(p), y = year(p), k = (x.kind |
 const render = () => {
   const shown = all.filter((p) => !kind || (p.cats || []).includes(kind));
   G.dataset.view = view; G.innerHTML = shown.map(card).join('');
-  N.textContent = w('shown').replace('{n}', shown.length);
   $$('[data-k7]', F).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k7 === kind)));
   $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   /* a cover whose small copy is missing falls back to the full picture, then to the title */

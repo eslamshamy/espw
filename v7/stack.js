@@ -6,9 +6,11 @@
   'use strict';
   const D = document, root = D.documentElement, body = D.body, AR = root.lang === 'ar';
   const msg = D.getElementById('playMsg'), playB = D.getElementById('play'); if (!msg || !playB) return;
-  const T = AR ? { hint: 'الأسهم للتحريك · الأعلى للتدوير · المسافة للإسقاط · Esc للإيقاف', score: 'النقاط', lines: 'صفوف', over: 'امتلأ البئر. P أو انقر للعب مجدداً', keys: ['← → تحريك', '↑ تدوير', '↓ أسرع', 'مسافة: إسقاط', 'Esc: إيقاف'] }
-    : { hint: 'Arrows move · Up turns · Space drops · Esc stops', score: 'Score', lines: 'Lines', over: 'The well is full. P or tap to play again', keys: ['← → move', '↑ turn', '↓ faster', 'Space drops', 'Esc stops'] };
+  const T = AR ? { hint: 'الأسهم للتحريك · الأعلى للتدوير · المسافة للإسقاط · Esc للإيقاف', score: 'النقاط', lines: 'صفوف', over: 'انتهت المحاولات. نبدأ من المستوى 1: P أو انقر', keys: ['← → تحريك', '↑ تدوير', '↓ أسرع', 'مسافة: إسقاط', 'Esc: إيقاف'] }
+    : { hint: 'Arrows move · Up turns · Space drops · Esc stops', score: 'Score', lines: 'Lines', over: 'Out of lives. Back to level 1: P or tap', keys: ['← → move', '↑ turn', '↓ faster', 'Space drops', 'Esc stops'] };
   const snd = (...a) => window.__kSnd && __kSnd(...a), DOTS = () => window.__kDOTS;
+  const LX = (k, n) => String(I18N[AR ? 'ar' : 'en'][k]).replace('{n}', n);   /* the level strings are shared with the other games (i18n.js) */
+  const GOAL = [4, 5, 6];   /* lines to clear in level 1, 2 and 3 */
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
   const lift = (hex, k) => { const m = /^#([0-9a-f]{6})$/i.exec(hex); if (!m) return hex; const n = parseInt(m[1], 16), u = (v) => Math.round(v + (255 - v) * k);
     return `rgb(${u(n >> 16)},${u((n >> 8) & 255)},${u(n & 255)})`; };
@@ -40,7 +42,20 @@
   const bag = () => { const b = [0, 1, 2, 3, 4, 5, 6]; for (let i = b.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const next = () => { if (!G.bag.length) G.bag = bag(); return G.bag.pop(); };
   function spawn() { const k = G.nk; G.nk = next(); G.p = { k, r: 0, x: k === 0 ? 3 : 3, y: k === 0 ? -1 : 0 };
-    if (!free(cellsOf(G.p))) { G.state = 'over'; say(`${T.score} ${G.score} · ${T.over}`); snd(300, .5, .05, 'sawtooth'); setTimeout(() => snd(150, .6, .05, 'sawtooth'), 220); } }
+    if (!free(cellsOf(G.p))) topOut(); }
+  /* the well is full: a life goes and the well empties; with none left, the game starts again from level 1 */
+  function topOut() { const b = G.b; G.lives--; G.p = null; snd(300, .5, .05, 'sawtooth'); setTimeout(() => snd(150, .6, .05, 'sawtooth'), 220);
+    G.grid.forEach((row, y) => row.forEach((k, x) => { if (!k) return; for (let n = 0; n < 5; n++) { const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3;
+      G.fx.push({ x: b.x0 + (x + .5) * b.c, y: b.y0 + (y + .5) * b.c, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, l: 1 }); } }));
+    G.grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(0)); G.lines = 0;
+    if (G.lives > 0) { G.state = 'hit'; setTimeout(() => { if (G && G.state === 'hit') { G.state = 'run'; spawn(); } }, 900); }
+    else { G.state = 'over'; say(`${LX('kLv', G.level)} · ${T.score} ${G.score} · ${T.over}`); } }
+  /* the level's lines are cleared: the dots spell the next line of the story (home5.js, KStory), then a fresh well; after level 3, the end */
+  function levelDone() { G.p = null; G.fx = []; snd(660, .1, .04); setTimeout(() => snd(880, .1, .04), 120); setTimeout(() => snd(1320, .2, .04), 240);
+    if (window.KStory) KStory.set(G.level); else if (DOTS()) DOTS().form(null);
+    if (G.level < 3) { G.state = 'story'; G.wait = 5; } else G.state = 'won'; }
+  function nextLevel() { const g = G; g.level++; body.classList.remove('storying'); g.b = board(); g.grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(0)); g.lines = 0; g.fall = 0; g.t = 0; g.state = 'run'; g.bag = [];
+    g.nk = next(); setTimeout(() => { if (G === g) spawn(); }, 700); DOTS().form(g.b.spots); snd(440, .12, .04); setTimeout(() => snd(660, .14, .04), 140); }
   const move = (dx, dy) => { const cs = cellsOf(G.p, G.p.r, G.p.x + dx, G.p.y + dy); if (!free(cs)) return false; G.p.x += dx; G.p.y += dy; return true; };
   const turn = (d) => { const r = (G.p.r + d + 4) & 3; for (const k of [0, -1, 1, -2, 2]) if (free(cellsOf(G.p, r, G.p.x + k, G.p.y))) { G.p.r = r; G.p.x += k; snd(700, .03, .02, 'triangle'); return; } };
   function lock() {
@@ -51,8 +66,9 @@
       for (const y of full) for (let x = 0; x < COLS; x++) for (let n = 0; n < 9; n++) { const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3;
         G.fx.push({ x: b.x0 + (x + .2 + (n % 3) * .3) * b.c, y: b.y0 + (y + .2 + Math.floor(n / 3) * .3) * b.c, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 2, l: 1 }); }
       G.grid = G.grid.filter((row, y) => !full.includes(y)); while (G.grid.length < ROWS) G.grid.unshift(new Array(COLS).fill(0));
-      G.lines += full.length; G.score += [0, 100, 300, 500, 800][full.length] * G.level; G.level = 1 + Math.floor(G.lines / 10);
+      G.lines += full.length; G.score += ([0, 100, 300, 500, 800][full.length] || 800) * G.level;
       full.forEach((y, i) => setTimeout(() => snd(520 + i * 160, .1, .04), i * 70)); }
+    if (G.lines >= GOAL[G.level - 1]) return levelDone();
     status(); spawn();
   }
   const status = () => say(`${T.score} ${G.score} · ${T.lines} ${G.lines}`);
@@ -63,6 +79,9 @@
     for (let v = 0; v < 3; v++) for (let u = 0; u < 3; u++) g.ctx.fillRect(x + c * .2 + u * gap - s / 2 + s / 2, y + c * .2 + v * gap - s / 2 + s / 2, s, s); g.ctx.globalAlpha = 1; }
   function paint() {
     const g = G, { ctx, b } = g; ctx.clearRect(0, 0, b.W, b.H);
+    if (g.state === 'story' || g.state === 'won') {   /* the dots are spelling the next line: only a caption on the sheet */
+      ctx.globalAlpha = .75; ctx.fillStyle = g.fg; ctx.font = `500 ${Math.round(Math.max(12, b.c * .5))}px ui-monospace, monospace`; ctx.textAlign = 'center';
+      ctx.fillText(g.state === 'won' ? `${LX('kEnd')}` : LX('kLvDone', g.level), b.W / 2, b.H * .8); ctx.globalAlpha = 1; return; }
     const e = Math.min(1, g.t / .8), cols = g.cols;
     /* the inside of the well, faintly lined */
     ctx.globalAlpha = .06 * e; ctx.fillStyle = g.fg; for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) ctx.fillRect(b.x0 + (x + .5) * b.c - .75, b.y0 + (y + .5) * b.c - .75, 1.5, 1.5); ctx.globalAlpha = 1;
@@ -80,9 +99,10 @@
     for (const [x, y] of cellsOf({ k: g.nk, r: 0, x: 0, y: 0 })) block(nb, nx + x * b.c * sc, ny + y * b.c * sc, cols[g.nk], room ? e : .6 * e);
     if (room) { const sy = ny + b.c * 3.2, L = b.c * .42;
       label(T.score, nx, sy, .5, L); label(String(g.score), nx, sy + b.c * .8, 1, b.c * .7);
-      label(T.lines, nx, sy + b.c * 1.9, .5, L); label(String(g.lines), nx, sy + b.c * 2.7, 1, b.c * .7);
-      if (g.state === 'over') { label(T.over, nx, sy + b.c * 4, .9, L); } else T.keys.forEach((k, i) => label(k, nx, b.y0 + (ROWS - T.keys.length + i + .6) * b.c, .45, L)); }
-    else { label(`${g.score}`, b.x0 + (AR ? COLS - 2 : .3) * b.c, b.y0 + b.c * .8, .8, b.c * .6); if (g.state === 'over') label(T.over.split('.')[0], b.x0 + .3 * b.c, b.y0 + ROWS * .45 * b.c, 1, b.c * .55); }
+      label(T.lines, nx, sy + b.c * 1.9, .5, L); label(`${g.lines} / ${GOAL[g.level - 1]}`, nx, sy + b.c * 2.7, 1, b.c * .7);
+      label(LX('kLv', g.level), nx, sy + b.c * 3.9, .8, L * 1.05); label('●'.repeat(g.lives) + '○'.repeat(3 - g.lives), nx, sy + b.c * 4.7, .9, L * 1.2);
+      if (g.state === 'over') { label(T.over, nx, sy + b.c * 6, .9, L); } else T.keys.forEach((k, i) => label(k, nx, b.y0 + (ROWS - T.keys.length + i + .6) * b.c, .45, L)); }
+    else { label(`${g.level}/3 ${'●'.repeat(g.lives)}${'○'.repeat(3 - g.lives)} ${g.score}`, b.x0 + (AR ? COLS - 5 : .3) * b.c, b.y0 + b.c * .8, .8, b.c * .5); if (g.state === 'over') label(T.over.split('.')[0], b.x0 + .3 * b.c, b.y0 + ROWS * .45 * b.c, 1, b.c * .55); }
     g.fx = g.fx.filter((f) => { f.x += f.vx; f.y += f.vy; f.vy += .18; f.l -= .02; if (f.l <= 0) return false; ctx.globalAlpha = f.l; ctx.fillStyle = g.acc; ctx.fillRect(f.x - 1.5, f.y - 1.5, 3, 3); return true; });
     ctx.globalAlpha = 1;
   }
@@ -95,14 +115,15 @@
     cv.className = 'gcv mzcv'; cv.width = b.W * dpr; cv.height = b.H * dpr; body.append(cv); const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     const fg = css('--fg') || '#fff', acc = css('--acc') || '#1034a6';
     G = { b, cv, ctx, fg, acc, cols: [acc, fg, lift(acc, .35), lift(acc, .6), fg, lift(acc, .2), lift(acc, .5)], grid: Array.from({ length: ROWS }, () => new Array(COLS).fill(0)),
-      bag: [], nk: 0, p: null, score: 0, lines: 0, level: 1, fall: 0, t: 0, state: 'run', fx: [], soft: false };
+      bag: [], nk: 0, p: null, score: 0, lines: 0, level: 1, lives: 3, wait: 0, fall: 0, t: 0, state: 'run', fx: [], soft: false };
     G.nk = next(); setTimeout(() => { if (G) spawn(); }, 700);
     body.classList.add('mazing', 'playing', 'stacking'); playB.setAttribute('aria-pressed', 'true'); DOTS().form(b.spots);
     say(T.hint); snd(440, .12, .04); setTimeout(() => snd(660, .14, .04), 140);
     let last = performance.now();
     const loop = (t) => { if (!G) return; const dt = Math.min(.05, (t - last) / 1000); last = t; G.t += dt;
-      if (G.state === 'run' && G.p) { G.fall += dt; const every = G.soft ? .04 : Math.max(.08, .8 * Math.pow(.86, G.level - 1));
+      if (G.state === 'run' && G.p) { G.fall += dt; const every = G.soft ? .04 : Math.max(.08, .8 * Math.pow(.72, G.level - 1));
         while (G.fall >= every) { G.fall -= every; if (!move(0, 1)) { lock(); G.fall = 0; break; } else if (G.soft) G.score++; } }
+      if (G.state === 'story') { G.wait -= dt; if (G.wait <= 0) nextLevel(); }
       paint(); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
   }
@@ -111,7 +132,7 @@
     const t0 = performance.now(), back = (t) => { const k = Math.min(1, (t - t0) / 420); g.cv.style.opacity = String(1 - k);
       if (k < 1) requestAnimationFrame(back); else { g.cv.parentNode && g.cv.parentNode.removeChild(g.cv); body.classList.remove('mazing', 'playing', 'stacking'); } };
     requestAnimationFrame(back);
-    playB.setAttribute('aria-pressed', 'false'); msg.textContent = ''; if (DOTS()) DOTS().form(null);
+    playB.setAttribute('aria-pressed', 'false'); msg.textContent = ''; if (window.KStory) KStory.reset(0); if (DOTS()) DOTS().form(null);
   }
   const say = (t) => { if (msg.textContent !== t) msg.textContent = t; };
   const again = () => { stop(); setTimeout(start, 500); };
@@ -119,14 +140,15 @@
   /* ---------- input ---------- */
   addEventListener('keydown', (e) => { if (!G || e.metaKey || e.ctrlKey || e.altKey) return; const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); stop(); return; }
-    if (G.state === 'over') { if (k === 'p' || k === 'Enter' || k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); again(); } return; }
+    if (G.state === 'story') { if (G.wait < 3.6) { e.preventDefault(); e.stopImmediatePropagation(); G.wait = 0; } return; }   /* read it, then any key goes on */
+    if (G.state === 'over' || G.state === 'won') { if (k === 'p' || k === 'Enter' || k === ' ') { e.preventDefault(); e.stopImmediatePropagation(); again(); } return; }
     if (!G.p) return;
     const L = AR ? 1 : -1, act = { ArrowLeft: () => move(L, 0), a: () => move(L, 0), ArrowRight: () => move(-L, 0), d: () => move(-L, 0), ArrowUp: () => turn(1), w: () => turn(1), x: () => turn(1), z: () => turn(-1),
       ArrowDown: () => { G.soft = true; }, s: () => { G.soft = true; }, ' ': () => drop() }[k];
     if (act) { e.preventDefault(); e.stopImmediatePropagation(); act(); } }, true);
   addEventListener('keyup', (e) => { if (G && (e.key === 'ArrowDown' || e.key.toLowerCase() === 's')) G.soft = false; });
   let sw = null;
-  addEventListener('pointerdown', (e) => { if (!G || e.target.closest('button, a, input')) return; if (G.state === 'over') { again(); return; } sw = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false }; });
+  addEventListener('pointerdown', (e) => { if (!G || e.target.closest('button, a, input')) return; if (G.state === 'story') { if (G.wait < 3.6) G.wait = 0; return; } if (G.state === 'over' || G.state === 'won') { again(); return; } sw = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), moved: false }; });
   addEventListener('pointermove', (e) => { if (!G || !sw || !G.p) return; const step = G.b.c * .9;
     while (e.clientX - sw.x > step) { move(1, 0); sw.x += step; sw.moved = true; } while (sw.x - e.clientX > step) { move(-1, 0); sw.x -= step; sw.moved = true; } }, { passive: true });
   addEventListener('pointerup', (e) => { if (!G || !sw) return; const dy = e.clientY - sw.y0, dx = e.clientX - sw.x0, dt = performance.now() - sw.t;
@@ -135,5 +157,5 @@
   addEventListener('scroll', () => { if (G && scrollY > innerHeight * .1) stop(); }, { passive: true });
   addEventListener('resize', () => { if (G) stop(); });
 
-  window.KStack = { start, stop, on: () => !!G, ok: () => !!DOTS() && innerHeight >= 420 && innerWidth >= 320, state: () => G && { score: G.score, lines: G.lines, state: G.state, k: G.p && G.p.k } };
+  window.KStack = { _t: { done: () => G && levelDone(), g: () => G }, start, stop, on: () => !!G, ok: () => !!DOTS() && innerHeight >= 420 && innerWidth >= 320, state: () => G && { score: G.score, lines: G.lines, state: G.state, k: G.p && G.p.k } };
 })();

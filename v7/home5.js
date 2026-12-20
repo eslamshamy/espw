@@ -21,6 +21,14 @@ const year = (p) => ((X(p).kind || '').match(/\d{4}/) || [''])[0];
 
 /* ---------- words ---------- */
 $$('[data-i18n]').forEach((el) => { const v = T(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
+/* the line under my name: the sentence, then where I design and study; the two places show their logo on hover or focus */
+{ const p = $('.hero-tx > p:not(.pmsg)'); if (p) { p.removeAttribute('data-i18n'); p.textContent = '';
+  const base = AR ? '../' : '', mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  /* a place is a soft chip; on hover or focus its mark rises above it as a coin (after davidtheophine.com's line) */
+  const place = (name, src, cls) => { const w = mk('span', 'hl ' + cls, name); w.tabIndex = 0; const i = document.createElement('img'); i.className = 'hl-coin'; i.src = base + src; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); w.append(i); return w; };
+  const l1 = mk('span', 'sub-l', T('kHeroSub')), l2 = mk('span', 'sub-l');
+  l2.append(mk('span', 'sub-pre', T('kHeroNow') + ' '), place(T('kHeroCo'), 'assets/logos/compredict-mark.png', 'co'), mk('span', 'sub-gap'), mk('span', 'sub-pre', T('kHeroEdu') + ' '), place(T('kHeroUni'), 'assets/logos/anhalt.png', 'uni'));
+  p.append(l1, l2); } }
 $$('[data-i18n-label]').forEach((el) => { const v = T(el.dataset.i18nLabel); if (typeof v === 'string') el.setAttribute('aria-label', v); });
 
 /* ---------- the shelf: projects with a picture first, the rest after ---------- */
@@ -60,7 +68,7 @@ const sizeRing = () => { if (!built) return; cw = innerWidth < 760 ? Math.min(in
 const mod = (n, m) => ((n % m) + m) % m;
 const draw = () => { cam.style.transform = `translateZ(${R}px) translateY(${R * Math.sin(rTilt * Math.PI / 180)}px) rotateX(${-rTilt}deg) rotateY(${rot}deg)`;
   $$('a', cam).forEach((a, i) => { const e = mod(rot - DIR * i * STEP + 180, 360) - 180, ae = Math.abs(e);
-    a.style.visibility = ae < 78 ? 'visible' : 'hidden'; a.style.opacity = ae < 50 ? 1 : Math.max(0, 1 - (ae - 50) / 28); a.tabIndex = ae < STEP * 2.5 && !a.classList.contains('off') ? 0 : -1; });
+    a.style.visibility = ae < 86 ? 'visible' : 'hidden'; a.style.opacity = ae < 66 ? 1 : Math.max(0, 1 - (ae - 66) / 20);   /* solid across the front of the wheel; only the far sides fade */ a.tabIndex = ae < STEP * 2.5 && !a.classList.contains('off') ? 0 : -1; });
   const f = mod(Math.round(DIR * rot / STEP), N);
   if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
 const tick = (t) => { const dt = Math.min(50, t - (last || t)); last = t;
@@ -138,7 +146,7 @@ const hFrame = () => { hRaf = 0; if (!FX || !HL0 || body.dataset.v !== 'work') r
     const th = ((rot - DIR * i * STEP) % 360 + 540) % 360 - 180, tr = th * RAD, at = Math.abs(th);
     /* ring pose */
     const X1 = -R * Math.sin(tr), Y1 = R * Math.sin(T5) * (1 - Math.cos(tr)), Z1 = R * (1 - Math.cos(tr) * Math.cos(T5));
-    const o1 = at < 50 ? 1 : Math.max(0, 1 - (at - 50) / 28);
+    const o1 = at < 66 ? 1 : Math.max(0, 1 - (at - 66) / 20);
     /* wheel pose: the ring's order laid round Guljan's circle, the card tilted along it */
     const ad = 90 + th * (g.astep / STEP), ar = ad * RAD;
     const X0 = g.cx + g.AR * Math.cos(ar) - g.ox, Y0 = g.cy + g.AR * Math.sin(ar) - g.oy, rz = (ad - 90) * .62;
@@ -182,7 +190,7 @@ $('#edu').innerHTML = T('gEduList').map(([w, r, c]) => row(c, r, w)).join('');
 $('#mail').href = 'mailto:' + EMAIL; $('#mail').textContent = EMAIL;
 /* the ID card (after the profile card on noviraj.com): portrait, name, role and place, two counts taken from the data, LinkedIn */
 { const nC = new Set(T('xp').map((x) => String(x[3] || '').split(/[,،]\s*/).pop())).size;
-  $('#idc').innerHTML = `<div class="gc"><div class="gc-in">
+  $('#idc').innerHTML = `<div class="gc"><i class="gc-strap" aria-hidden="true"></i><i class="gc-clip" aria-hidden="true"></i><div class="gc-in"><i class="gc-slot" aria-hidden="true"></i>
     <div class="gc-ph"><img src="assets/portrait-520.webp" srcset="assets/portrait-520.webp 520w, assets/portrait.webp 800w" sizes="300px" alt="" width="520" height="701" decoding="async"></div>
     <div class="gc-who"><h3>${esc(T('name'))}</h3><p class="gc-r">${esc(T('gNowRole'))} · COMPREDICT</p><p class="gc-l"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.6a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.4" r="1.6"/></svg>${esc(T('kIdLoc'))}</p></div>
     <div class="gc-f">${[['5+', 'kSt1'], ['5', 'kSt2'], ['3', 'kSt3'], ['2', 'kSt4']].map(([n, k]) => `<div><b dir="ltr">${n}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
@@ -210,7 +218,7 @@ $('#sbIn').innerHTML =
   grp(G[0][0], ORDER.map(P).filter(Boolean).map((p) => lnk(X(p).title, href(p), year(p))).concat(lnk(T('kAll'), 'work.html', '30'))) +
   grp(G[1][0], ['uiux', 'architecture', 'multimedia', 'installations', 'research', 'coding'].filter((c) => list.some((p) => (p.cats || []).includes(c))).map((c) => `<button type="button" data-cat="${c}"><span>${esc(catName(c))}</span><small>${list.filter((p) => (p.cats || []).includes(c)).length}</small></button>`)) +
   grp(G[2][0], [lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@')]) +
-  grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" data-open="frag"><span>${esc(T('kFrag'))}</span><small>F</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]);
+  grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]);
 $('#sbPg').addEventListener('click', () => { setSb(false); $('#pgTab').click(); });
 const sb = $('#sb'), sbBtn = $('#sbBtn');
 const setSb = (o) => { body.classList.toggle('sb-open', o); sbBtn.setAttribute('aria-expanded', o); if (o) sb.removeAttribute('inert'); else sb.setAttribute('inert', ''); try { localStorage.setItem('k-sb', o ? '1' : '0'); } catch (e) {} };
@@ -238,7 +246,29 @@ const switchLang = () => { const p = location.pathname, h = location.hash;
   try { localStorage.setItem('lang', AR ? 'en' : 'ar'); } catch (e) {}
   if (window.LSW) LSW.nav(!AR, to + h); else location.href = to + h; };
 const top = $('.top'), tt = $('#totop');
-addEventListener('scroll', () => { top.classList.toggle('sc', scrollY > 10); tt.classList.toggle('on', scrollY > innerHeight); }, { passive: true });
+/* the hover light and lean on every button: where the pointer is on it, as CSS variables */
+if (!CALM && matchMedia('(hover: hover) and (pointer: fine)').matches) { const BS = '.hi-btn, .go, .c-btn, .sq, .cats button, .seg button, .tabs a, .gc-li, .st-cta', LEAN = '.hi-btn, .go, .c-btn, .st-cta'; let on = null;
+  document.addEventListener('pointermove', (e) => { const el = e.target.closest && e.target.closest(BS); if (on && on !== el) rest(on); if (!el || el.disabled) { on = null; return; } on = el;
+    const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    if (el.matches(LEAN)) { const k = (v, n) => Math.max(-1, Math.min(1, v / (n / 2))) * 3; el.style.setProperty('--bx', k(e.clientX - (r.left + r.width / 2), r.width).toFixed(2) + 'px'); el.style.setProperty('--by', (k(e.clientY - (r.top + r.height / 2), r.height) * .6).toFixed(2) + 'px'); } }, { passive: true });
+  const rest = (el) => { el.style.removeProperty('--bx'); el.style.removeProperty('--by'); };
+  document.addEventListener('pointerout', (e) => { const el = e.target.closest && e.target.closest(BS); if (el && !el.contains(e.relatedTarget)) rest(el); }); }
+/* a hint under each header button */
+{ const tip = document.createElement('div'); tip.className = 'top-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
+  let cur = null, tm = 0;
+  const label = (el) => el.matches('.av') ? T('kAboutMe') : el.matches('.archv a') ? T('kArchiveTip') : (el.getAttribute('aria-label') || (el.querySelector('span') || el).textContent || '').trim();
+  const hide = () => { clearTimeout(tm); cur = null; tip.classList.remove('on'); };
+  const show = (el) => { const t = label(el); if (!t || el.getAttribute('aria-expanded') === 'true') return; cur = el; tip.textContent = t;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; tip.style.top = (r.bottom + 8 + 34 > innerHeight ? r.top - 8 - tip.offsetHeight : r.bottom + 8) + 'px'; tip.classList.add('on'); };
+  const SEL = '.av, .tabs a, .tr .sq, #sbBtn, .qs-b, .archv a';   /* no hint on Download CV: it says what it does */
+  document.addEventListener('pointerover', (e) => { if (e.pointerType === 'touch') return; const el = e.target.closest(SEL); if (!el || el === cur) return; hide(); tm = setTimeout(() => show(el), 280); });
+  document.addEventListener('pointerout', (e) => { const el = e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) hide(); });
+  document.addEventListener('focusin', (e) => { const el = e.target.closest(SEL); if (el && e.target.matches(':focus-visible')) show(el); });
+  document.addEventListener('focusout', hide); document.addEventListener('click', hide); addEventListener('scroll', hide, { passive: true }); addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); }); }
+{ const bd = document.createElement('div'); bd.className = 'top-bd'; bd.setAttribute('aria-hidden', 'true'); bd.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>'; top.prepend(bd); }
+addEventListener('scroll', () => { top.style.setProperty('--sp', Math.min(1, Math.max(0, scrollY / 140)).toFixed(3));   /* the header's blur grows with the scroll, so it never switches on */
+  top.classList.toggle('sc', scrollY > 10); tt.classList.toggle('on', scrollY > innerHeight); }, { passive: true });
+dispatchEvent(new Event('scroll'));   /* a page reloaded part-way down starts with the right blur */
 tt.addEventListener('click', () => scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }));
 addEventListener('keydown', (e) => {
   if (!lb.hidden) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') show(li + (AR ? -1 : 1)); if (e.key === 'ArrowLeft') show(li + (AR ? 1 : -1)); return; }
@@ -253,7 +283,6 @@ addEventListener('keydown', (e) => {
 /* ---------- interface preferences (Nabil): theme, corner style, tint, sound; kept in localStorage ---------- */
 const PREF = { theme: root.dataset.theme === 'light' ? 'light' : 'dark', style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
-PREF.sky = 'live'; try { const v = localStorage.getItem('k-sky'); if (v === 'still' || v === 'off') PREF.sky = v; } catch (e) {}   /* the sky over the intro (sky.js) */
 const pref = $('#pref'), prefBtn = $('#prefBtn');
 const applyPref = () => {
   if (PREF.theme === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
@@ -262,8 +291,8 @@ const applyPref = () => {
   if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
   $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String(PREF[g.dataset.k] === b.dataset.v))));
   if (PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint)) $('#tintPick').parentElement.setAttribute('aria-pressed', 'true'); else $('#tintPick').parentElement.removeAttribute('aria-pressed');
-  try { localStorage.setItem('k-theme', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); localStorage.setItem('k-sky', PREF.sky); } catch (e) {}
-  root.dataset.sky = PREF.sky; document.dispatchEvent(new CustomEvent('kpref', { detail: PREF })); };
+  try { localStorage.setItem('k-theme', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {}
+  document.dispatchEvent(new CustomEvent('kpref', { detail: PREF })); };
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
   PREF[k] = b.dataset.v; applyPref(); if (k === 'sound' && PREF.sound === 'on') snd(1320, .06, .05); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(); });
@@ -292,6 +321,23 @@ const h1 = $('#h-work'), play = $('#play');
 /* each letter (each word in Arabic, so the script keeps its joins) becomes a brick */
 $$('span, em', h1).forEach((el) => { const parts = AR ? el.textContent.split(/(\s+)/) : [...el.textContent];
   el.innerHTML = parts.map((c) => (/^\s+$/.test(c) ? c : `<i class="ch">${esc(c)}</i>`)).join(''); });
+/* The story: each game has three levels. Clearing one brings the dots back as a new line of the story (taken from the About page), a short
+   paragraph under it, and, in the brick game, those words are the next level's bricks. reset() puts my name and the greeting back. */
+const KStory = (() => {
+  let h1o = null, subo = null, lv = 0, pend = 0;
+  const sub = () => $('.hero-tx > p:not(.pmsg)');
+  const letters = (el) => { const parts = AR ? el.textContent.split(/(\s+)/) : [...el.textContent]; el.innerHTML = parts.map((c) => (/^\s+$/.test(c) ? c : `<i class="ch">${esc(c)}</i>`)).join(''); };
+  const redo = () => requestAnimationFrame(() => { if (window.__kd) window.__kd(); });
+  const putSub = () => { if (!pend) return; clearTimeout(pend); pend = 0; const p = sub(); if (p && subo != null) p.innerHTML = subo; subo = null; };
+  const stash = () => { putSub(); if (h1o != null) return; h1o = h1.innerHTML; const p = sub(); subo = p ? p.innerHTML : null; };
+  const set = (n) => { stash(); const c = T('kStory')[n - 1]; if (!c) return; lv = n;
+    h1.innerHTML = `<span>${esc(c.h[0])}</span> <em>${esc(c.h[1])}</em>`; $$('span, em', h1).forEach(letters); h1.classList.add('story');
+    const p = sub(); if (p) p.textContent = c.p; body.classList.add('storying'); redo(); };
+  const reset = (later = 0) => { if (h1o == null) return; const h = h1o; h1o = null; lv = 0; body.classList.remove('storying');
+    h1.innerHTML = h; h1.classList.remove('story'); redo();
+    if (!later) { const p = sub(); if (p && subo != null) p.innerHTML = subo; subo = null; } else pend = setTimeout(putSub, later); };
+  return { set, reset, stash, level: () => lv }; })();
+window.KStory = KStory;
 /* Play with the site: every piece of the top of the page is a brick, the header's buttons and links, my name (its dots
    burst), the line under it and View work. Some bricks drop a power-up: catch it with the paddle. */
 const G2 = { on: false, raf: 0, bricks: [], balls: [], pad: null, cv: null, ctx: null, left: 0, msgT: 0, caps: [], pw: {}, keys: { l: 0, r: 0 }, t: 0, sub: null };
@@ -306,25 +352,28 @@ for (const k in PW) { if (PW[k].s) PW[k].sp = new Path2D(PW[k].s); if (PW[k].f) 
 const HEART = new Path2D('M10 17s-6.5-4-6.5-8.6A3.6 3.6 0 0 1 10 6.1a3.6 3.6 0 0 1 6.5 2.3C16.5 13 10 17 10 17z');
 const LIVES = 3;
 const pwSay = (k) => { $('#playMsg').textContent = T('kPw_' + k); clearTimeout(G2.msgTo); G2.msgTo = setTimeout(() => { if (G2.on && !G2.msgT) $('#playMsg').textContent = ''; }, 1800); };
-const gBricks = () => {
+const gBricks = (level = 1) => {
   const out = [], sub = $('.hero-tx > p:not(.pmsg)');
-  if (sub && !G2.sub) { G2.sub = sub.innerHTML; const words = sub.textContent.split(/(\s+)/);   /* the line under my name, one brick a word */
+  if (sub) { KStory.stash(); const words = sub.textContent.split(/(\s+)/);   /* the line under my name, one brick a word */
     sub.innerHTML = words.map((w) => (/^\s+$/.test(w) || !w ? w : `<i class="gw">${esc(w)}</i>`)).join(''); }
   const add = (el, dot, i) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height || r.bottom < 0) return;
     out.push({ el, dot, i, x: r.left, y: dot ? r.top + r.height * .18 : r.top, w: r.width, h: dot ? r.height * .7 : r.height, down: false, vx: 0, vy: 0, a: 0, va: 0, dx: 0, dy: 0 }); };
-  $$('.top .tl > *, .top .tabs a, .top .tr > *').forEach((el) => add(el, false));
+  if (level === 1) $$('.top .tl > *, .top .tabs a, .top .tr > *').forEach((el) => add(el, false));   /* the header's own pieces are only bricks in level 1 */
   $$('.ch', h1).forEach((el, i) => add(el, !!DOTS, i));
   $$('.hero-tx .gw').forEach((el) => add(el, false));
-  add($('#goWork'), false);
+  if (level === 1) add($('#goWork'), false);
   out.forEach((br) => { br.el.style.transform = ''; br.el.style.opacity = ''; });
   return out; };
-const gStop = (rebuild = true) => { if (!G2.on) return; G2.on = false; cancelAnimationFrame(G2.raf); body.classList.remove('playing'); G2.cv.remove(); if (DOTS) DOTS.home();
+const gStop = (rebuild = true) => { if (!G2.on) return; G2.on = false; G2.tok = (G2.tok || 0) + 1; G2.msgT = 0; cancelAnimationFrame(G2.raf); body.classList.remove('playing'); G2.cv.remove(); if (DOTS) DOTS.home();
   if (rebuild) G2.bricks.forEach((b) => { b.el.style.transition = 'transform .9s var(--e), opacity .6s'; b.el.style.transform = ''; b.el.style.opacity = ''; b.el.style.pointerEvents = '';
     setTimeout(() => { b.el.style.transition = ''; }, 950); });
-  setTimeout(() => { if (!G2.on && G2.sub != null) { const s = $('.hero-tx > p:not(.pmsg)'); if (s) s.innerHTML = G2.sub; G2.sub = null; } }, 1000);
+  KStory.reset(1000);   /* my name and the greeting come back; the line under it once the word-bricks have flown home */
   G2.pw = {}; G2.caps = []; $('#playMsg').textContent = ''; play.setAttribute('aria-pressed', 'false'); };
 /* out of lives: everything knocked down flies back into place, and the next click starts again with three lives */
-const gOut = () => { G2.out = true; G2.caps = []; $('#playMsg').textContent = T('kOut'); if (DOTS) DOTS.home();
+const gHome = (list) => list.forEach((b) => { if (b.dot) return; b.down = false; b.el.style.transition = 'transform .9s var(--e), opacity .6s'; b.el.style.transform = ''; b.el.style.opacity = ''; b.el.style.pointerEvents = '';
+  setTimeout(() => { b.el.style.transition = ''; }, 950); });
+const gOut = () => { G2.out = true; G2.tok = (G2.tok || 0) + 1; G2.caps = []; $('#playMsg').textContent = T('kOut'); if (DOTS) DOTS.home();
+  if (G2.level > 1) { KStory.reset(); G2.level = 1; gHome(G2.bricks); G2.bricks = gBricks(1); G2.left = G2.bricks.length; return; }   /* back to level 1, with my name */
   G2.bricks.forEach((b) => { if (!b.down) return; b.down = false; b.dx = b.dy = b.a = b.vx = b.vy = b.va = 0;
     if (b.dot) return; b.el.style.transition = 'transform .9s var(--e), opacity .6s'; b.el.style.transform = ''; b.el.style.opacity = ''; b.el.style.pointerEvents = '';
     setTimeout(() => { b.el.style.transition = ''; }, 950); });
@@ -336,7 +385,7 @@ const gStart = () => { if (G2.on || CALM) return;
   G2.on = true; body.classList.add('playing'); play.setAttribute('aria-pressed', 'true'); $('#playMsg').textContent = T('kPlayHint');
   const W = innerWidth, H = innerHeight, cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
   cv.className = 'gcv'; cv.width = W * dpr; cv.height = H * dpr; document.body.append(cv); G2.cv = cv; G2.ctx = cv.getContext('2d'); G2.ctx.scale(dpr, dpr);
-  G2.bricks = gBricks(); G2.left = G2.bricks.length; G2.caps = []; G2.pw = {}; G2.t = 0; G2.lives = LIVES; G2.out = false; G2.hurt = 0;
+  G2.level = 1; G2.bricks = gBricks(1); G2.left = G2.bricks.length; G2.caps = []; G2.pw = {}; G2.t = 0; G2.lives = LIVES; G2.out = false; G2.hurt = 0;
   G2.pad = { x: W / 2, tx: W / 2, v: 0, w0: Math.min(140, W * .32), w: Math.min(140, W * .32), y: H - 70, tilt: 0, sq: 0 };
   G2.balls = [newBall(W / 2, H - 84, 0, 0, true)];
   setTimeout(() => { if (G2.on) G2.balls.forEach((b) => b.stuck && launch(b)); }, 700);
@@ -394,13 +443,19 @@ const gStep = (k) => { const p = G2.pad, W = innerWidth, H = innerHeight; G2.t +
       snd(300, .18, .05, 'triangle'); setTimeout(() => snd(200, .22, .05, 'triangle'), 140);
       const nb = newBall(p.x, p.y - 14, 0, 0, true); G2.balls.push(nb);
       if (G2.lives > 0) { $('#playMsg').textContent = G2.lives === 1 ? T('kLife1') : T('kLives');
-        setTimeout(() => { if (G2.on && nb.stuck && !G2.out) launch(nb); }, 1100); }
+        setTimeout(() => { if (G2.on && nb.stuck && !G2.out && !G2.msgT) launch(nb); }, 1100); }
       else gOut(); } }
   for (const br of G2.bricks) { if (!br.down || br.dot) continue;
     br.vy += .42 * k; br.dx += br.vx * k; br.dy += br.vy * k; br.a += br.va * k;
     br.el.style.transform = `translate(${br.dx}px, ${br.dy}px) rotate(${br.a}deg)`; br.el.style.opacity = Math.max(0, 1 - br.dy / (H * .9)); }
-  if (G2.left === 0 && !G2.msgT) { G2.msgT = 1; G2.balls.forEach((b) => { b.stuck = true; b.off = 0; }); G2.balls.length = 1; G2.caps = []; $('#playMsg').textContent = T('kPlayDone');
-    setTimeout(() => { G2.msgT = 0; gStop(true); $('#playMsg').textContent = ''; }, 3200); } };
+  if (G2.left === 0 && !G2.msgT) { G2.msgT = 1; G2.balls.forEach((b) => { b.stuck = true; b.off = 0; }); G2.balls.length = 1; G2.caps = []; G2.pw = {};
+    const n = G2.level; snd(660, .1, .04); setTimeout(() => snd(880, .1, .04), 120); setTimeout(() => snd(1320, .2, .04), 240);
+    KStory.set(n);   /* the dots come back as the next line of the story */
+    if (n < 3) { $('#playMsg').textContent = T('kLvDone').replace('{n}', n);
+      const tok = G2.tok = (G2.tok || 0) + 1;
+      setTimeout(() => { if (!G2.on || G2.out || G2.tok !== tok) return; G2.level = n + 1; gHome(G2.bricks); G2.bricks = gBricks(G2.level); G2.left = G2.bricks.length; G2.msgT = 0;
+        $('#playMsg').textContent = T('kLv').replace('{n}', G2.level); G2.balls.forEach((b) => { if (b.stuck) launch(b); }); }, 4800); }
+    else { $('#playMsg').textContent = T('kPlayDone'); setTimeout(() => { G2.msgT = 0; gStop(true); $('#playMsg').textContent = ''; }, 8000); } } };
 const gPaint = () => { const c = G2.ctx, p = G2.pad, cs = getComputedStyle(root), fg = cs.getPropertyValue('--fg').trim() || '#fff';
   const tint = cs.getPropertyValue('--tint').trim(), col = tint || fg;
   c.clearRect(0, 0, innerWidth, innerHeight);
@@ -421,7 +476,7 @@ const gPaint = () => { const c = G2.ctx, p = G2.pad, cs = getComputedStyle(root)
   for (let i = 0; i < LIVES; i++) { const on = i < G2.lives, x = AR ? innerWidth - 28 - i * 24 : 20 + i * 24, y = innerHeight - 30, pop = !on && i === G2.lives ? G2.hurt : 0;
     c.save(); c.translate(x + 9, y + 9); c.scale(1 + pop * .6, 1 + pop * .6); c.translate(-9, -9); c.scale(.9, .9);
     c.globalAlpha = on ? 1 : .25 + pop * .5; c.fillStyle = on ? (tint || PW.fire.c) : 'transparent'; c.strokeStyle = on ? (tint || PW.fire.c) : fg; c.lineWidth = 1.6;
-    if (on) c.fill(HEART); c.stroke(HEART); c.restore(); } c.globalAlpha = 1;
+    if (on) c.fill(HEART); c.stroke(HEART); c.restore(); } c.globalAlpha = .7; c.fillStyle = fg; c.font = '500 12px ui-monospace, monospace'; c.textAlign = AR ? 'right' : 'left'; c.fillText(T('kLv').replace('{n}', G2.level), AR ? innerWidth - 28 - LIVES * 24 - 6 : 20 + LIVES * 24 + 6, innerHeight - 16); c.globalAlpha = 1;
   /* balls with a short fading trail; red while on fire */
   for (const b of G2.balls) { const bc = G2.pw.fire ? PW.fire.c : fg;
     for (let i = 0; i < b.trail.length; i += 2) { const t = i / b.trail.length; c.globalAlpha = t * .35; c.fillStyle = bc; c.beginPath(); c.arc(b.trail[i], b.trail[i + 1], b.r * (.4 + t * .5), 0, Math.PI * 2); c.fill(); }
@@ -429,6 +484,7 @@ const gPaint = () => { const c = G2.ctx, p = G2.pad, cs = getComputedStyle(root)
 addEventListener('pointermove', (e) => { if (G2.on) G2.pad.tx = e.clientX; }, { passive: true });
 addEventListener('pointerdown', (e) => { if (!G2.on || e.target.closest('button, a')) return;
   if (G2.out) { setTimeout(gRetry, 0); return; }
+  if (G2.msgT) return;   /* between levels the ball waits */
   G2.balls.forEach((b) => { if (b.stuck) { b.glued = false; launch(b); } }); });
 addEventListener('keyup', (e) => { if (e.key === 'ArrowLeft') G2.keys.l = 0; if (e.key === 'ArrowRight') G2.keys.r = 0; });
 addEventListener('blur', () => { G2.keys.l = G2.keys.r = 0; });
@@ -439,44 +495,21 @@ const playToggle = () => { if (G2.on) return gStop(true); if (window.KMaze && KM
   let n = 0; try { n = (+sessionStorage.getItem('k-game') || 0) % 3; sessionStorage.setItem('k-game', String(n + 1)); } catch (e) { n = (Math.random() * 3) | 0; }
   if (n === 1 && window.KMaze && KMaze.ok()) KMaze.start(); else if (n === 2 && window.KStack && KStack.ok()) KStack.start(); else gStart(); };
 window.__kPlay = playToggle;
+{ const how = $('#playHow'); if (how && AR) how.setAttribute('href', 'ar/work/play-with-the-site/'); }
+/* coming from the article about the games (work/play-with-the-site/): its Play button lands here with the game already starting */
+try { if (sessionStorage.getItem('k-autoplay')) { sessionStorage.removeItem('k-autoplay'); setTimeout(() => { if (!G2.on) playToggle(); }, 2200); } } catch (e) {}
 play.addEventListener('click', (e) => { e.stopPropagation(); playToggle(); });
 window.__kG = G2;   /* test hook, like __kHit */
 
-/* ---------- Fragments (tcosta): every picture scattered in the dark; a lantern you move reveals them ---------- */
-const frag = $('#frag'), fragF = $('#fragF');
-let fragBuilt = false, fRaf = 0, fBack = null;
-const F = { mx: .5, my: .55, tx: .5, ty: .55, idle: true, t0: 0, items: [] };
-const fragBuild = () => { if (fragBuilt) return; fragBuilt = true;
-  let s = 7; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  const pick = WALL.filter((_, i) => i % 2 === 0).slice(0, 44);
-  fragF.innerHTML = pick.map((f) => { const p = owner(f), d = .35 + rnd() * .65, w = Math.round(120 + d * 170);
-    return `<a href="${p ? href(p) : 'work.html'}" data-t="${p ? esc(X(p).title) : ''}" data-d="${d.toFixed(2)}" style="left:${(rnd() * 120 - 10).toFixed(1)}%;top:${(rnd() * 115 - 8).toFixed(1)}%;width:${w}px;--r:${(rnd() * 16 - 8).toFixed(1)}deg"><img src="img/${f}-800.webp" alt="" loading="lazy" decoding="async"></a>`; }).join('');
-  F.items = $$('a', fragF); };
-const fragTick = (t) => { if (frag.hidden) return;
-  if (F.idle) { const k = t / 1000; F.tx = .5 + Math.sin(k * .31) * .3; F.ty = .52 + Math.sin(k * .47 + 1) * .22; }
-  F.mx += (F.tx - F.mx) * .08; F.my += (F.ty - F.my) * .08;
-  frag.style.setProperty('--mx', (F.mx * 100).toFixed(2) + '%'); frag.style.setProperty('--my', (F.my * 100).toFixed(2) + '%');
-  const W = innerWidth, H = innerHeight, lx = F.mx * W, ly = F.my * H; let best = null, bd = 1e9;
-  F.items.forEach((a) => { const d = +a.dataset.d; a.style.transform = `translate(${(.5 - F.mx) * 260 * d}px, ${(.5 - F.my) * 200 * d}px) rotate(var(--r))`; });
-  F.items.forEach((a) => { const r = a.getBoundingClientRect(), dx = r.left + r.width / 2 - lx, dy = r.top + r.height / 2 - ly, dd = dx * dx + dy * dy; if (dd < bd && a.dataset.t) { bd = dd; best = a; } });
-  $('#fragT').textContent = best && bd < 200 * 200 ? best.dataset.t : '';
-  fRaf = requestAnimationFrame(fragTick); };
-const fragOpen = (o) => { if (o === !frag.hidden) return;
-  if (o) { fragBuild(); fBack = document.activeElement; frag.hidden = false; body.style.overflow = 'hidden'; F.idle = true; fRaf = requestAnimationFrame(fragTick); $('#fragX').focus(); snd(300, .4, .05); }
-  else { frag.hidden = true; body.style.overflow = ''; cancelAnimationFrame(fRaf); fBack && fBack.focus && fBack.focus(); } };
-frag.addEventListener('pointermove', (e) => { F.idle = false; F.tx = e.clientX / innerWidth; F.ty = e.clientY / innerHeight; });
-$('#fragX').addEventListener('click', () => fragOpen(false));
-$$('[data-open=frag]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); setSb(false); fragOpen(true); }));
 $$('[data-open=play]').forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); setSb(false); if (body.dataset.v !== 'work') go('work', true); setTimeout(() => { if (!G2.on && !(window.KMaze && KMaze.on())) playToggle(); }, 60); }));
 
-/* ---------- keys (tcosta shows them as small chips): P play, F fragments, , preferences, Esc closes ---------- */
+/* ---------- keys (tcosta shows them as small chips): P play, , preferences, Esc closes ---------- */
 addEventListener('keydown', (e) => {
   if (/input|textarea|select/i.test(document.activeElement.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (e.key === 'Escape') { if (!frag.hidden) fragOpen(false); else if (G2.on) gStop(true); else if (window.KMaze && KMaze.on()) KMaze.stop(); else if (!pref.hidden) { prefOpen(false); prefBtn.focus(); } return; }
-  if (!lb.hidden || !frag.hidden) return;
+  if (e.key === 'Escape') { if (G2.on) gStop(true); else if (window.KMaze && KMaze.on()) KMaze.stop(); else if (!pref.hidden) { prefOpen(false); prefBtn.focus(); } return; }
+  if (!lb.hidden) return;
   const k = e.key.toLowerCase();
   if (k === 'p' && body.dataset.v === 'work') { e.preventDefault(); playToggle(); }
-  if (k === 'f') { e.preventDefault(); fragOpen(true); }
   if (k === ',') { e.preventDefault(); prefOpen(pref.hidden); }
   if (G2.on && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopImmediatePropagation(); G2.keys[e.key === 'ArrowLeft' ? 'l' : 'r'] = 1; }
   if (G2.on && e.key === ' ') { e.preventDefault(); G2.balls.forEach((b) => { if (b.stuck) { b.glued = false; launch(b); } }); }
@@ -539,21 +572,25 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     /* measure the letters where they rest (no scroll lift, no entrance) */
     const tf = heroTx.style.transform; heroTx.style.transform = 'none';
     const chs = $$('.ch', h1), hr = h1.getBoundingClientRect(), pad = 20;
-    const ow = Math.ceil(hr.width + pad * 2), oh = Math.ceil(hr.height + pad * 2), oc = document.createElement('canvas'); oc.width = ow; oc.height = oh;
+    const MB = null;   /* the hero is the name; KMono (mono.js) could draw the monogram here instead */
+    const ow = Math.ceil((MB ? MB.w : hr.width) + pad * 2), oh = Math.ceil((MB ? MB.h : hr.height) + pad * 2), oc = document.createElement('canvas'); oc.width = ow; oc.height = oh;
     const o = oc.getContext('2d'), info = [];
     chs.forEach((el, ci) => { const r = el.getBoundingClientRect(), st = getComputedStyle(el); o.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
       o.fillStyle = '#000'; o.direction = AR ? 'rtl' : 'ltr'; o.textAlign = AR ? 'right' : 'left';
       const m = o.measureText(el.textContent), fa = m.fontBoundingBoxAscent || parseFloat(st.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(st.fontSize) * .2;
       const base = r.top - hr.top + pad + (r.height - (fa + fd)) / 2 + fa;
       o.fillText(el.textContent, (AR ? r.right : r.left) - hr.left + pad, base);
-      info.push({ l: r.left - hr.left + pad, r: r.right - hr.left + pad, t: r.top - hr.top + pad, b: r.bottom - hr.top + pad, em: !!el.closest('em') }); });
+      info.push({ cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, l: r.left - hr.left + pad, r: r.right - hr.left + pad, t: r.top - hr.top + pad, b: r.bottom - hr.top + pad, em: !!el.closest('em') }); });
     heroTx.style.transform = tf;
-    const px = o.getImageData(0, 0, ow, oh).data, offX = hr.left - sr.left - pad, offY = hr.top - sr.top - pad, emTop = Math.min(...info.filter((i) => i.em).map((i) => i.t)), emB = Math.max(...info.filter((i) => i.em).map((i) => i.b));
+    if (MB) { o.clearRect(0, 0, ow, oh); KMono.draw(o, pad, pad, MB.w, MB.h); }
+    const px = o.getImageData(0, 0, ow, oh).data, offX = MB ? hr.left + hr.width / 2 - sr.left - ow / 2 : hr.left - sr.left - pad, offY = MB ? hr.top + hr.height / 2 - sr.top - oh / 2 : hr.top - sr.top - pad, emTop = Math.min(...info.filter((i) => i.em).map((i) => i.t)), emB = Math.max(...info.filter((i) => i.em).map((i) => i.b));
     const old = P; P = [];
     for (let y = 0; y < oh; y += s) for (let x = 0; x < ow; x += s) { if (px[(y * ow + x) * 4 + 3] < 120) continue;
-      let ci = info.findIndex((i) => x >= i.l - 1 && x <= i.r + 1 && y >= i.t && y <= i.b); if (ci < 0) ci = 0;
-      const a = info[ci].em ? mix(.84, .46, (y - emTop) / Math.max(1, emB - emTop)) : 1;
-      const hx = x + offX, hy = y + offY, dx = hx - c0.x, dy = hy - c0.y;
+      let ci = MB ? -1 : info.findIndex((i) => x >= i.l - 1 && x <= i.r + 1 && y >= i.t && y <= i.b);
+      if (MB) { const wx = x + offX + sr.left, wy = y + offY + sr.top; let bd = 1e12; info.forEach((i, k) => { const d = (i.cx - wx) ** 2 + (i.cy - wy) ** 2; if (d < bd) { bd = d; ci = k; } }); }
+      if (ci < 0) ci = 0;
+      const a = !MB && info[ci].em ? mix(.84, .46, (y - emTop) / Math.max(1, emB - emTop)) : 1;
+      const hx = x + offX + (MB ? (Math.random() - .5) * s * .9 : 0), hy = y + offY + (MB ? (Math.random() - .5) * s * .9 : 0), dx = hx - c0.x, dy = hy - c0.y;
       P.push({ hx, hy, a, ci, x: NaN, y: 0, vx: 0, vy: 0, hv: 0, free: false, dl: 0, r0: Math.hypot(dx, dy), a0: Math.atan2(dy, dx), k: Math.random(), j: (Math.random() - .5) * 10 }); }
     /* each dot's place on the halo: the letters fan out from the top of the ring in the direction they already lie, so every dot
        has a short, straight way out (the middle of the name rises to the top, its ends wrap round the sides to the bottom) */
@@ -564,6 +601,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     if (first && FROMV) { first = false;            /* back from the void: the sheet flies the void's dots into the name, then hands them over */
       cv.classList.add('wait'); P.forEach((p) => { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.dl = 0; p.hv = 0; });
       FROMV.fly(P.map((p) => [p.hx + sr.left, p.hy + sr.top]), s * .74, () => cv.classList.remove('wait')); }
+    if (first && root.classList.contains('intro')) first = false;   /* under the opening screen the monogram simply waits, already formed */
     if (first) { first = false;                     /* the opening: dust drifts in from a wide cloud and finds its letter, left to right */
       const t0 = performance.now(), span = Math.max(1, ...P.map((p) => p.hx)) - Math.min(...P.map((p) => p.hx));
       P.forEach((p) => { const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.max(W, 700) * .5; p.x = W / 2 + Math.cos(a) * d; p.y = H * .3 + Math.sin(a) * d * .6;
@@ -597,13 +635,13 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
           if (isNaN(p.x)) { p.x = tx; p.y = ty; }
           if (p.free) { p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy;
             if (p.y > floor) { p.y = floor - Math.random() * 2; p.vy *= -.28; p.vx *= .7; } p.hv = 1; }
-          else if (t < p.dl) { p.vx *= .9; p.vy *= .9; p.x += p.vx + Math.sin(t / 500 + p.k * 9) * .3; p.y += p.vy; }
+          else if (t < p.dl) { p.vx *= .9; p.vy *= .9; p.x += p.vx + Math.sin(t / 500 + p.k * 9) * .12; p.y += p.vy; }
           else { const dx = p.x - lx, dy = p.y - ly, d2 = dx * dx + dy * dy;
             if (mg > .02) { if (d2 < VR * VR) { const dd = Math.sqrt(d2) || 1, f = (1 - dd / VR) * 1.2 * mg * (1 + hp * 2.5); p.vx += -dx / dd * f * .6 + dy / dd * f; p.vy += -dy / dd * f * .6 - dx / dd * f; p.hv = 1; pushed++; } }
-            else if (d2 < Rr * Rr) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / Rr; p.vx += dx / dd * f * f * 4.2; p.vy += dy / dd * f * f * 4.2; p.hv = 1; pushed++; }
-            const hv = p.hv; if (hv) p.hv = hv > .02 ? hv * .972 : 0;
+            else if (d2 < Rr * Rr) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / Rr; p.vx += dx / dd * f * f * 3; p.vy += dy / dd * f * f * 3; p.hv = 1; pushed++; }
+            const hv = p.hv; if (hv) p.hv = hv > .02 ? hv * .96 : 0;
             if (e > .001 && !p.hv && mg < .02 && Math.abs(tx - p.x) + Math.abs(ty - p.y) < 40) { p.x = tx; p.y = ty; p.vx = p.vy = 0; }   /* scrolling: exactly where the scroll puts it, no spring, no wobble */
-            else { const k = (e > .001 ? .05 : .075 - .045 * hv) * (1 - .85 * mg), dmp = .8 + .08 * hv;
+            else { const k = (e > .001 ? .05 : .075 - .02 * hv) * (1 - .85 * mg), dmp = 1.04 / ((1 + Math.sqrt(k)) ** 2);   /* just past critical damping: a dot glides home and stops, it doesn't ring */
               p.vx = (p.vx + (tx - p.x) * k) * dmp; p.vy = (p.vy + (ty - p.y) * k) * dmp; p.x += p.vx; p.y += p.vy; } }
           p.hot = p.hv > .05 && Math.abs(tx - p.x) + Math.abs(ty - p.y) > 2.5; }
         if (!!p.hot !== (pass === 1)) continue;

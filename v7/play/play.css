@@ -1,0 +1,60 @@
+/* "Play with the site", the chapters and demos inside the case-study write-up (play.js draws them into case6.js's article).
+   Everything is scoped to .pgx and uses the page's own tokens (theme, corner style and tint come from the visitor's saved settings). */
+.pgx { --accl: color-mix(in srgb, var(--acc) 70%, #fff); }
+:root[data-theme=light] .pgx { --accl: var(--acc); }
+.pgx h4 { margin: 40px 0 12px; font: 500 1.125rem/1.35 var(--display); letter-spacing: -.01em; color: var(--fg); }
+.pgx h5 { margin: 24px 0 0; font: 500 .6875rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+[lang=ar] .pgx h4 { letter-spacing: 0; line-height: 1.5; } [lang=ar] .pgx h5 { letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+.pgx p.keys { margin-top: 18px; color: var(--mute); }
+.pgx p a, .pgx .credit a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--fg) 40%, transparent); }
+.pgx p a:hover { text-decoration-color: var(--accl); }
+.pgx .quote { margin: 40px 0 8px; font: 600 clamp(1.5rem, 3.4vw, 2.25rem)/1.15 var(--display); letter-spacing: -.025em; color: var(--fg); text-wrap: balance; } [lang=ar] .pgx .quote { letter-spacing: 0; line-height: 1.45; } .pgx .quote span { color: var(--mute); display: block; }
+
+/* the demos */
+.pgx .w { margin: 26px 0 30px; border: 1px solid var(--line); border-radius: calc(22px * var(--rs) + 4px); background: var(--win); overflow: hidden; }
+.pgx .w-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); font: 500 .6875rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+[lang=ar] .pgx .w-h { letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+.pgx .w-b { padding: 18px; } .pgx .w-f { padding: 12px 18px 16px; border-top: 1px solid var(--line); color: var(--mute); font-size: .875rem; line-height: 1.5; }
+.pgx .w canvas { display: block; width: 100%; touch-action: pan-y; }
+.pgx .seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--s1); border: 1px solid var(--line); border-radius: var(--pill); }
+.pgx .seg button, .pgx .btn { font: 500 .8125rem/1 var(--sans); color: var(--mute); padding: 9px 14px; border: 0; border-radius: var(--pill); background: transparent; cursor: pointer; transition: background .2s, color .2s, transform .3s var(--e); }
+.pgx .seg button:hover, .pgx .btn:hover { color: var(--fg); } .pgx .seg button[aria-pressed=true] { background: color-mix(in srgb, var(--acc) 34%, var(--s2)); color: var(--fg); } .pgx .seg button:active, .pgx .btn:active { transform: scale(.96); }
+.pgx .btn { border: 1px solid var(--line); background: var(--s1); color: var(--fg); } .pgx .btn:hover { background: var(--s2); } .pgx .btn[disabled] { opacity: .4; pointer-events: none; }
+.pgx .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pgx .code { font: 400 .8125rem/1.7 var(--mono); color: var(--mute); direction: ltr; text-align: left; padding: 12px 14px; border-radius: calc(10px * var(--rs) + 2px); background: var(--s1); } .pgx .code b { color: var(--fg); font-weight: 500; }
+.pgx .read { display: flex; gap: 26px; flex-wrap: wrap; margin-top: 14px; } .pgx .read div { font: 500 .6875rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); } [lang=ar] .pgx .read div { letter-spacing: 0; text-transform: none; font-size: .8125rem; }
+.pgx .read b { display: block; margin-top: 6px; font: 600 1.5rem/1 var(--display); letter-spacing: -.02em; color: var(--fg); text-transform: none; direction: ltr; unicode-bidi: isolate; }
+.pgx svg.paddle { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; stroke: none; } .pgx .paddle text { font: 500 12px var(--mono); fill: var(--mute); }
+
+.pgx .pu { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.pgx .pu > div { padding: 14px; border: 1px solid var(--line); border-radius: calc(14px * var(--rs) + 3px); background: var(--s1); transition: transform .35s var(--e), border-color .2s; } .pgx .pu > div:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--c) 60%, transparent); }
+.pgx .pu i { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: color-mix(in srgb, var(--c) 18%, transparent); border: 1.5px solid var(--c); margin-bottom: 10px; } .pgx .pu svg { width: 18px; height: 18px; }
+.pgx .pu b { display: block; font: 600 1rem/1.2 var(--display); color: var(--fg); } .pgx .pu small { display: block; margin-top: 4px; color: var(--mute); font-size: .8125rem; line-height: 1.45; } .pgx .pu em { display: block; margin-top: 8px; font: 500 .6875rem/1 var(--mono); color: var(--c); font-style: normal; letter-spacing: .06em; text-transform: uppercase; direction: ltr; }
+[dir=rtl] .pgx .pu em { text-align: right; }
+
+.pgx .ch3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } @media (max-width: 560px) { .pgx .ch3 { grid-template-columns: 1fr; } }
+.pgx .ch3 > div { padding: 16px; border: 1px solid var(--line); border-radius: calc(14px * var(--rs) + 3px); background: var(--s1); }
+.pgx .blk { display: inline-grid; grid-template-columns: repeat(3, 1fr); gap: 3px; width: 34px; margin-bottom: 12px; transition: transform .25s var(--e), opacity .3s; } .pgx .blk s { aspect-ratio: 1; background: var(--c); border-radius: 1px; }
+.pgx .blk.pale s { background: color-mix(in srgb, var(--fg) 35%, transparent); } .pgx .blk.pale s:nth-child(5) { opacity: 0; } .pgx .blk.gone { opacity: 0; transform: scale(.4); }
+.pgx .blk.pale.bl { animation: pgxbl .35s steps(2) infinite; } @keyframes pgxbl { 50% { opacity: .35; } }
+.pgx .ch3 b { display: block; font: 600 1rem/1.2 var(--display); color: var(--fg); } .pgx .ch3 small { display: block; margin-top: 6px; color: var(--mute); font-size: .8125rem; line-height: 1.5; }
+.pgx .fear { height: 6px; border-radius: 3px; background: var(--s2); overflow: hidden; margin-top: 14px; } .pgx .fear i { display: block; height: 100%; width: 0; background: #e9b949; }
+.pgx .chain { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; font: 500 .8125rem/1 var(--mono); direction: ltr; } .pgx .chain span { padding: 6px 10px; border-radius: var(--pill); background: var(--s1); border: 1px solid var(--line); color: var(--mute); } .pgx .chain span.on { color: var(--fg); border-color: #e9b949; }
+
+.pgx .pcs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; } @media (max-width: 560px) { .pgx .pcs { grid-template-columns: repeat(4, 1fr); } }
+.pgx .pc { padding: 10px 6px; border: 1px solid var(--line); border-radius: calc(12px * var(--rs) + 3px); background: var(--s1); cursor: pointer; display: grid; place-items: center; transition: background .2s, transform .3s var(--e); } .pgx .pc:hover { background: var(--s2); } .pgx .pc:active { transform: scale(.94); }
+.pgx .pc svg { width: 100%; max-width: 64px; height: auto; display: block; stroke: none; }
+.pgx .lanes { display: grid; gap: 12px; margin-top: 16px; } .pgx .lane { display: grid; grid-template-columns: 1fr 64px; gap: 14px; align-items: center; } .pgx .lane > div:first-child { font-size: .875rem; color: var(--fg); } .pgx .lane small { display: block; color: var(--mute); font: 500 .75rem/1.4 var(--mono); direction: ltr; text-align: start; }
+[dir=rtl] .pgx .lane small { text-align: right; }
+.pgx .shaft { position: relative; height: 96px; border-inline: 2px solid var(--line); border-bottom: 2px solid var(--line); border-radius: 0 0 4px 4px; overflow: hidden; } .pgx .shaft i { position: absolute; left: 50%; top: 0; width: 16px; height: 16px; margin-left: -8px; background: var(--accl); border-radius: 2px; animation: pgxfall var(--t) steps(6, jump-none) infinite; } @keyframes pgxfall { from { transform: translateY(0); } to { transform: translateY(80px); } }
+@media (prefers-reduced-motion: reduce) { .pgx .shaft i { animation: none; } }
+
+.pgx .hearts { display: flex; gap: 6px; } .pgx .hearts svg { width: 24px; height: 24px; transition: transform .3s var(--e), opacity .3s; fill: #ef6b6b; stroke: #ef6b6b; stroke-width: 1.4; } .pgx .hearts svg.off { fill: none; opacity: .5; transform: scale(.88); }
+.pgx .msg { min-height: 1.5em; margin-top: 12px; color: var(--mute); font-size: .9375rem; } .pgx .stage-p { min-height: 4.2em; margin: 12px 0 0; color: var(--mute); font-size: .9375rem; line-height: 1.55; transition: opacity .4s; }
+
+.pgx .end { margin-top: 44px; padding-top: 26px; border-top: 1px solid var(--line); } .pgx .end .by { font: 600 1.375rem/1.2 var(--display); color: var(--fg); }
+.pgx .credit { margin-top: 22px; color: var(--mute); font-size: .875rem; line-height: 1.6; }
+.pgx .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.pgx .pill { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 22px; border: 1px solid var(--line); border-radius: var(--pill); background: var(--s1); color: var(--fg); font: 500 .9375rem/1 var(--sans); text-decoration: none; cursor: pointer; transition: background .2s, border-color .2s, transform .3s var(--e); }
+.pgx .pill:hover { background: var(--s2); border-color: color-mix(in srgb, var(--fg) 24%, transparent); } .pgx .pill:active { transform: scale(.97); }
+.pgx .pill.go { background: var(--acc); border-color: transparent; color: #fff; } .pgx .pill.go:hover { background: color-mix(in srgb, var(--acc) 82%, #fff); }

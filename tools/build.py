@@ -53,7 +53,6 @@ origin = lambda u: '%s://%s' % (urlparse(u).scheme, urlparse(u).netloc) if u els
 AN = CFG.get('analytics') or None
 SCRIPT_X = ' ' + origin(AN['src']) if AN else ''
 CONNECT_X = ''.join(' ' + o for o in dict.fromkeys(o for o in (origin(CFG.get('formEndpoint', '')), origin((AN or {}).get('connect') or (AN or {}).get('src', ''))) if o))
-if VER in ('v6', 'v7'): CONNECT_X += ' https://api.open-meteo.com https://geocoding-api.open-meteo.com'   # the live sky's weather and city search (v6/sky.js)
 def csp(extra=True):
     return ("default-src 'self'; script-src 'self'%s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'%s; "
             "media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; manifest-src 'self'; worker-src 'self' blob:") % ((SCRIPT_X, CONNECT_X) if extra else ('', ''))
@@ -329,7 +328,7 @@ write('robots.txt', 'User-agent: *\nAllow: /\nDisallow: /404.html\n\nSitemap: %s
 # Old project addresses keep working (Netlify and Cloudflare Pages both read _redirects): the pages were /projects, /projects.html and /projects/<id>/ before they became /work
 write('_redirects', '/projects/ /work 301\n/ar/projects/ /ar/work 301\n/projects.html /work 301\n/ar/projects.html /ar/work 301\n/projects /work 301\n/ar/projects /ar/work 301\n/projects/* /work/:splat 301\n/ar/projects/* /ar/work/:splat 301\n')
 # v6's sky panel may ask for the visitor's location; only from this site
-FA, XFO, GEO = ("'none'", 'DENY', '(self)' if VER in ('v6', 'v7') else '()')
+FA, XFO, GEO = ("'none'", 'DENY', '(self)' if VER == 'v6' else '()')
 write('_headers', f'''# Security and caching headers. Netlify and Cloudflare Pages read this file as it is.
 /*
   Content-Security-Policy: {csp()}; frame-ancestors {FA}; upgrade-insecure-requests

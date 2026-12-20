@@ -96,7 +96,7 @@
 .kg-follow b { flex: 1; font: 500 .6875rem/1 var(--mono, ui-monospace); color: var(--mute, #999); font-weight: 500; }
 .kg-soc { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--s2, #1f1f22); color: var(--fg, #fff); }
 .kg-soc:hover { background: var(--acc, #1034a6); color: #fff; } .kg-soc svg { width: 14px; height: 14px; }
-.kg-launch { position: fixed; right: clamp(22px, 2.6vw, 38px); bottom: 70px; z-index: 80; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--s1, #151517); color: var(--fg, #fff);
+.kg-launch { position: fixed; right: clamp(22px, 2.6vw, 38px); bottom: clamp(22px, 2.6vw, 38px); z-index: 80; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--s1, #151517); color: var(--fg, #fff);
   box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)), 0 10px 30px -12px rgba(0,0,0,.6); cursor: pointer; opacity: 0; visibility: hidden; transform: scale(.4);
   transition: opacity .25s, transform .45s cubic-bezier(.2,.9,.3,1.35), visibility 0s .45s; }
 [dir=rtl] .kg-launch { right: auto; left: clamp(22px, 2.6vw, 38px); }
@@ -114,6 +114,7 @@
 .kg-launch .kg-tip { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 999px; background: var(--fg, #fff); color: var(--bg, #000); font: 500 .75rem/1 var(--sans, system-ui); opacity: 0; pointer-events: none; transition: opacity .2s; }
 [dir=rtl] .kg-launch .kg-tip { right: auto; left: calc(100% + 10px); }
 .kg-launch:hover .kg-tip, .kg-launch:focus-visible .kg-tip { opacity: 1; }
+.kg-tip kbd { margin-inline-start: 6px; padding: 2px 5px; border-radius: 5px; background: color-mix(in srgb, var(--bg, #000) 18%, transparent); font: 500 .6875rem/1 inherit; }
 @keyframes kgwave { 20%, 60% { transform: rotate(18deg); } 40%, 80% { transform: rotate(-10deg); } }
 .kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .kg-say, .kg-panel, .kg-launch { transition: none; } }
@@ -163,7 +164,7 @@
     panel.setAttribute('inert', '');
     D.body.appendChild(panel); fillPanel();
     launcher = D.createElement('button'); launcher.type = 'button'; launcher.className = 'kg-launch'; launcher.setAttribute('aria-label', W.launchL);
-    launcher.innerHTML = `<i class="kg-hand" aria-hidden="true">👋🏼</i><span class="kg-tip" aria-hidden="true">${W.launch}</span>`; launcher.tabIndex = -1; D.body.appendChild(launcher);
+    launcher.innerHTML = `<i class="kg-hand" aria-hidden="true">👋🏼</i><span class="kg-tip" aria-hidden="true">${W.launch} <kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl '}K</kbd></span>`; launcher.tabIndex = -1; D.body.appendChild(launcher);
 
     panel.addEventListener('click', (e) => { const b = e.target.closest('[data-act]');
       if (b) { if (b.dataset.act === 'min') { setPanel(false); store.set(K_TIPS, '0'); hitBody.focus({ preventScroll: true }); } else closeGuide(); return; }
@@ -227,9 +228,9 @@
     add(AR ? 'السيرة الذاتية (PDF)' : 'CV (PDF)', W.sec, ['cv', 'resume', 'résumé', 'download', 'السيره الذاتيه', 'السيره', 'سيره', 'تحميل'], sendTo('.top .dl-cv', W.getCv));
     add(AR ? 'قل مرحباً: نموذج التواصل' : 'Say hello: contact form', W.sec, ['contact', 'say hello', 'hello', 'form', 'قل مرحبا', 'مرحبا', 'email', 'mail', 'write', 'hire', 'reach', 'message', 'تواصل', 'بريد', 'راسل', 'راسلني', 'ايميل'], () => { const b = q$('#hiBtn'); if (b && onScreen(b)) seek(b, W.go); else if (b) b.click(); else { say(W.mailIt, 1400); location.href = 'mailto:' + EMAIL; } });
     add('LinkedIn', W.sec, ['linkedin', 'linked in', 'social', 'لينكدان', 'لينكد ان'], () => { say(W.liIt, 1400); window.open('https://linkedin.com/in/eslamshamy', '_blank', 'noopener'); });
-    add(AR ? 'شظايا' : 'Fragments', W.sec, ['fragments', 'photos', 'pictures', 'images', 'gallery', 'lantern', 'شظايا', 'صور', 'الصور'], sendTo('.top [data-open="frag"]'));
     add(AR ? 'لمحات' : 'Highlights', W.sec, ['highlights', 'reel', 'showreel', 'لمحات'], sendTo('#reel', null, 'shelf'));
     add(AR ? 'العب بالموقع' : 'Play with the site', W.sec, ['play', 'game', 'fun', 'breakout', 'العب', 'لعبه'], sendTo('#play', null, 'top'));
+    add(AR ? 'كيف تعمل ألعاب الموقع' : 'How the games work', W.sec, ['how', 'games', 'game', 'play', 'levels', 'lives', 'breakout', 'maze', 'stack', 'article', 'making of', 'العاب', 'لعبه', 'كيف', 'مقال'], sendTo('#playHow', null, 'top'));
     add(AR ? 'القبو: الملعب والاستوديو' : 'The basement: rooms, toys and arcade', W.sec, ['basement', 'playground', 'studio', 'toys', 'games', '3310', 'flat', 'pocket', 'arcade', 'crit night', 'downstairs', 'hatch', 'trapdoor', 'قبو', 'القبو', 'ملعب', 'استوديو', 'العاب', 'تحت'], () => { const h = q$('#hatch'); if (h && onScreen(h)) seek(h, W.go); else { say(W.go, 900); setTimeout(() => { location.href = 'basement/' + (AR ? '?l=ar' : ''); }, REDUCE ? 0 : 500); } });
     add(AR ? 'الإعدادات' : 'Settings', W.sec, ['settings', 'preferences', 'theme', 'dark', 'light', 'dark mode', 'light mode', 'night', 'mode', 'style', 'glass', 'square', 'rounded', 'tint', 'colour', 'color', 'sound', 'language', 'arabic', 'english', 'الاعدادات', 'التفضيلات', 'المظهر', 'فاتح', 'داكن', 'اللغه', 'الصوت', 'اللون'], sendTo('#prefBtn'));
     if (typeof CATS !== 'undefined') Object.keys(CATS).forEach((k) => { if (!q$(`#cats button[data-k="${k}"]`)) return;
@@ -830,6 +831,8 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
   /* ---------- start: the round "i" button settles into the corner; he only appears when it's clicked ---------- */
   function init() { build(); setTimeout(() => { setLauncher(true); launcher.classList.add('hint'); }, 900); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
+  /* Cmd+K (Ctrl+K elsewhere) wakes the guide: he comes back if he is away, and his panel opens if he is here */
+  addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); window.KGuide.open(); } }, true);
   window.KGuide = { open: () => { if (ready && !away) setPanel(true); else bringBack(); }, close: closeGuide, active: () => ready && !away && !leaving, find: (q) => find(q) };   /* find: the top bar's search (topsearch.js) uses the same index */
   void K_CLOSED;
 })();

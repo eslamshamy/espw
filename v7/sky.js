@@ -21,7 +21,18 @@
       wx: { 0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog', 51: 'Drizzle', 56: 'Freezing drizzle', 61: 'Rain', 66: 'Freezing rain', 71: 'Snow', 77: 'Snow grains', 80: 'Showers', 85: 'Snow showers', 95: 'Thunderstorm' } };
   /* weather codes (WMO) to a word and a kind of sky */
   const wxWord = (c) => { const k = Object.keys(T.wx).map(Number).filter((n) => n <= c).pop(); return T.wx[k == null ? 0 : k]; };
-  const mode = () => (CALM && root.dataset.sky !== 'off' ? 'still' : root.dataset.sky || 'live');
+  /* The fallback: the sky is a bonus, never a cost. On a weak device, a slow or data-saving connection, no WebGL, an atmosphere that does not
+     load in time, a weather call that does not answer, or a sky that cannot keep 20 frames a second, every weather feature switches off
+     (the sky, the sun and moon, the chip, the weather button and its panel) and the page is the normal design. It is remembered for the
+     visit (sessionStorage), so moving between pages does not try again. ?sky=force skips the checks, for testing. */
+  const FORCE = /[?&]sky=force\b/.test(location.search);
+  let FAIL = ''; try { FAIL = FORCE ? '' : sessionStorage.getItem('k-skyfail') || ''; } catch (e) {}
+  if (!FAIL && !FORCE) { const c = navigator.connection || {};
+    if (c.saveData || /^(slow-2g|2g|3g)$/.test(c.effectiveType || '')) FAIL = 'net';
+    else if ((navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2) FAIL = 'weak';
+    else { try { const t = D.createElement('canvas'), g = t.getContext('webgl2') || t.getContext('webgl'); if (!g) FAIL = 'gl'; else { const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } } catch (e) { FAIL = 'gl'; } } }
+  if (FAIL) root.dataset.skyFail = FAIL;
+  const mode = () => (FAIL ? 'off' : CALM && root.dataset.sky !== 'off' ? 'still' : root.dataset.sky || 'live');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k;
 
   const { palette, hx, mixC, rgb, lum, wxKind } = window.KSkyCore, sky = (ms) => window.KSkyCore.sky(ms, LAT, LON);   /* skycore.js */
@@ -64,9 +75,22 @@
   function atmStart() { if (ATM || !window.KAtmosphere || mode() === 'off') return;
     try { ATM = new window.KAtmosphere(acv, { time: new Date(Date.now() + off * 6e4), location: { latitude: LAT, longitude: LON }, weather: atmWx(), camera: CAM, fps: 30, quality: 'balanced',
       lens: { flare: .3, vignette: 0, droplets: 0 }, respectReducedMotion: true,
-      onReady: (ok) => { atmOK = ok; root.classList.toggle('atmo', ok); if (ok && mode() === 'still') ATM.stop(); go(); } });
+      onReady: (ok) => { if (!ok) return fail('gl'); atmOK = ok; root.classList.toggle('atmo', ok); if (mode() === 'still') ATM.stop(); else watchFps(); go(); } });
       atmW = JSON.stringify(atmWx()); } catch (e) { ATM = null; atmOK = false; } }
   D.addEventListener('katmo', () => atmStart());
+  D.addEventListener('katmo-fail', () => fail('load'));
+  function fail(why) { if (FAIL) return; FAIL = why; try { sessionStorage.setItem('k-skyfail', why); } catch (e) {} root.dataset.skyFail = why;
+    if (ATM) { try { ATM.dispose({ loseContext: true }); } catch (e) {} ATM = null; } atmOK = false; root.classList.remove('atmo', 'sky-on', 'sky-top'); apply(); }
+  /* the frame rate: after the first second (shader compile), two two-second windows under 20 fps in a row and the sky steps aside */
+  function watchFps() { if (FORCE || FAIL) return; let f = 0, t0 = 0, slow = 0, warm = 1;
+    const tick = (t) => { if (FAIL || mode() !== 'live') return; if (D.hidden) { t0 = 0; f = 0; return setTimeout(() => requestAnimationFrame(tick), 800); }
+      if (!t0) { t0 = t; f = 0; } else { f++; const dt = t - t0, need = warm ? 1200 : 2000;
+        if (dt >= need) { const fps = f / dt * 1e3; t0 = 0; if (warm) warm = 0; else { slow = fps < 20 ? slow + 1 : 0; if (slow >= 2) return fail('slow'); if (++watchN > 8) return; } } }
+      requestAnimationFrame(tick); };
+    requestAnimationFrame(tick); }
+  let watchN = 0;
+  /* the atmosphere and the weather must show up in time, or the page stays as it is */
+  setTimeout(() => { if (!FAIL && !FORCE && mode() !== 'off' && !atmOK) fail('late'); }, 12000);
 
   function read() { const cs = getComputedStyle(root), a = cs.getPropertyValue('--acc').trim() || '#1034a6'; const m = /^#([0-9a-f]{6})$/i.exec(a);
     return { light: root.dataset.theme === 'light', acc: m ? hx(a) : [16, 52, 166], bg: (cs.getPropertyValue('--win').trim() || '#0b0b0c') }; }
@@ -180,12 +204,12 @@
     fog: '<path d="M4 9h16M3 13h18M6 17h12"/>', storm: '<path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 7.2 4 4 0 0 0 7 15z"/><path d="M12 14l-2 4h4l-2 4"/>' };
   const icon = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
   const iconNow = () => { const k = WX ? wxKind(WX.code) : 'clear', day = S ? S.sun.alt > -3 : true; return k === 'clear' ? (day ? 'sun' : 'moon') : k; };
-  let wxT = 0;
+  let wxT = 0, wxEver = false;
   async function weather(force) {
     const id = ++wxT; if (!WX) wxSay(T.wait);
-    try { const o = await window.KSkyCore.weather(LOC, force); if (id !== wxT) return; WX = o.w;
+    try { const o = await Promise.race([window.KSkyCore.weather(LOC, force), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 8000))]); if (id !== wxT) return; WX = o.w; wxEver = true;
       if (o.tz && o.tz !== LOC.tz) { LOC.tz = o.tz; zone(); keep(); }
-      wxDone(); } catch (e) { if (id === wxT) { WX = null; wxSay(T.nowx); go(); } } }
+      wxDone(); } catch (e) { if (id === wxT) { WX = null; wxSay(T.nowx); go(); if (!wxEver && !FORCE) fail('wx'); } } }
   const wxDone = () => { wxSay(`${wxWord(WX.code)} · ${Math.round(WX.temp)}°C · ${T.wind} ${Math.round(WX.wind)} km/h`); go(); };
   const keep = () => { try { if (LOC === HOME) localStorage.removeItem('k-skyloc'); else localStorage.setItem('k-skyloc', JSON.stringify(LOC)); } catch (e) {} };
   const place = (l) => { LOC = l; LAT = l.lat; LON = l.lon; if (ATM) ATM.jump({ location: { latitude: l.lat, longitude: l.lon }, time: new Date() }); zone(); keep(); WX = null; offT = off = 0; orb.setAttribute('aria-label', T.orbL(l.name)); if (panel) { pCity.textContent = l.name; pCtry.textContent = l.ctry || ''; } weather(); go(); };
@@ -260,7 +284,7 @@
   D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !panel.hidden) { e.stopPropagation(); openP(false); skyB.focus(); } }, true);
   wxSay(''); skyB.innerHTML = icon('sun');
   size(); apply();
-  setTimeout(() => weather(), 900);
+  setTimeout(() => { if (mode() !== 'off') weather(); }, 900);
   if (window.KAtmosphere) atmStart();
   setInterval(() => { if (!D.hidden && mode() !== 'off') weather(true); }, 20 * 6e4);
 

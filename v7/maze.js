@@ -7,9 +7,10 @@
   const D = document, root = D.documentElement, body = D.body, AR = root.lang === 'ar';
   const btn = D.getElementById('goWork'), dot = btn && btn.querySelector('i'), msg = D.getElementById('playMsg'), playB = D.getElementById('play');
   if (!btn || !dot || !msg) return;
-  const T = AR ? { hint: 'الأسهم أو اسحب للحركة · كُل كل النقاط · Esc للإيقاف', score: 'النقاط', win: 'نظّفت اللوحة! P للعب مجدداً', over: 'أُمسكت. P أو انقر للمحاولة مجدداً', ready: 'استعد…' }
-    : { hint: 'Arrow keys or swipe · eat every crumb · Esc stops', score: 'Score', win: 'Board cleared! P to play again', over: 'Caught. P or tap to try again', ready: 'Ready…' };
+  const T = AR ? { hint: 'الأسهم أو اسحب للحركة · كُل كل النقاط · Esc للإيقاف', score: 'النقاط', win: 'نظّفت اللوحة! P للعب مجدداً', over: 'انتهت المحاولات. نبدأ من المستوى 1: P أو انقر', ready: 'استعد…' }
+    : { hint: 'Arrow keys or swipe · eat every crumb · Esc stops', score: 'Score', win: 'Board cleared! P to play again', over: 'Out of lives. Back to level 1: P or tap', ready: 'Ready…' };
   const snd = (...a) => window.__kSnd && __kSnd(...a), DOTS = () => window.__kDOTS;
+  const LX = (k, n) => String(I18N[AR ? 'ar' : 'en'][k]).replace('{n}', n);   /* the level strings are shared with the other games (i18n.js) */
   const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];   /* right, down, left, up */
   const KEY = { ArrowRight: 0, d: 0, ArrowDown: 1, s: 1, ArrowLeft: 2, a: 2, ArrowUp: 3, w: 3 };
 
@@ -92,9 +93,9 @@
     const b = board(), cv = D.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1);
     cv.className = 'gcv mzcv'; cv.width = b.W * dpr; cv.height = b.H * dpr; body.append(cv); const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
     const r0 = dot.getBoundingClientRect();
-    G = { b, cv, ctx, dpr, score: 0, lives: 3, fear: 0, t: 0, chain: 0, state: 'intro', wait: 0, p: null, cs: [], fx: [], from: { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, r: r0.width / 2 }, k: 0 };
+    G = { b, cv, ctx, dpr, level: 1, score: 0, lives: 3, fear: 0, t: 0, chain: 0, state: 'intro', wait: 0, p: null, cs: [], fx: [], from: { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, r: r0.width / 2 }, k: 0 };
     body.classList.add('mazing', 'playing'); playB.setAttribute('aria-pressed', 'true'); DOTS().form(b.spots);
-    say(T.hint); round(); snd(440, .12, .04); setTimeout(() => snd(660, .14, .04), 140);
+    say(T.hint); round(); snd(440, .12, .04);   /* level 1 of 3: three lives for all of them */ setTimeout(() => snd(660, .14, .04), 140);
     let last = performance.now();
     const loop = (t) => { if (!G) return; const dt = Math.min(.05, (t - last) / 1000); last = t; step(dt); paint(); raf = requestAnimationFrame(loop); };
     raf = requestAnimationFrame(loop);
@@ -116,6 +117,7 @@
   }
   function step(dt) {
     G.t += dt; G.fx = G.fx.filter((f) => (f.l -= dt) > 0);
+    if (G.state === 'story') { G.wait -= dt; if (G.wait <= 0) nextLevel(); return; }
     if (G.state === 'intro' || G.state === 'ready') { G.wait -= dt; if (G.wait <= 0) { G.state = 'run'; say(score()); } return; }
     if (G.state !== 'run') return;
     const p = G.p; advance(p, dt, pickP); if (p.t < 1 || p.d >= 0) p.mouth += dt * 14;
@@ -131,11 +133,16 @@
       else return lose(); }
     say(score());
   }
-  const score = () => `${T.score} ${G.score} · ${'●'.repeat(G.lives)}${'○'.repeat(3 - G.lives)}`;
+  const score = () => `${LX('kLv', G.level)} · ${T.score} ${G.score} · ${'●'.repeat(G.lives)}${'○'.repeat(3 - G.lives)}`;
   function lose() { G.lives--; G.state = 'hit'; snd(300, .5, .05, 'sawtooth'); setTimeout(() => snd(150, .6, .05, 'sawtooth'), 220);
     setTimeout(() => { if (!G) return; if (G.lives <= 0) { G.state = 'over'; say(`${score()} · ${T.over}`); } else { round(); } }, 1300); }
-  function win() { G.state = 'won'; say(`${score()} · ${T.win}`); snd(660, .1, .04); setTimeout(() => snd(880, .1, .04), 120); setTimeout(() => snd(1320, .2, .04), 240);
-    if (DOTS()) DOTS().form(null); }   /* the board is clear: the walls fly back and spell the name again */
+  /* a level cleared: the walls fly back as the next line of the story (home5.js, KStory), then a new board; after level 3, the end */
+  function win() { snd(660, .1, .04); setTimeout(() => snd(880, .1, .04), 120); setTimeout(() => snd(1320, .2, .04), 240);
+    if (window.KStory) KStory.set(G.level); else if (DOTS()) DOTS().form(null);
+    if (G.level < 3) { G.state = 'story'; G.wait = 5; say(`${LX('kLvDone', G.level)}`); } else { G.state = 'won'; say(`${score()} · ${LX('kEnd')}`); } }
+  function nextLevel() { const g = G; g.level++; body.classList.remove('storying'); g.b = board(); g.fear = 0; g.chain = 0; g.t = 0; g.state = 'intro';
+    const r0 = dot.getBoundingClientRect(); g.from = { x: r0.left + r0.width / 2, y: r0.top + r0.height / 2, r: r0.width / 2 };
+    DOTS().form(g.b.spots); round(); snd(440, .12, .04); setTimeout(() => snd(660, .14, .04), 140); }
   function stop() {
     if (!G) return; const g = G; cancelAnimationFrame(raf);
     /* the circle rolls back into its button, then the board fades */
@@ -144,7 +151,7 @@
       paintBoard(g, 1 - k); disc(g, x + (g.from.x - x) * e, y + (g.from.y - y) * e, g.b.c * .62 + (g.from.r - g.b.c * .62) * e, 0, 0);
       if (k < 1) requestAnimationFrame(back); else { g.cv.remove(); body.classList.remove('mazing', 'playing'); } };
     requestAnimationFrame(back);
-    G = null; playB.setAttribute('aria-pressed', 'false'); msg.textContent = ''; if (DOTS()) DOTS().form(null);
+    G = null; playB.setAttribute('aria-pressed', 'false'); msg.textContent = ''; if (window.KStory) KStory.reset(0); if (DOTS()) DOTS().form(null);
   }
   const say = (t) => { if (msg.textContent !== t) msg.textContent = t; };
 
@@ -174,6 +181,7 @@
   }
   function paint() {
     const g = G, { ctx, b } = g; ctx.clearRect(0, 0, b.W, b.H);
+    if (g.state === 'story' || g.state === 'won') return;   /* the dots are spelling the next line: nothing else on the sheet */
     const intro = g.state === 'intro' ? Math.min(1, (1.5 - Math.max(0, g.wait)) / .7) : 1, e = 1 - Math.pow(1 - intro, 3);
     paintBoard(g, e);
     const x = cx(g.p), y = cy(g.p), r = b.c * .62;
@@ -186,10 +194,11 @@
   }
 
   /* ---------- input ---------- */
-  addEventListener('keydown', (e) => { if (!G) return; const d = KEY[e.key] ?? KEY[e.key.toLowerCase()];
+  addEventListener('keydown', (e) => { if (!G) return; if (G.state === 'story' && G.wait < 3.6) { G.wait = 0; }   /* read it, then any key goes on */
+    const d = KEY[e.key] ?? KEY[e.key.toLowerCase()];
     if (d !== undefined && !e.metaKey && !e.ctrlKey) { e.preventDefault(); e.stopImmediatePropagation(); if (G.state === 'over' || G.state === 'won') return; G.p.want = d; } }, true);
   let sw = null;
-  addEventListener('pointerdown', (e) => { if (!G || e.target.closest('button, a, input')) return; if (G.state === 'over' || G.state === 'won') { const s = G.state; stop(); if (s) setTimeout(start, 500); return; } sw = { x: e.clientX, y: e.clientY }; });
+  addEventListener('pointerdown', (e) => { if (!G || e.target.closest('button, a, input')) return; if (G.state === 'story' && G.wait < 3.6) { G.wait = 0; return; } if (G.state === 'over' || G.state === 'won') { const s = G.state; stop(); if (s) setTimeout(start, 500); return; } sw = { x: e.clientX, y: e.clientY }; });
   addEventListener('pointermove', (e) => { if (!G || !sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.hypot(dx, dy) < 22) return;
     G.p.want = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3); sw = { x: e.clientX, y: e.clientY }; }, { passive: true });
   addEventListener('pointerup', () => { sw = null; });
@@ -197,7 +206,7 @@
   addEventListener('scroll', () => { if (G && scrollY > innerHeight * .1) stop(); }, { passive: true });
   addEventListener('resize', () => { if (G) stop(); });
 
-  window.KMaze = { start, stop, on: () => !!G, ok: () => !!DOTS() && innerWidth >= 340,
+  window.KMaze = { _t: { win: () => G && win(), g: () => G }, start, stop, on: () => !!G, ok: () => !!DOTS() && innerWidth >= 340,
     /* where the circle is, for the dots it brushes past (home5.js) */
     push: () => (G && G.p && G.state === 'run' ? { x: cx(G.p), y: cy(G.p), r: G.b.c * .95 } : { x: -1e4, y: -1e4, r: 1 }) };
 })();

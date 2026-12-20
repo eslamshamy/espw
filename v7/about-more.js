@@ -15,7 +15,7 @@
 
   /* headings */
   $('#resH').innerHTML = T('resH');
-  $('#outH').textContent = T('phH'); $('#outS').textContent = T('phCam');
+ 
 
   /* ---- my philosophy and stages of work: the same ideas as on the old About page (rings that turn one step at a time as you scroll, a card for
      each principle with a story behind it; a rising line of stages with a pin for each), drawn to fit the letter's column in the site's own surfaces and tint ---- */
@@ -56,21 +56,18 @@
   addEventListener('scroll', phTick, { passive: true }); addEventListener('resize', phTick);
   if (window.ResizeObserver) new ResizeObserver(phTick).observe($('#phStage')); phTick();
 
-  /* stages: a rising line, a pin for each stage, and the stage you point at written out under it */
-  const W = 612, H = 268, sx = (W - 48) / 901, sy = (H - 44) / 340, CX = (x) => { const v = 24 + (x - 279) * sx; return AR ? W - v : v; }, CY = (y) => 20 + (y - 130) * sy;
-  const pk = STX.map((x, i) => [CX(x), CY(STY[i] + 90)]), x0 = CX(279), x1 = CX(1180), base = CY(470);
-  let d = `M${x0.toFixed(1)} ${base.toFixed(1)} L${pk[0][0].toFixed(1)} ${pk[0][1].toFixed(1)}`;
-  for (let i = 0; i < pk.length - 1; i++) { const m = (pk[i][0] + pk[i + 1][0]) / 2, v = Math.max(pk[i][1], pk[i + 1][1]) + 38 * sy; d += ` L${m.toFixed(1)} ${v.toFixed(1)} L${pk[i + 1][0].toFixed(1)} ${pk[i + 1][1].toFixed(1)}`; }
-  d += ` L${x1.toFixed(1)} ${(pk[pk.length - 1][1] + 40 * sy).toFixed(1)}`;
-  const grid = [279, 342, 405, 471, 535, 600, 662, 728, 791, 856, 919, 985, 1050, 1114, 1180].map((g) => `<line x1="${CX(g).toFixed(1)}" x2="${CX(g).toFixed(1)}" y1="${CY(100).toFixed(1)}" y2="${base.toFixed(1)}"/>`).join('');
+  /* stages: seven steps down a track, numbered 1 to 7. The step you open shows what happens there; the line fills down to it. */
   $('#wsI').textContent = T('wsIntro'); $('#wsH').textContent = T('wsH'); $('#wsCta').textContent = T('wsCta');
-  $('#stChart').innerHTML = `<svg class="st-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="stg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gl)" stop-opacity=".3"/><stop offset="1" stop-color="var(--gl)" stop-opacity="0"/></linearGradient><filter id="stbl" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="12"/></filter></defs>
-    <g class="st-grid">${grid}</g><ellipse class="st-blob" cx="${CX(550).toFixed(1)}" cy="${(base - 8).toFixed(1)}" rx="64" ry="12" filter="url(#stbl)"/><ellipse class="st-blob" cx="${CX(910).toFixed(1)}" cy="${(base - 22).toFixed(1)}" rx="50" ry="18" filter="url(#stbl)"/>
-    <path d="${d} L${x1.toFixed(1)} ${base.toFixed(1)}Z" fill="url(#stg1)"/><path d="${d}" class="edge" pathLength="1"/></svg>
-    ${ST.map((x, i) => `<button type="button" class="sg${i ? '' : ' on'}" data-i="${i}" style="inset-inline-start:${(CX(STX[i]) / W * 100).toFixed(2)}%;top:${(CY(STY[i]) / H * 100).toFixed(2)}%;--i:${i};--len:${(((pk[i][1] - CY(STY[i])) / H) * 100).toFixed(2)}%" aria-label="${esc(x[0])}. ${esc(x[1])}"><i class="ln"></i><b class="dt"></b><span class="pl" dir="ltr">${esc(x[0])}</span></button>`).join('')}`;
-  const card = $('#stCard'), pins = $$('#stChart .sg'), say = (i) => { pins.forEach((p, k) => p.classList.toggle('on', k === i)); card.innerHTML = `<b dir="auto">${esc(ST[i][0])}. ${esc(ST[i][1])}</b><p>${esc(ST[i][2])}</p>`; };
-  say(0); pins.forEach((p, i) => { p.addEventListener('pointerenter', () => say(i)); p.addEventListener('focus', () => say(i)); p.addEventListener('click', () => say(i)); });
+  const stg = $('#stChart'), pad2 = (n) => String(n).padStart(2, '0');
+  stg.innerHTML = `<ol class="stp">${ST.map((x, i) => `<li class="stp-i${i ? '' : ' on'}" data-i="${i}" style="--i:${i}">
+      <button type="button" class="stp-b" aria-expanded="${i ? 'false' : 'true'}" aria-controls="stp${i}"><span class="stp-n" dir="ltr">${i + 1}</span><span class="stp-t" dir="auto">${esc(x[1])}</span><span class="stp-k" dir="ltr">${pad2(i + 1)} / ${pad2(ST.length)}</span></button>
+      <div class="stp-d" id="stp${i}" role="region"><div><p>${esc(x[2])}</p></div></div></li>`).join('')}</ol>`;
+  const rows = $$('.stp-i', stg), open = (n) => rows.forEach((r, k) => { r.classList.toggle('on', k === n); r.classList.toggle('done', k < n); r.querySelector('.stp-b').setAttribute('aria-expanded', String(k === n)); });
+  rows.forEach((r, i) => { const b = r.querySelector('.stp-b'); b.addEventListener('click', () => open(i));
+    b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d || !rows[i + d]) return; e.preventDefault(); rows[i + d].querySelector('.stp-b').focus(); open(i + d); }); });
   reveal($('#stChart'));
+  /* the sign-off at the end: its email link is the address from the contact section, and it comes in as it is reached (this lived in life.js, which went with Life right now) */
+  { const m = document.getElementById('mail'), e = document.getElementById('snMail'); if (m && e) e.href = m.href; const sn = document.getElementById('sign'); if (sn) reveal(sn); }
 
   /* a story from practice, and the photo viewer, share one overlay */
   let sm = null, back = null;
@@ -98,18 +95,4 @@
     $$('li.open', ul).forEach((o) => { o.classList.remove('open'); o.firstElementChild.setAttribute('aria-expanded', 'false'); });
     li.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }));
 
-  /* ---- outside the studio ---- */
-  const PHOTOS = [
-    { place: ['Place one', 'المكان الأول'], files: [], n: 7 },
-    { place: ['Place two', 'المكان الثاني'], files: [], n: 5 },
-    { place: ['Place three', 'المكان الثالث'], files: [], n: 8 }];
-  $('#phs').innerHTML = PHOTOS.map((g, gi) => `<div class="phg abm-rv"><div class="phr">${(g.files.length ? g.files : Array.from({ length: g.n })).map((f, i) => f
-      ? `<button type="button" class="th" data-g="${gi}" data-i="${i}" aria-label="${esc(g.place[X])} ${i + 1}"><img src="assets/photos/${esc(f)}" alt="${esc(g.place[X])}" loading="lazy" decoding="async"></button>`
-      : `<span class="th empty" aria-hidden="true" style="--d:${(i * 7 + gi * 3) % 11}"></span>`).join('')}</div>${g.files.length ? `<span class="mono pl">${esc(g.place[X])}</span>` : ''}</div>`).join('');
-  $$('#phs .phg').forEach(reveal);
-  const shot = (g, i) => { const f = PHOTOS[g].files, k = (i + f.length) % f.length;
-    modal(`<figure class="abm-ph"><img src="assets/photos/${esc(f[k])}" alt="${esc(PHOTOS[g].place[X])}"><figcaption class="mono">${esc(PHOTOS[g].place[X])} · ${k + 1} / ${f.length}</figcaption></figure>
-      <button type="button" class="abm-n abm-pv" aria-label="${AR ? 'التالي' : 'Previous'}">‹</button><button type="button" class="abm-n abm-nx" aria-label="${AR ? 'السابق' : 'Next'}">›</button>`, 'photo');
-    $('.abm-pv', sm).addEventListener('click', (e) => { e.stopPropagation(); shot(g, k - 1); }); $('.abm-nx', sm).addEventListener('click', (e) => { e.stopPropagation(); shot(g, k + 1); }); };
-  $$('#phs .th[data-g]').forEach((b) => b.addEventListener('click', () => shot(+b.dataset.g, +b.dataset.i)));
 })();

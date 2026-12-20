@@ -3,13 +3,13 @@
    that open full size, and "back to top" once you are reading. Same tokens as the home page (home5.css). */
 :root { --bg: #0c0d0f; --win: #101113; --s1: #18191c; --s2: #212226; --fg: #f2f0eb; --mute: #a7a49d; --dim: #908d86; --line: rgba(255, 255, 255, .09);
   --card: #efeeea; --pad: clamp(18px, 5.4vw, 78px); --e: cubic-bezier(.22, 1, .36, 1);
-  --sans: Archivo, 'Helvetica Neue', Arial, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace; color-scheme: dark;
+  --sans: 'Readex Pro', system-ui, sans-serif; --mono: 'Readex Pro', system-ui, sans-serif; --display: Archivo, 'Readex Pro', system-ui, sans-serif; color-scheme: dark;
   --rs: 1; --pill: 999px; --acc: #1034a6; }
 :root[data-style=square] { --rs: .28; --pill: 7px; }
 :root[data-style=glass] { --rs: 1.75; }
 :root[data-tint] { --acc: var(--tint); }
 :root[data-theme=light] { --bg: #e7e4dd; --win: #f5f3ef; --s1: #ece9e3; --s2: #e2ded6; --fg: #141416; --mute: #55524c; --dim: #5e5b55; --line: rgba(0, 0, 0, .09); --card: #e4e4e2; color-scheme: light; }
-[lang=ar] { --sans: 'Readex Pro', Archivo, sans-serif; }
+[lang=ar] { --sans: 'Readex Pro', sans-serif; --display: 'Readex Pro', sans-serif; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-behavior: smooth; }
@@ -275,3 +275,7 @@ kbd { display: inline-block; min-width: 22px; padding: 3px 6px; border-radius: c
 
 /* v7: the contents links get a taller hit area (24px or more) without moving the text */
 .ix nav a { padding-block: 3px; }
+
+/* type: Archivo for the big lines, Readex Pro for the rest, in English and Arabic */
+h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; }
+[lang=ar] h1, [lang=ar] h2 { font-weight: 600; letter-spacing: 0; }
