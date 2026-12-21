@@ -1,20 +1,20 @@
 /* ---------- search in the top bar (topsearch.js): the magnifier stretches into a field, a tray unfolds under it ---------- */
 .mid { display: flex; align-items: center; gap: 4px; }
 .qs { position: relative; display: flex; margin-inline-start: 6px; padding-inline-start: 10px; }
-.qs::before { content: ''; position: absolute; inset-inline-start: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--line); transition: opacity .3s; }
+.qs::before { content: ''; position: absolute; inset-inline-start: 0; top: 50%; width: 1px; height: 18px; margin-top: -9px; background: var(--line); transition: opacity var(--t1); }
 .qs-f { position: relative; display: flex; align-items: center; width: 38px; height: 38px; border-radius: var(--pill); overflow: hidden; background: transparent;
-  transition: width .55s var(--e), background .3s, box-shadow .3s; }
-.qs-b { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--pill); color: var(--mute); transition: color .2s, background .2s; }
+  transition: width var(--t2) var(--e), background var(--t1), box-shadow var(--t1); }
+.qs-b { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--pill); color: var(--mute); transition: color var(--t1), background var(--t1); }
 .qs-b:hover { color: var(--fg); background: var(--s1); }
-.qs-b svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform .45s var(--e); transform-origin: 43% 43%; }
+.qs-b svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; transition: transform var(--t2) var(--e); transform-origin: 43% 43%; }
 .qs-b:hover svg { transform: rotate(-14deg) scale(1.06); }
 .qs-b:active svg { transform: scale(.86); }
 .qs input { flex: 1; min-width: 0; height: 30px; margin-inline-end: 4px; padding: 0 12px; border: 0; border-radius: calc(var(--pill) / 1.3); background: var(--win); color: var(--fg);
-  font: inherit; font-size: .9375rem; caret-color: var(--acc); outline: 0; opacity: 0; transform: translateX(-10px); transition: opacity .25s, transform .45s var(--e); }
+  font: inherit; font-size: .9375rem; caret-color: var(--acc); outline: 0; opacity: 0; transform: translateX(-10px); transition: opacity var(--t1), transform var(--t2) var(--e); }
 [dir=rtl] .qs input { transform: translateX(10px); }
 .qs input::placeholder { color: var(--dim); } .qs input::-webkit-search-cancel-button { display: none; }
 .qs input:focus-visible { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--acc) 60%, transparent); }
-.qs-x { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-inline-end: 4px; border-radius: var(--pill); color: var(--mute); opacity: 0; transform: rotate(-90deg) scale(.6); transition: opacity .25s, transform .45s var(--e), color .2s, background .2s; }
+.qs-x { flex: none; display: grid; place-items: center; width: 30px; height: 30px; margin-inline-end: 4px; border-radius: var(--pill); color: var(--mute); opacity: 0; transform: rotate(-90deg) scale(.6); transition: opacity var(--t1), transform var(--t2) var(--e), color var(--t1), background var(--t1); }
 .qs-x:hover { color: var(--fg); background: var(--s2); }
 .qs-x svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 .qs.on .qs-f { width: var(--qw, 340px); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
@@ -27,14 +27,14 @@
 /* the tray: unfolds from the pill's top edge */
 .qs-drop { position: absolute; top: calc(100% + 8px); inset-inline-start: 10px; width: var(--qw, 340px); max-height: min(60vh, 420px); overflow: auto; padding: 8px; border-radius: calc(16px * var(--rs));
   background: var(--s1); box-shadow: inset 0 0 0 1px var(--line), 0 24px 60px -22px rgba(0, 0, 0, .55);
-  clip-path: inset(0 0 100% 0 round calc(16px * var(--rs))); opacity: 0; visibility: hidden; transition: clip-path .4s var(--e), opacity .2s, visibility 0s .4s; }
-.qs.on .qs-drop { clip-path: inset(0 0 0 0 round calc(16px * var(--rs))); opacity: 1; visibility: visible; transition: clip-path .5s var(--e) .16s, opacity .2s .16s, visibility 0s; }
+  clip-path: inset(0 0 100% 0 round calc(16px * var(--rs))); opacity: 0; visibility: hidden; transition: clip-path var(--t2) var(--e), opacity var(--t1), visibility 0s .4s; }
+.qs.on .qs-drop { clip-path: inset(0 0 0 0 round calc(16px * var(--rs))); opacity: 1; visibility: visible; transition: clip-path var(--t2) var(--e) .16s, opacity var(--t1) .16s, visibility 0s; }
 .qs-h { margin: 4px 8px 8px; font: 500 .6875rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 [lang=ar] .qs-h { font: 500 .75rem/1 'Readex Pro', sans-serif; letter-spacing: 0; }
 .qs-l { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .qs-l li { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: var(--pill); background: var(--s2); color: var(--fg); font-size: .875rem; cursor: pointer;
-  transition: background .2s, color .2s, transform .3s var(--e); }
-.qs-l li i { font-style: normal; color: var(--dim); transition: transform .35s var(--e), color .2s; }
+  transition: background var(--t1), color var(--t1), transform var(--t1) var(--e); }
+.qs-l li i { font-style: normal; color: var(--dim); transition: transform var(--t2) var(--e), color var(--t1); }
 .qs-l li[aria-selected=true], .qs-l li:hover { background: color-mix(in srgb, var(--acc) 22%, var(--s2)); }
 .qs-l li[aria-selected=true] i, .qs-l li:hover i { color: var(--fg); transform: translateX(3px); }
 [dir=rtl] .qs-l li[aria-selected=true] i, [dir=rtl] .qs-l li:hover i { transform: translateX(-3px); }
@@ -60,7 +60,7 @@
   .qs { --qw: calc(100vw - 186px); margin-inline-start: 2px; padding-inline-start: 6px; }
   .qs-drop { position: fixed; top: 64px; inset-inline: 12px; width: auto; }
   body.qs-open .mid { justify-self: stretch; justify-content: flex-end; }
-  .mid .tabs { transition: max-width .5s var(--e), opacity .3s; max-width: 200px; overflow: hidden; }
+  .mid .tabs { transition: max-width var(--t2) var(--e), opacity var(--t1); max-width: 200px; overflow: hidden; }
   body.qs-open .mid .tabs { max-width: 0; opacity: 0; }
   body.qs-open .qs { --qw: calc(100vw - 186px); padding-inline-start: 0; margin: 0; }
 }
@@ -81,13 +81,13 @@
 .ka .m { transform-box: view-box; }
 :has(> .ka) { transform: none !important; }   /* the arrow moves on its own now; the old nudge of its holder would double it */
 @media (prefers-reduced-motion: no-preference) {
-  :is(a, button, [role=option], .wl-r):is(:hover, :focus-visible) .ka .m, [aria-selected=true] .ka .m { animation: ka-through .55s cubic-bezier(.5, 0, .2, 1); }
-  :is(a, button):is(:hover, :focus-visible) .ka.ka-dl .m { animation: ka-drop .55s cubic-bezier(.5, 0, .2, 1); }
+  :is(a, button, [role=option], .wl-r):is(:hover, :focus-visible) .ka .m, [aria-selected=true] .ka .m { animation: ka-through .55s var(--e2); }
+  :is(a, button):is(:hover, :focus-visible) .ka.ka-dl .m { animation: ka-drop .55s var(--e2); }
 }
 @keyframes ka-through { 0% { translate: 0 0; } 42% { translate: calc(var(--dx) * 15px) calc(var(--dy) * 15px); } 42.01% { translate: calc(var(--dx) * -15px) calc(var(--dy) * -15px); } 100% { translate: 0 0; } }
 @keyframes ka-drop { 0% { translate: 0 0; } 42% { translate: 0 12px; } 42.01% { translate: 0 -12px; } 100% { translate: 0 0; } }
 
 /* v7: a quiet confirmation after an action (copy email) */
-.qs-toast { position: fixed; left: 50%; bottom: 28px; z-index: 300; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: .875rem; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1); }
+.qs-toast { position: fixed; left: 50%; bottom: 28px; z-index: 300; margin: 0; padding: 10px 16px; border-radius: 999px; background: var(--fg); color: var(--bg); font-size: .875rem; transform: translate(-50%, 12px); opacity: 0; pointer-events: none; transition: opacity var(--t1), transform var(--t2) var(--e); }
 .qs-toast.on { opacity: 1; transform: translate(-50%, 0); }
 @media (prefers-reduced-motion: reduce) { .qs-toast { transition: none; } }

@@ -16,6 +16,6 @@ function render() { const l = L();
   box.innerHTML = `<h3 class="lab" id="skH">${esc(H[l])}</h3>
     <ul class="sk" role="list">${S.map((s, i) => `<li class="sk-i" style="--i:${i}" tabindex="0"><svg viewBox="0 0 24 24" aria-hidden="true">${s[1].replace(/<(\w+) /g, '<$1 pathLength="1" ')}</svg><span class="sk-n" dir="ltr">${String(i + 1).padStart(2, '0')}</span><b dir="auto">${esc(s[0][l])}</b></li>`).join('')}</ul>`;
   const ul = box.querySelector('.sk'); if (CALM) return ul.classList.add('in');
-  new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { ul.classList.add('in'); ob.disconnect(); } }, { threshold: .25 }).observe(ul); }
+  KM.see(ul, () => ul.classList.add('in'), .25); }
 render(); document.addEventListener('langchange', render);
 })();

@@ -20,6 +20,5 @@ sec.innerHTML = `<div class="vo-grid">
 contact.before(sec);
 
 /* the heading and the notes rise when they come into view */
-const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -18% 0px' });
-io.observe(sec.querySelector('.vo-h')); sec.querySelectorAll('.vo-n').forEach((n) => io.observe(n));
+[sec.querySelector('.vo-h'), ...sec.querySelectorAll('.vo-n')].forEach((n) => KM.see(n, () => n.classList.add('in'), .12));
 })();

@@ -1,7 +1,7 @@
 /* shortlist.js: the star, the sidebar block, the badge and the toast. Tokens are the home page's, so theme, corner style and tint follow the visitor's settings. */
 .sv { position: absolute; z-index: 3; top: 10px; inset-inline-end: 10px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
-  background: rgba(12, 12, 16, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transform: scale(.85); transition: opacity .25s, transform .35s var(--e), background .2s, color .2s; }
-.sv svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; transition: fill .2s; }
+  background: rgba(12, 12, 16, .5); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transform: scale(.85); transition: opacity var(--t1), transform var(--t2) var(--e), background var(--t1), color var(--t1); }
+.sv svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; transition: fill var(--t1); }
 .track li { position: relative; }
 .track li:hover .sv, .track li:focus-within .sv, .sv[aria-pressed=true] { opacity: 1; transform: none; }
 .sv:hover { background: rgba(12, 12, 16, .75); } .sv:active { transform: scale(.9); }
@@ -36,15 +36,15 @@
 /* the star in a project page's bar */
 .svb svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; } .svb[aria-pressed=true] { color: var(--acc); } .svb[aria-pressed=true] svg { fill: currentColor; } .svb[hidden] { display: none; }
 /* toast */
-.sl-toast { position: fixed; z-index: 500; left: 50%; bottom: 26px; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 18px; border-radius: var(--pill); background: var(--fg); color: var(--bg); font-size: .875rem; transform: translate(-50%, 24px); opacity: 0; pointer-events: none; transition: opacity .3s, transform .45s var(--e); }
+.sl-toast { position: fixed; z-index: 500; left: 50%; bottom: 26px; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 18px; border-radius: var(--pill); background: var(--fg); color: var(--bg); font-size: .875rem; transform: translate(-50%, 24px); opacity: 0; pointer-events: none; transition: opacity var(--t1), transform var(--t2) var(--e); }
 .sl-toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .sl-toast button { padding: 6px 12px; border-radius: var(--pill); background: color-mix(in srgb, var(--bg) 18%, transparent); color: inherit; font: 500 .8125rem/1 var(--sans); } .sl-toast button:hover { background: color-mix(in srgb, var(--bg) 30%, transparent); }
-@media (prefers-reduced-motion: reduce) { .sv, .sl-toast { transition: opacity .2s; } .sl-badge.pop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .sv, .sl-toast { transition: opacity var(--t1); } .sl-badge.pop { animation: none; } }
 .track .sv { top: auto; bottom: 10px; }   /* on a grid picture the star sits at the bottom corner */
 /* the star rides with its picture: the same lean and lift the card has (home5.js sets --rx, --ry on the li; --lz comes from the hover) */
 .shelf[data-mode=grid] .track li:hover, .shelf[data-mode=grid] .track li:focus-within { --lz: 30px; }
-.shelf[data-mode=grid] .track .sv { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)) scale(.85); transition: opacity .25s, transform .45s var(--e), background .2s, color .2s; }
+.shelf[data-mode=grid] .track .sv { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)) scale(.85); transition: opacity var(--t1), transform var(--t2) var(--e), background var(--t1), color var(--t1); }
 .shelf[data-mode=grid] .track li:hover .sv, .shelf[data-mode=grid] .track li:focus-within .sv, .shelf[data-mode=grid] .track .sv[aria-pressed=true] { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)); }
 .shelf[data-mode=grid] .track .sv:active { transform: scale(.9); }
 @media (prefers-reduced-motion: reduce) { .shelf[data-mode=grid] .track .sv, .shelf[data-mode=grid] .track li:hover .sv { transform: none; } }
-.shelf[data-mode=grid] .track li { transition: --lz .45s var(--e); }
+.shelf[data-mode=grid] .track li { transition: --lz var(--t2) var(--e); }

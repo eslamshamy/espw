@@ -43,7 +43,9 @@
       cm.classList.add('done'); clearTimeout(back); back = setTimeout(() => { cm.classList.remove('done'); tip.textContent = T('fCopyTip'); }, 1800); }); }
   const clk = sec && sec.querySelector('.clk');
   if (clk) { const f = new Intl.DateTimeFormat(AR ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Berlin' });
-    const tick = () => { clk.textContent = f.format(new Date()); }; tick(); setInterval(tick, 1000); }
+    const tick = () => { clk.textContent = f.format(new Date()); }; tick(); setInterval(tick, 1000);
+    const tz = sec.querySelector('.ct-tz'), z = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', timeZoneName: 'short' }).formatToParts(new Date()).find((p) => p.type === 'timeZoneName');
+    if (tz && z) tz.textContent = z.value; }   /* CET in winter, CEST in summer */
   const made = D.querySelector('.c-foot [data-i18n-html]'); if (made && T(made.dataset.i18nHtml)) made.innerHTML = T(made.dataset.i18nHtml);   /* our own string, with its one link */
   const top = D.querySelector('.c-foot .c-top'); if (top) top.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   /* the top bar's Say hello: from About it switches to the work page first, then glides down and puts you in the first field */
@@ -52,10 +54,10 @@
     const go = () => { const y = sec.getBoundingClientRect().top + scrollY - 40; scrollTo({ top: y, behavior: calm ? 'auto' : 'smooth' });
       setTimeout(() => form.name.focus({ preventScroll: true }), calm ? 0 : 900); };
     if (D.body.dataset.v !== 'work') { const t = D.querySelector('.top .tabs a[data-tab="work"]'); if (t) t.click(); setTimeout(go, 400); } else go(); });
-  /* the greeting rises word by word when the section comes into view */
+  /* the greeting rises line by line when the section comes into view */
   const h = sec && sec.querySelector('.c-head');
-  if (h) { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `${i === 2 ? '<br>' : i ? ' ' : ''}<span class="w" style="--i:${i}">${w}</span>`).join('');   /* two lines: the first two words, then the rest */
-    new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { sec.classList.add('in'); o.disconnect(); } }, { threshold: .25 }).observe(sec); }
+  if (h) { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `${i === 2 ? '<br>' : i ? ' ' : ''}<span class="w" style="--i:${i < 2 ? 0 : 1}">${w}</span>`).join('');   /* two lines: the first two words, then the rest */
+    KM.see(sec, () => sec.classList.add('in'), .25); }
   /* at the contact section or the footer (which every view has) the floating back-to-top and the shelf controls step aside */
   if (sec) { let inC = false, inF = false; const set = () => D.body.classList.toggle('atc', inC || inF);
     new IntersectionObserver((en) => { inC = en[0].isIntersecting; set(); }, { rootMargin: '0px 0px -30% 0px' }).observe(sec);

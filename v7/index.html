@@ -16,10 +16,11 @@
 <style>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
 <link rel="stylesheet" href="fonts.css?v=1">
 <link rel="stylesheet" href="home5.css?v=1">
+<link rel="stylesheet" href="motion.css?v=1">
 <link rel="stylesheet" href="topsearch.css?v=1">
+<link rel="stylesheet" href="bar.css?v=1">
 <link rel="stylesheet" href="shortlist.css?v=1">
 <link rel="stylesheet" href="recruiter.css?v=1">
-<link rel="stylesheet" href="mnav.css?v=1">
 <link rel="alternate" hreflang="en" href="https://www.eslamshamy.com/">
 <link rel="alternate" hreflang="ar" href="https://www.eslamshamy.com/ar/">
 <link rel="alternate" hreflang="x-default" href="https://www.eslamshamy.com/">
@@ -94,7 +95,7 @@
     <div class="hero" id="hero">
       <div class="stage" id="stage">
         <div class="hero-tx" id="heroTx">
-          <h1 id="h-work"><span data-i18n="gHi">Hi, I’m</span> <em data-i18n="gName">Eslam</em></h1>
+          <h1 id="h-work"><em data-i18n="gName">Eslam El-Shamy</em></h1>
           <p data-i18n="kHeroSub"></p>
           <a class="go" href="#shelf" id="goWork"><span data-i18n="gView">Work</span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></svg></i></a>
           <button type="button" class="play" id="play" aria-pressed="false"><kbd>P</kbd><span data-i18n="kPlay">Play with the site</span></button>
@@ -140,21 +141,16 @@
     </section>
     <section class="abx" id="fit" aria-labelledby="fitH"></section>
     <section class="abx" id="imsg" aria-labelledby="imH"></section>
-    <div class="sign" id="sign">
-      <p class="sn-note" data-i18n="kSignNote"></p>
-      <nav class="sn-links" data-i18n-label="kSignLinks">
-        <a href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener" class="sn-in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path class="p1" pathLength="1" d="M8 10.5V16"/><circle class="p2" cx="8" cy="7.6" r=".4"/><path class="p3" pathLength="1" d="M12 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M12 10.5V16"/></svg><span>LinkedIn</span></a>
-        <a href="#" id="snMail" class="sn-em"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="3"/><path class="p1" d="m4 7.5 8 5.5 8-5.5"/></svg><span data-i18n="kSignMail">Email</span></a>
-        <a href="https://doi.org/10.25673/124351" target="_blank" rel="noopener" class="sn-th"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path class="p1" d="M9 12h6M9 15h6M9 18h3.5"/></svg><span data-i18n="fThesis">Thesis</span></a>
-        <a href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf" class="sn-cv"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p1" d="M12 4v11M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg><span data-i18n="kCV">CV</span></a>
-      </nav>
-    </div>
     <div class="floor" id="floor">
-      <a class="hatch" id="hatch" href="basement/" aria-label="Under the floor: the pocket room, the studio, the toys and an arcade">
-        <span class="h-well" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="h-lid" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
+      <a class="hatch" id="hatch" href="basement/" data-i18n-label="kBaseL" aria-label="Basement. A pocket room, a studio, toys and an arcade, one floor below.">
+        <span class="b-spill" aria-hidden="true"></span>
+        <svg class="b-door" id="bDoor" viewBox="0 0 240 220" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs><clipPath id="bdC"><path d="M32 220V108a88 88 0 0 1 176 0V220Z"/></clipPath><radialGradient id="bdG" cx=".5" cy=".5" r=".62"><stop class="g0" offset="0"/><stop class="g1" offset=".45"/><stop class="g2" offset="1"/></radialGradient></defs>
+          <g clip-path="url(#bdC)"><rect class="b-in" width="240" height="220"/><rect class="b-gl" width="240" height="220" fill="url(#bdG)"/><g style="--n:0"><path class="b-ri" d="M38.9 207.3H201.1L196.9 198.9H43.1Z"/><path class="b-tr" d="M32.0 220.0H208.0L201.1 206.9H38.9Z"/><path class="b-ed" d="M38.9 206.9H201.1"/></g><g style="--n:1"><path class="b-ri" d="M49.3 187.4H190.7L186.9 179.8H53.1Z"/><path class="b-tr" d="M43.1 198.9H196.9L190.7 187.0H49.3Z"/><path class="b-ed" d="M49.3 187.0H190.7"/></g><g style="--n:2"><path class="b-ri" d="M58.6 169.6H181.4L178.0 162.8H62.0Z"/><path class="b-tr" d="M53.1 179.8H186.9L181.4 169.2H58.6Z"/><path class="b-ed" d="M58.6 169.2H181.4"/></g><g style="--n:3"><path class="b-ri" d="M66.8 154.0H173.2L170.2 148.0H69.8Z"/><path class="b-tr" d="M62.0 162.8H178.0L173.2 153.6H66.8Z"/><path class="b-ed" d="M66.8 153.6H173.2"/></g><g style="--n:4"><path class="b-ri" d="M73.8 140.7H166.2L163.7 135.6H76.3Z"/><path class="b-tr" d="M69.8 148.0H170.2L166.2 140.3H73.8Z"/><path class="b-ed" d="M73.8 140.3H166.2"/></g><g style="--n:5"><path class="b-ri" d="M79.4 130.0H160.6L158.6 125.9H81.4Z"/><path class="b-tr" d="M76.3 135.6H163.7L160.6 129.6H79.4Z"/><path class="b-ed" d="M79.4 129.6H160.6"/></g><g style="--n:6"><path class="b-ri" d="M83.6 122.0H156.4L155.0 119.0H85.0Z"/><path class="b-tr" d="M81.4 125.9H158.6L156.4 121.6H83.6Z"/><path class="b-ed" d="M83.6 121.6H156.4"/></g><g style="--n:7"><path class="b-ri" d="M86.0 117.6H154.0L153.4 116.0H86.6Z"/><path class="b-tr" d="M85.0 119.0H155.0L154.0 117.2H86.0Z"/><path class="b-ed" d="M86.0 117.2H154.0"/></g></g>
+          <path class="b-fr" d="M32 220V108a88 88 0 0 1 176 0V220"/>
+        </svg>
+        <span class="b-tx"><b><span data-i18n="pg">Basement</span><span class="b-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span></b><span class="b-s" data-i18n="kBaseS">A pocket room, a studio, toys and an arcade, one floor below.</span></span>
       </a>
-      <p class="h-note" aria-hidden="true"><b>Basement</b> · mind the step</p>
     </div>
   </section>
   <!-- CONTACT (after the v3 site): at the end of both views -->
@@ -185,7 +181,7 @@
       <div class="c-side">
         <p class="c-or" data-i18n="direct">Or write directly</p>
         <button type="button" class="c-mail" id="cmail" dir="ltr" data-cursor=""><span class="c-addr"></span><small class="c-tip" aria-hidden="true"></small></button>
-        <p class="c-or"><span data-i18n="germany">Germany</span> · <span class="clk" dir="ltr">00:00</span></p>
+        <p class="c-time" dir="ltr"><span class="vh-sr" data-i18n="kTimeL">My local time in Dessau, Germany:</span><span class="ct-b"><time class="clk">00:00:00</time></span><span class="ct-z" aria-hidden="true"><span><i class="ct-tz">CET</i></span><span><i>DES</i></span></span></p>
         <div class="c-row">
           <a class="c-btn" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">LinkedIn <i aria-hidden="true">↗</i></a>
           <a class="c-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCV">CV</span> <i aria-hidden="true">↓</i></a>
@@ -194,7 +190,7 @@
     </div>
   </section>
 </main>
-<footer class="c-foot"><span data-i18n="copyright">© Eslam ElShamy 2026</span><span class="c-made" data-i18n-html="roles">Designed and built with 🤍 in <a href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a></span><a href="#" class="c-top" data-i18n="top">Back to top ↑</a></footer>
+<footer class="c-foot"><span data-i18n="copyright">© Eslam ElShamy 2026</span><span class="c-made" data-i18n-html="roles">Designed and built with <span class="hrt">🤍</span> in <a href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a></span><a href="#" class="c-top" data-i18n="top">Back to top ↑</a></footer>
 <div class="ctl" id="ctl">
       <button type="button" class="sq" id="prev" data-i18n-label="kPrev"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></button>
       <div class="seg" role="group"><button type="button" id="mRing" aria-pressed="false" data-i18n-label="kRing"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="5.5" rx="7" ry="2.3"/><path d="M3 5.5v9c0 1.3 3.1 2.3 7 2.3s7-1 7-2.3v-9"/></svg></button><button type="button" id="mGrid" aria-pressed="false" data-i18n-label="kGrid"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="5" height="5" rx="1.2"/><rect x="11" y="4" width="5" height="5" rx="1.2"/><rect x="4" y="11" width="5" height="5" rx="1.2"/><rect x="11" y="11" width="5" height="5" rx="1.2"/></svg></button><button type="button" id="mList" aria-pressed="false" data-i18n-label="kList"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button></div>
@@ -221,6 +217,9 @@
 <!-- v7: one basement. The toys moved down into it; this link is what the sidebar item and the stickers click -->
 <a id="pgTab" href="basement/" hidden tabindex="-1" aria-hidden="true">Basement</a>
 
+<script src="motion.js?v=1"></script>
+<script src="sound.js?v=1"></script>
+<script src="bar.js?v=1"></script>
 <script src="i18n.js?v=1"></script>
 <script src="scenes.js?v=1"></script>
 <script src="projects-data.js?v=1"></script>
@@ -246,7 +245,6 @@
 <script src="maze.js?v=1" defer></script>
 <script src="stack.js?v=1" defer></script>
 <script src="contact.js?v=1" defer></script>
-<script src="mnav.js?v=1" defer></script>
 <script src="topsearch.js?v=1" defer></script>
 <script src="cursor.js?v=1" defer></script>
 </body>

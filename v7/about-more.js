@@ -10,8 +10,7 @@
   const T = (k) => (I[ln] && I[ln][k] !== undefined ? I[ln][k] : I.en[k]);
   const $ = (s, c = D) => c.querySelector(s), $$ = (s, c = D) => [...c.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
-  const reveal = (el) => { if (CALM) el.classList.add('in'); else io.observe(el); };
+  const reveal = (el) => { if (CALM) el.classList.add('in'); else KM.see(el, () => el.classList.add('in'), .12); };
 
   /* headings */
   $('#resH').innerHTML = T('resH');
@@ -68,8 +67,6 @@
   rows.forEach((r, i) => { const b = r.querySelector('.stp-b'); b.addEventListener('click', () => open(i));
     b.addEventListener('keydown', (e) => { const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0; if (!d || !rows[i + d]) return; e.preventDefault(); rows[i + d].querySelector('.stp-b').focus(); open(i + d); }); });
   reveal($('#stChart'));
-  /* the sign-off at the end: its email link is the address from the contact section, and it comes in as it is reached (this lived in life.js, which went with Life right now) */
-  { const m = document.getElementById('mail'), e = document.getElementById('snMail'); if (m && e) e.href = m.href; const sn = document.getElementById('sign'); if (sn) reveal(sn); }
 
   /* a story from practice, and the photo viewer, share one overlay */
   let sm = null, back = null;
@@ -89,7 +86,7 @@
   if (typeof RESEARCH !== 'undefined') {
     const KI = T('kinds');
     /* the same rows as Experience and Education: the title in bold, its kind beside it, the year on the right, and the venue underneath */
-    $('#rs').innerHTML = `<ul class="bgl">${RESEARCH.map((r) => `<li class="abm-rv"><b dir="ltr">${r[4] ? `<a href="${esc(r[4])}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</b><span>${esc(KI[r[3]] || r[3])}</span><em dir="ltr">${esc(r[0])}</em><small dir="ltr">${esc(r[2])}</small></li>`).join('')}</ul>`;
+    $('#rs').innerHTML = `<ul class="bgl">${RESEARCH.map((r) => `<li><b dir="ltr">${r[4] ? `<a href="${esc(r[4])}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</b><span>${esc(KI[r[3]] || r[3])}</span><em dir="ltr">${esc(r[0])}</em><small dir="ltr">${esc(r[2])}</small></li>`).join('')}</ul>`;
     $$('#rs li').forEach(reveal);
   }
   /* one row open at a time in each list */
@@ -97,4 +94,6 @@
     $$('li.open', ul).forEach((o) => { o.classList.remove('open'); o.firstElementChild.setAttribute('aria-expanded', 'false'); });
     li.classList.toggle('open', open); b.setAttribute('aria-expanded', open ? 'true' : 'false'); }));
 
+  /* the column rises in as it is read (motion.js); the parts that already bring in their own pieces keep to that */
+  KM.rise($$('#v-about > .sig, #v-about > .lab, #v-about > .bgl > li, #rs li, #v-about > .mail, #philosophy, #stages > .lab, #skills > .lab, #fit, #imsg'));
 })();

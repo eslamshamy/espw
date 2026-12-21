@@ -118,6 +118,6 @@ function paint() {
   else if (greet === 1 && step < 0 && !busy) { inp.disabled = false; form.classList.add('on'); inp.value = W.you[l]; go.disabled = false; }
 }
 paint();
-new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { ob.disconnect(); intro(); } }, { threshold: .4 }).observe(box);
+KM.see(box, () => intro(), .4);
 D.addEventListener('langchange', () => { const old = ($('#imIn') || {}).value || '', keep = !busy && !done && (step >= 0 || greet === 1) && old !== W.you[1 - lang()] ? old : ''; paint(); if (keep) { const i = $('#imIn'); i.value = keep; $('.im-go').disabled = false; } });
 })();

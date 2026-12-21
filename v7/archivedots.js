@@ -42,13 +42,14 @@ const draw = (now) => {
       if (Math.abs(p.vx) + Math.abs(p.vy) > .05 || Math.abs(p.tx - p.x) + Math.abs(p.ty - p.y) > .4 || arrive < 1) busy = true;
     }
     g.beginPath(); g.arc(p.x, p.y, r0 * p.s, 0, 6.283); g.fill(); }
-  raf = busy || mx > -1e3 ? requestAnimationFrame(draw) : 0;
+  raf = busy && on ? requestAnimationFrame(draw) : 0;   /* once the letters are still, nothing runs until the pointer moves near them */
 };
+let on = true, was = false; new IntersectionObserver((en) => { on = en[0].isIntersecting; if (on) go(); }).observe(h);
 const go = () => { if (!raf) raf = requestAnimationFrame(draw); };
 const colour = () => { col = getComputedStyle(probe).color; go(); };
 
 const build = () => { sample(); colour(); go(); };
-addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY; go(); });
+addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; mx = e.clientX; my = e.clientY; const r = cv.getBoundingClientRect(), near = mx > r.left - 90 && mx < r.right + 90 && my > r.top - 90 && my < r.bottom + 90; if (near || was) go(); was = near; });
 addEventListener('pointerleave', () => { mx = my = -1e4; });
 D.addEventListener('pointerleave', () => { mx = my = -1e4; });
 let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(build, 150); });

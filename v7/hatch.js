@@ -1,5 +1,5 @@
-/* The hatch at the foot of About. Now and then it rattles, as if something is down there; lift it and you go down to the basement:
-   the lid swings up, the dark under the floor opens out from it and you walk down the stairs, step by step, toward the red light
+/* The basement drawer at the foot of About: it slides out from behind the chat card; click it and you go down:
+   the dark opens out from its doorway and you walk down the stairs, step by step, toward the red light
    at the bottom; downstairs (basement.js) the bulb flickers on. */
 (function () {
   'use strict';
@@ -10,11 +10,14 @@
     pt.addEventListener('click', () => { try { sessionStorage.setItem('k-down', '1'); } catch (er) { /* the light just comes up */ } }); }
   if (!h) return;
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let seen = false, tm = 0;
-  const rattle = () => { if (!seen || D.hidden || h.matches(':hover, :focus-visible, .open')) return; h.classList.remove('rattle'); void h.offsetWidth; h.classList.add('rattle'); };
-  const loop = () => { clearTimeout(tm); tm = setTimeout(() => { rattle(); loop(); }, 7000 + Math.random() * 6000); };
-  if (!REDUCE) { new IntersectionObserver((es) => { const was = seen; seen = es[0].isIntersecting; if (seen && !was) { setTimeout(rattle, 900); loop(); } else if (!seen) clearTimeout(tm); }, { threshold: .6 }).observe(h); }
-  h.addEventListener('animationend', () => h.classList.remove('rattle'));
+  /* the drawer comes out from behind the chat card with the scroll, a little behind the hand, and goes back in on the way up */
+  const fl = D.getElementById('floor');
+  if (!REDUCE && fl) { let p = 0, raf = 0;
+    const want = () => { const r = fl.getBoundingClientRect(); return r.height ? Math.max(0, Math.min(1, (innerHeight - 24 - r.top - 44) / (r.height - 44))) : 0; };
+    const tick = () => { const t = want(), d = t - p; p = Math.abs(d) < .002 ? t : p + d * .16; h.style.setProperty('--p', p.toFixed(4)); raf = p === t ? 0 : requestAnimationFrame(tick); };
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    h.style.setProperty('--p', '0'); addEventListener('scroll', wake, { passive: true }); addEventListener('resize', wake);
+    h.addEventListener('focus', () => h.scrollIntoView({ block: 'nearest' })); wake(); }
 
   /* footsteps on wooden stairs, only with the site's sound on */
   let ac = null;
@@ -26,7 +29,7 @@
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault();
     const href = h.href + (D.documentElement.lang === 'ar' && !/[?]l=ar/.test(h.href) ? '?l=ar' : ''); if (REDUCE) { location.href = href; return; }
     if (h.classList.contains('open')) return;
-    const r = h.getBoundingClientRect(), x = r.left + r.width / 2 + 'px', y = r.top + r.height / 2 + 'px';
+    const r = (D.getElementById('bDoor') || h).getBoundingClientRect(), x = r.left + r.width / 2 + 'px', y = r.top + r.height / 2 + 'px';
     /* the light at the bottom takes the settings: the tint picked upstairs (Egyptian blue when none) and the sheet, dark or light */
     const LIGHT = D.documentElement.dataset.theme === 'light', hx = getComputedStyle(D.documentElement).getPropertyValue('--acc').trim();
     const AC = /^#[0-9a-f]{6}$/i.test(hx) ? [1, 3, 5].map((i) => parseInt(hx.substr(i, 2), 16)) : [16, 52, 166];

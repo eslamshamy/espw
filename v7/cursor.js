@@ -11,15 +11,20 @@
   const css = D.createElement('style'); css.textContent = `
 html.kc-on, html.kc-on * { cursor: none !important; }
 #kc, #kc-xy, #kc-xh i { position: fixed; top: 0; left: 0; pointer-events: none; }
-#kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: var(--tint, #1034a6); }
+#kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: #fff; --kt: #141414; }   /* plain white on the dark sheet, near-black on the light one; only a picked tint colours it */
+:root[data-theme=light] #kc { --kc: #141414; --kt: #fff; }
+:root[data-tint] #kc { --kc: var(--tint); --kt: #fff; }
 #kc.on { opacity: 1; }
 html.kc-on .curb { display: none !important; }   /* one cursor: the card's own Open disc (home5.js) steps aside */
-#kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--kc); color: #fff;
+#kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--kc); color: var(--kt);
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   font: 500 .625rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-indent: -99px;
-  transition: width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), background .3s; }
+  transition: width .45s cubic-bezier(.16,1,.3,1), height .45s cubic-bezier(.16,1,.3,1), background .3s; }
 #kc.link span { width: 30px; height: 30px; background: color-mix(in srgb, var(--kc) 32%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 #kc.tag span { width: 78px; height: 78px; text-indent: 0; }
+/* over plain content of a long page the dot shows how far down you are: a ring that fills clockwise as you scroll (after quynh.moe's), with no number */
+#kc.pg span { width: 22px; height: 22px; background: conic-gradient(var(--kc) calc(var(--pg, 0) * 360deg), color-mix(in srgb, var(--kc) 24%, transparent) 0); box-shadow: inset 0 0 0 1.5px var(--kc); }
+#kc.pg.down span { width: 16px; height: 16px; }
 #kc.down span { width: 10px; height: 10px; }
 #kc.fly span { width: 16px; height: 16px; }
 [lang=ar] #kc span { font-family: 'Readex Pro', sans-serif; font-size: .75rem; letter-spacing: 0; }
@@ -28,6 +33,7 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
 :root[data-style=square] #kc.fly span { transform: translate(-50%, -50%) rotate(45deg); }
 :root[data-style=glass] #kc span { -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); box-shadow: 0 8px 24px -10px rgba(0,0,0,.5); }
 :root[data-style=glass] #kc:not(.tag) span { background: color-mix(in srgb, var(--kc) 55%, rgba(255,255,255,.25)); }
+:root[data-style=glass] #kc.pg span { background: conic-gradient(var(--kc) calc(var(--pg, 0) * 360deg), color-mix(in srgb, var(--kc) 20%, transparent) 0); box-shadow: inset 0 0 0 1.5px var(--kc), 0 8px 24px -10px rgba(0,0,0,.5); }
 :root[data-style=glass][data-theme=light] #kc span { box-shadow: 0 8px 24px -10px rgba(0,0,0,.25); }
 #kc-xh, #kc-xy { display: none !important; }
 #kc-xh i { z-index: 2147482990; background: color-mix(in srgb, var(--fg, #fff) 9%, transparent); opacity: 0; transition: opacity .3s; }
@@ -53,6 +59,17 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
     return '';
   };
   const pad = (n) => String(n).padStart(4, '0');
+  /* scroll progress: only on a page long enough to be worth it, and not while playing */
+  let pgOn = false, pgq = 0;
+  const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
+  const canPg = () => !REDUCE && maxY() > 400 && !D.body.classList.contains('playing');
+  const pgSet = () => { const m = maxY(), p = m ? Math.min(1, Math.max(0, (window.scrollY || root.scrollTop) / m)) : 0; cur.style.setProperty('--pg', p.toFixed(4)); };
+  /* what is under the pointer decides the cursor's look; scrolling moves the page under a still pointer, so it is asked again then too */
+  const look = (t) => {
+    const tag = tagOf(t); cur.classList.toggle('tag', !!tag); if (tag) lab.textContent = tag;
+    const lnk = !tag && !!t.closest('a, button, [role=button], [role=tab], input, textarea, select, label, summary, canvas');
+    cur.classList.toggle('link', lnk); pgOn = !tag && !lnk && canPg(); cur.classList.toggle('pg', pgOn); if (pgOn) pgSet(); };
+  addEventListener('scroll', () => { if (pgq || !moved || !cur.classList.contains('on') || KC.fly) return; pgq = requestAnimationFrame(() => { pgq = 0; const t = D.elementFromPoint(px, py); if (t) look(t); }); }, { passive: true });
   const IDLE = 15000, KC = window.KCUR = { fly: false, x: 0, y: 0 };
   let W = innerWidth, H = innerHeight, px = W / 2, py = H * .4, cx = px, cy = py, rx = px, ry = py, last = performance.now(), fly = 0, moved = false, raf = 0, prev = 0;
   addEventListener('resize', () => { W = innerWidth; H = innerHeight; });
@@ -60,10 +77,8 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     px = rx = e.clientX; py = ry = e.clientY; last = performance.now(); fly = 0; moved = true; KC.fly = false;
     cur.classList.add('on'); xh.classList.add('on'); cur.classList.remove('fly');
-    const t = e.target && e.target.closest ? e.target : D.body, tag = tagOf(t);
-    cur.classList.toggle('tag', !!tag); if (tag) lab.textContent = tag;
-    cur.classList.toggle('link', !tag && !!t.closest('a, button, [role=button], [role=tab], input, textarea, select, label, summary, canvas'));
-    xy.classList.toggle('on', !tag); xy.textContent = pad(Math.round(px)) + ', ' + pad(Math.round(py));
+    look(e.target && e.target.closest ? e.target : D.body);
+    xy.classList.toggle('on', !cur.classList.contains('tag')); xy.textContent = pad(Math.round(px)) + ', ' + pad(Math.round(py));
     go(); }, { passive: true });
   addEventListener('pointerdown', () => cur.classList.add('down')); addEventListener('pointerup', () => cur.classList.remove('down'));
   D.addEventListener('pointerleave', () => { cur.classList.remove('on'); xy.classList.remove('on'); xh.classList.remove('on'); });

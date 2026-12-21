@@ -70,11 +70,11 @@ const card = (p, i) => { const x = X(p), u = href(p), y = year(p), k = (x.kind |
   const pic = p.img ? `<span class="pic"><img src="${esc(small(p.img))}" alt="" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" data-full="${esc(p.img)}"></span>`
     : `<span class="pic none" aria-hidden="true"><b>${esc(x.title)}</b></span>`;
   const lab = `<span class="pill" aria-hidden="true">${esc(x.title)}${y ? ` <i dir="ltr">${y}</i>` : ''}</span>`;
-  return `<li style="--i:${Math.min(i, 12)}"><${tag} class="it${u ? '' : ' off'}"${u ? ` href="${u}" aria-label="${esc(x.title)}"` : ''}>${pic.replace(/<\/span>$/, lab + '</span>')}
+  return `<li data-s="${esc(p.slug)}" style="--i:${Math.min(i, 12)}"><${tag} class="it${u ? '' : ' off'}"${u ? ` href="${u}" aria-label="${esc(x.title)}"` : ''}>${pic.replace(/<\/span>$/, lab + '</span>')}
     <span class="yr" dir="ltr">${y || ''}</span><b class="tt">${esc(x.title)}</b><span class="kd">${esc(k)}</span>
     ${x.desc ? `<span class="ds">${esc(x.desc)}</span>` : ''}${u ? '' : `<small class="soon">${esc(w('soon'))}</small>`}
     <i class="ar" aria-hidden="true">${u ? (AR ? '↖' : '↗') : ''}</i></${tag}></li>`; };
-const render = () => {
+const render = (still) => {
   const shown = all.filter((p) => !kind || (p.cats || []).includes(kind));
   G.dataset.view = view; G.innerHTML = shown.map(card).join('');
   $$('[data-k7]', F).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k7 === kind)));
@@ -84,7 +84,7 @@ const render = () => {
     const s = im.parentElement; s.classList.add('none'); s.innerHTML = `<b>${esc(im.closest('li').querySelector('.tt').textContent)}</b>`; }, { once: false }));
   $$('img', G).forEach((im) => { if (!im.complete) im.addEventListener('load', jSoon, { once: true }); });
   justify();
-  G.classList.remove('in'); void G.offsetWidth; G.classList.add('in');
+  G.classList.remove('in'); void G.offsetWidth; if (still !== true) G.classList.add('in');
   const q = new URLSearchParams(); if (kind) q.set('k', kind); if (view === 'list') q.set('v', 'list');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
 /* the grid as justified rows, the way the Work page lays it out: every row runs the full width, its pictures share one height and keep their own proportions
@@ -118,7 +118,15 @@ G.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || view
   const b = a.getBoundingClientRect(), v = TL.get(a) || { x: 0, y: 0, tx: 0, ty: 0 };
   v.ty = ((e.clientX - b.left) / b.width - .5) * 14; v.tx = ((e.clientY - b.top) / b.height - .5) * -14; TL.set(a, v); if (!tRaf) tRaf = requestAnimationFrame(tick); });
 G.addEventListener('pointerout', (e) => { const a = e.target.closest('a.it'); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return; const v = TL.get(a); if (v) { v.tx = 0; v.ty = 0; } if (!tRaf) tRaf = requestAnimationFrame(tick); });
-F.addEventListener('click', (e) => { const b = e.target.closest('[data-k7]'); if (!b) return; kind = b.dataset.k7; render(); });
-$$('[data-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; try { sessionStorage.setItem('a7-view', view); } catch (e) {} render(); }));
+F.addEventListener('click', (e) => { const b = e.target.closest('[data-k7]'); if (!b || b.dataset.k7 === kind) return; KM.swap((vt) => { kind = b.dataset.k7; render(vt); }, pics); });
+/* a change of category or view: the pictures in both glide to their new places (motion.js) */
+const pics = () => view === 'grid' ? $$('li', G).map((li) => [li.dataset.s, li.querySelector('.pic')]) : [];
+/* opening a project: the clicked cover carries the name the case page's cover has, so it grows into it; back again, it takes the name back */
+let opened = null;
+G.addEventListener('click', (e) => { const a = e.target.closest('a.it'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || view !== 'grid') { opened = null; return; }
+  opened = a.querySelector('.pic'); opened.style.viewTransitionName = 'pcard'; });
+addEventListener('pagereveal', (e) => { if (!opened) return; const el = opened; opened = null; if (!e.viewTransition) { el.style.viewTransitionName = ''; return; }
+  el.style.viewTransitionName = 'pcard'; e.viewTransition.finished.catch(() => {}).finally(() => { el.style.viewTransitionName = ''; }); });
+$$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === view) return; KM.swap((vt) => { view = b.dataset.view; try { sessionStorage.setItem('a7-view', view); } catch (e) {} render(vt && view === 'grid'); }, pics); }));
 render();
 })();

@@ -1,0 +1,27 @@
+/* Motion, in one place. Three curves and three times for the whole site:
+   --e  arriving (fast out, long settle)   --e2 moving between two states   --e3 a small pop, for bubbles and labels only
+   --t1 answers a hover or press           --t2 changes state               --t3 brings something in */
+:root { --e: cubic-bezier(.16, 1, .3, 1); --e2: cubic-bezier(.65, 0, .35, 1); --e3: cubic-bezier(.34, 1.4, .64, 1); --t1: .2s; --t2: .5s; --t3: .9s; }
+
+/* the one scroll reveal (motion.js): rise 20px, fade, once. The classes are taken off again when it has played, so an element's own hover transitions are its own */
+.rise { opacity: 0; translate: 0 20px; will-change: opacity, translate; }
+.rise.in { opacity: 1; translate: 0 0; transition: opacity var(--t3) var(--e), translate var(--t3) var(--e); transition-delay: calc(var(--rn, 0) * 60ms); }
+
+/* the biggest headings come up line by line from behind an edge */
+.lnm { display: inline-block; vertical-align: top; overflow: hidden; overflow: clip; padding-block: .12em; margin-block: -.12em; }
+.lnm > span { display: inline-block; white-space: nowrap; transform: translateY(115%); }
+.lns.in .lnm > span { transform: none; transition: transform var(--t3) calc(var(--l) * 90ms) var(--e); }
+
+/* between pages: the rest of the page leaves first, then the clicked picture has moved into place and the new page comes up round it */
+@view-transition { navigation: auto; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: var(--t2); animation-timing-function: var(--e2); }
+::view-transition-old(root) { animation-duration: var(--t1); animation-fill-mode: both; }
+::view-transition-new(root) { animation-duration: var(--t2); animation-delay: .15s; animation-fill-mode: both; }
+::view-transition-old(pcard), ::view-transition-new(pcard) { height: 100%; object-fit: cover; }
+/* inside a page (ring, grid, list, categories): each picture travels to its new place and shape */
+::view-transition-old(.kcard), ::view-transition-new(.kcard) { height: 100%; object-fit: cover; }
+html.vtm::view-transition-new(root) { animation-delay: 0s; }
+
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .rise { opacity: 1; translate: none; } .rise.in { transition: none; } .lnm > span { transform: none; } }
+@media print { .rise { opacity: 1; translate: none; } .lnm > span { transform: none; } }

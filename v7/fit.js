@@ -39,6 +39,6 @@ function render() { const l = L(), w = (k) => W[k][l];
 /* the lines come in one by one, each drawing its mark */
 function play() { const c = box.querySelector('.fit'); if (!c || calm) return; c.classList.remove('fit-in'); void c.offsetWidth; c.classList.add('fit-in'); }
 render();
-new IntersectionObserver((en, ob) => { if (en[0].isIntersecting) { play(); ob.disconnect(); } }, { threshold: .35 }).observe(box);
+KM.see(box, () => play(), .35);
 document.addEventListener('langchange', render);
 })();

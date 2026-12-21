@@ -25,7 +25,7 @@ const plain = (s) => t(s).replace(/\*/g, '');
 const pre = AR ? 'ar/' : '';
 
 $$('[data-w]').forEach((el) => { el.textContent = w(el.dataset.w); });
-{ const pm = $('.pg-made'); if (pm && AR) pm.innerHTML = 'صُمّم وبُني بـ 🤍 في <a href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>'; }
+{ const pm = $('.pg-made'); if (pm && AR) pm.innerHTML = 'صُمّم وبُني بـ <span class="hrt">🤍</span> في <a href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>'; }
 $$('[data-wl]').forEach((el) => { el.setAttribute('aria-label', w(el.dataset.wl)); });
 $('#close').setAttribute('aria-label', w('close')); { const rl = $('#rvLink'); if (rl) { rl.href = pre + 'index.html?view=recruiter'; rl.setAttribute('aria-label', AR ? 'عرض سريع' : 'Recruiter view'); rl.title = rl.getAttribute('aria-label'); } } $('#close').href = pre + 'index.html#work';
 $$('.tabs a').forEach((a, i) => { a.href = pre + 'index.html#' + (i ? 'about' : 'work'); });
@@ -53,7 +53,7 @@ const applyPref = (save) => {
   if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
 MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
-  PREF[k] = b.dataset.v; applyPref(true); if (k === 'sound' && PREF.sound === 'on') snd(1320, .06, .05); });
+  PREF[k] = b.dataset.v; applyPref(true); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(true); });
 /* language, in the panel too: this project's page in the other language, like the language button in the bar */
 $$('[data-lang]', pref).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.lang === 'ar') === AR));
@@ -63,16 +63,6 @@ prefBtn.addEventListener('click', (e) => { e.stopPropagation(); prefOpen(pref.hi
 D.addEventListener('click', (e) => { if (!pref.hidden && !pref.contains(e.target) && !prefBtn.contains(e.target)) prefOpen(false); });
 addEventListener('keydown', (e) => { if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey || !$('#lb').hidden) return;
   if (e.key === ',') { e.preventDefault(); prefOpen(pref.hidden); } if (e.key === 'Escape' && !pref.hidden) prefOpen(false); });
-/* sound: the home page's tiny ticks, only when switched on */
-let AC = null;
-function snd(f = 1800, d = .03, g = .03, type = 'sine') { if (PREF.sound !== 'on') return;
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + d);
-    v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
-let lastHover = null;
-D.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('.tabs a, .sq, .pref button, .cv-c, .cv-ar, .cv-go, .ix a, .next, .back, .totop');
-  if (el && el !== lastHover) { lastHover = el; snd(2400, .022, .018); } if (!el) lastHover = null; });
-D.addEventListener('pointerdown', (e) => { if (e.target.closest('a, button, label')) snd(900, .05, .035, 'triangle'); });
 applyPref(false);
 
 /* ---------- the projects: every project with a case study, in the projects list's order ---------- */
@@ -179,6 +169,8 @@ const render = (id) => {
     if (s && s.id === 'gal') { s.remove(); const l = $('a[href="#gal"]', ixNav); if (l) l.remove(); } else g.remove(); }));
   $$('.gal.grid img', art).forEach((im) => { if (!im.complete) im.addEventListener('load', jgSoon, { once: true }); }); jgal();
   spy(); galSpy();
+  /* the text below the covers rises in as it is read, the title and the next project's name line by line (motion.js) */
+  KM.lines($('#ov h1', art)); KM.lines($('.next b', art)); KM.rise([...$$('section', art).filter((s) => s.id !== 'ov' && !s.parentElement.closest('section')), $('.next small', art)]);
   /* the bar and the page's own title */
   $('#nmT').textContent = nm; $('#nmY').textContent = yr;
   D.title = `${nm} - ${AR ? 'إسلام الشامي - معماري ومصمم' : 'Eslam ElShamy - Architect and Designer'}`;

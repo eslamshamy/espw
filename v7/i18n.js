@@ -5,7 +5,7 @@ const I18N = {
     ldName: 'Eslam ElShamy', ldTitle: 'Product Designer', ldMsgs: ['Plotting sheet', 'Setting type', 'Gathering points', 'Ready'],
     heroSeq: ["Hi, I'm Eslam", 'I design AI tools people can actually use', 'A product designer, trained as an architect'], quoteBy: '', heroRole: 'Product Designer at COMPREDICT · Master’s from Anhalt University', heroTag: 'Product design · AI and interaction', email: 'Email', nExplore: 'Explore', rec: 'Recruiter view', exH: 'Explore', exP: 'This site is also my sketchbook. Switch it to one of three universes, enter the point-cloud void, or open the basement.', exA: 'Architecture', exAd: 'Buildings, competitions and the thesis behind them', exD: 'Product design', exDd: 'Interfaces, identities and installations', exR: 'Research', exRd: 'Human-AI co-design, papers and talks', exVoid: 'Enter the void →', exPg: 'Open the basement →', exAll: 'All projects →', nLinkedIn: 'LinkedIn',
     journey: ['Bahrain · 2021 — Bachelor of Architecture, University of Bahrain', 'Egypt · 2022 — Architecture and interior design', 'Mexico · 2023 — Architecture design projects', 'Pakistan · 2023 — Design and sales consultant', 'Italy · 2024 — Zaha Hadid Architects', 'Germany · 2026 — Master of Integrated Design, Anhalt University', 'England · 2026 — Immersive media in Real Ideas Market Hall, Europe’s largest 360 dome of its kind'],
-    pg: 'Basement', pgK: 'A hidden corner of the site. Nothing here is serious.', curPlay: 'Play', pgToys: ['Particle Writer', 'Moholy-Nagy’s Canvas', 'Form Memory', 'Rings Runner', 'The 3310'],
+    kTimeL: 'My local time in Dessau, Germany:', kBaseS: 'A pocket room, a studio, toys and an arcade, one floor below.', kBaseL: 'Basement. A pocket room, a studio, toys and an arcade, one floor below.', pg: 'Basement', pgK: 'A hidden corner of the site. Nothing here is serious.', curPlay: 'Play', pgToys: ['Particle Writer', 'Moholy-Nagy’s Canvas', 'Form Memory', 'Rings Runner', 'The 3310'],
     
     pgPlay: 'Play', pgAgain: 'Play again', pgOver: 'Game over', pgRunTitle: 'Rings Runner', pgNoGL: '3D isn’t available on this device.', caseBack: '← Work', caseStudy: 'Case study', caseMore: 'More detail',
     pgHints: ['Type anything. The dots will spell it.', 'Click and drag to place a form. Drag further to make it bigger.', 'Watch the forms light up, then repeat the order. Keys 1–4 work too.', 'Dodge the shapes and collect the rings. ← → to move, ↑ or Space to jump. On a phone: swipe.', 'The brick phone. Press Play to zoom into the screen and the Navi key for the menu. Drag to turn it, take it apart, see its blueprint. Some numbers do more than dial.', 'Click to walk, click things to snoop. Arrow keys and E work too. There is coffee to brew and a PS5 in the living room.'],
@@ -27,7 +27,7 @@ const I18N = {
     rolesW: { architecture: 'Architecture', design: 'Product design', research: 'Research' }, swTo: 'Switch to this universe', swBack: 'Back to all universes',
     whoK: 'Pick a universe', who: { all: 'All of them', architecture: 'Architecture', design: 'Product design', research: 'Research' }, uniIn: 'Entering %n · %w universe', fig: 'Fig.',uniAll: 'Back to all universes', viewAll: 'Archive',
     whoLine: { architecture: 'Let’s build something', design: 'Let’s design something', research: 'Let’s explore something' },
-    based: 'Based in Germany', holdScan: 'Hold to enter the void', cv: 'CV', scroll: 'Scroll ↓', roles: 'Designed and built with 🤍 in <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a>',
+    based: 'Based in Germany', holdScan: 'Hold to enter the void', cv: 'CV', scroll: 'Scroll ↓', roles: 'Designed and built with <span class="hrt">🤍</span> in <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a>',
     marquee: ['Product design', 'UX research', 'Design systems', 'Prototyping in code', 'Human-AI co-design'],
     workK: 'Featured', workH: '<em>Work</em>', workHint: 'Scroll, drag or use ← →',
     cFor: 'Context', cYear: 'Year', cSheet: 'Country', curOpen: 'Open', curCopy: 'Copy', curDrag: 'Drag',
@@ -82,7 +82,7 @@ const I18N = {
     ldName: 'إسلام الشامي', ldTitle: 'مصمم منتجات', ldMsgs: ['رسم اللوحة', 'ضبط الحروف', 'تجميع النقاط', 'جاهز'],
     heroSeq: ['مرحباً، أنا إسلام', 'أصمم أدوات ذكاء اصطناعي يسهل استخدامها', 'مصمم منتجات بخلفية معمارية'], quoteBy: '', heroRole: 'مصمم منتجات في COMPREDICT · ماجستير من جامعة أنهالت', heroTag: 'تصميم المنتجات · الذكاء الاصطناعي والتفاعل', email: 'البريد', nExplore: 'استكشف', rec: 'عرض سريع', exH: 'استكشف', exP: 'هذا الموقع أيضاً دفتر رسوماتي. حوّله إلى أحد عوالمه الثلاثة، أو ادخل الفراغ المصنوع من النقاط، أو افتح القبو.', exA: 'العمارة', exAd: 'مبانٍ ومسابقات والرسالة التي وراءها', exD: 'تصميم المنتجات', exDd: 'واجهات وهويات وأعمال تركيبية', exR: 'البحث', exRd: 'التصميم التشاركي مع الذكاء الاصطناعي، أوراق ومحاضرات', exVoid: 'ادخل الفراغ ←', exPg: 'افتح القبو ←', exAll: 'كل المشاريع ←', nLinkedIn: 'لينكدإن',
     journey: ['البحرين · 2021 — بكالوريوس العمارة، جامعة البحرين', 'مصر · 2022 — عمارة وتصميم داخلي', 'المكسيك · 2023 — مشاريع تصميم معماري', 'باكستان · 2023 — مستشار تصميم ومبيعات', 'إيطاليا · 2024 — زها حديد للعمارة، استوديو البندقية', 'ألمانيا · 2026 — ماجستير التصميم المتكامل، جامعة أنهالت', 'إنجلترا · 2026 — وسائط غامرة في قاعة سوق ريل آيدياز، أكبر قبة 360 من نوعها في أوروبا'],
-    pg: 'القبو', pgK: 'ركن مخفي في الموقع. لا شيء هنا جدّي.', curPlay: 'العب', pgToys: ['الكاتب الآلي', 'لوحة موهولي ناجي', 'ذاكرة الأشكال', 'عدّاء الحلقات', 'هاتف 3310'],
+    kTimeL: 'التوقيت المحلي في ديساو، ألمانيا:', kBaseS: 'غرفة صغيرة واستوديو وألعاب وصالة أركيد، على بُعد طابق واحد.', kBaseL: 'القبو. غرفة صغيرة واستوديو وألعاب وصالة أركيد، على بُعد طابق واحد.', pg: 'القبو', pgK: 'ركن مخفي في الموقع. لا شيء هنا جدّي.', curPlay: 'العب', pgToys: ['الكاتب الآلي', 'لوحة موهولي ناجي', 'ذاكرة الأشكال', 'عدّاء الحلقات', 'هاتف 3310'],
     
     pgPlay: 'العب', pgAgain: 'العب مجدداً', pgOver: 'انتهت اللعبة', pgRunTitle: 'عدّاء الحلقات', pgNoGL: 'العرض ثلاثي الأبعاد غير متاح على هذا الجهاز.', caseBack: 'الأعمال →', caseStudy: 'دراسة حالة', caseMore: 'تفاصيل أكثر',
     pgHints: ['اكتب أي شيء، وستشكّله النقاط.', 'انقر واسحب لتضع شكلاً. اسحب أبعد ليكبر.', 'راقب الأشكال وهي تضيء، ثم كرّر الترتيب. تعمل المفاتيح 1–4 أيضاً.', 'تفادَ الأشكال واجمع الحلقات. ← → للتحرك، ↑ أو المسافة للقفز. على الهاتف: اسحب.', 'الهاتف الطوبة. اضغط «العب» للتكبير على الشاشة والزر الأوسط لفتح القائمة. اسحبه لتديره، فكّكه، وانظر مخططه. بعض الأرقام تفعل أكثر من الاتصال.', 'انقر لتمشي، وانقر على الأشياء لتتفحّصها. تعمل الأسهم ومفتاح E أيضاً. وهناك قهوة لتحضيرها.'],
@@ -102,7 +102,7 @@ const I18N = {
     rolesW: { architecture: 'العمارة', design: 'تصميم المنتجات', research: 'البحث' }, swTo: 'انتقل إلى هذا العالم', swBack: 'عودة إلى كل العوالم',
     whoK: 'اختر عالماً', who: { all: 'كل العوالم', architecture: 'العمارة', design: 'تصميم المنتجات', research: 'البحث' }, uniIn: 'تدخل %n · عالم %w', fig: 'شكل',uniAll: 'عودة إلى كل العوالم', viewAll: 'كل الأعمال',
     whoLine: { architecture: 'لنبنِ شيئاً', design: 'لنصمم شيئاً', research: 'لنستكشف شيئاً' },
-    based: 'مقيم في ألمانيا', holdScan: 'اضغط مطولًا لدخول الفراغ', cv: 'CV', scroll: 'مرّر ↓', roles: 'صُمّم وبُني بـ 🤍 في <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>',
+    based: 'مقيم في ألمانيا', holdScan: 'اضغط مطولًا لدخول الفراغ', cv: 'CV', scroll: 'مرّر ↓', roles: 'صُمّم وبُني بـ <span class="hrt">🤍</span> في <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>',
     marquee: ['تصميم المنتجات', 'أبحاث تجربة المستخدم', 'أنظمة التصميم', 'النماذج الأولية بالكود', 'التصميم التشاركي مع الذكاء الاصطناعي'],
     workK: 'مميّز', workH: '<em>أعمال</em>', workHint: 'مرّر أو اسحب أو استخدم ← →',
     cFor: 'السياق', cYear: 'السنة', cSheet: 'البلد', curOpen: 'افتح', curCopy: 'انسخ', curDrag: 'اسحب',
@@ -280,7 +280,7 @@ Object.assign(I18N.ar, { cFirst: 'إسلام', cLast: 'الشامي', skip: 'ا�
 /* the home after guljanshahmar.com and billysweeney.com: its own words. Audience lines are built only from facts used elsewhere on the site. */
 Object.assign(I18N.en, {
   gNav: [['intro', 'Intro'], ['work', 'Work'], ['make', 'What I make'], ['background', 'Background'], ['about', 'About'], ['contact', 'Contact']],
-  gHi: 'Hi, I’m', gName: 'Eslam',
+  gName: 'Eslam El-Shamy',
   gFor: [
     ['For anyone', 'I design AI tools and B2B software that people can actually use. I trained as an architect first.'],
     ['Recruiters', 'I’m a product designer at COMPREDICT in Dessau, with a Master’s in Integrated Design from Anhalt University and a Bachelor of Architecture.'],
@@ -305,7 +305,7 @@ Object.assign(I18N.en, {
 });
 Object.assign(I18N.ar, {
   gNav: [['intro', 'مقدمة'], ['work', 'الأعمال'], ['make', 'ماذا أصنع'], ['background', 'الخلفية'], ['about', 'نبذة'], ['contact', 'تواصل']],
-  gHi: 'مرحبًا، أنا', gName: 'إسلام',
+  gName: 'إسلام الشامي',
   gFor: [
     ['للجميع', 'أصمم أدوات ذكاء اصطناعي وبرمجيات B2B يسهل على الناس استخدامها. تدرّبت معماريًا أولًا.'],
     ['لمسؤولي التوظيف', 'أنا مصمم منتجات في COMPREDICT في ديساو، أحمل ماجستير التصميم المتكامل من جامعة أنهالت وبكالوريوس العمارة.'],
@@ -341,7 +341,7 @@ Object.assign(I18N.en, {
   kStory: [
     { h: ['Trained as', 'an architect'], p: 'Before software, architecture. I worked at Zaha Hadid Architects in Venice, and as an art director in Manama.' },
     { h: ['Then came', 'a lost city'], p: 'My Master’s at Anhalt University asked how people with no design training can rebuild a lost city together with AI. It became Explore Imet, shown in a 360° dome in Plymouth.' },
-    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. Back to level 1: click to start again.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'An interdisciplinary designer with a love for crafting exceptional experiences through prototyping, storytelling, and visual design.', kHeroNow: 'Currently designing', kHeroCo: '@ COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeroUni: '@ Anhalt University', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
+    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. Back to level 1: click to start again.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'Interdisciplinary designer and creative technologist with a specialization in brand & product design systems in 0-1 spaces.', kHeroNow: 'Currently designing @', kHeroCo: 'COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
   kAboutH: 'About', kAboutSub: 'Background, work and what I’m on now.',
   kAbout: [
     'Product designer at [COMPREDICT](work/compredict-sensors/) in Dessau.',
@@ -384,7 +384,7 @@ Object.assign(I18N.ar, {
   kStory: [
     { h: ['تدرّبت', 'معماريًا'], p: 'قبل البرمجيات، العمارة. عملت في زها حديد للعمارة في البندقية، ومديرًا فنيًا في المنامة.' },
     { h: ['ثم جاءت', 'مدينة مفقودة'], p: 'سألت أطروحتي في جامعة أنهالت كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت استكشف إيمت، وعُرضت في قبة 360° في بليموث.' },
-    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. نعود إلى المستوى 1: انقر لتبدأ من جديد.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات يعشق صناعة تجارب استثنائية من خلال النماذج الأولية وسرد القصص والتصميم البصري.', kHeroNow: 'أصمم حاليًا', kHeroCo: 'في COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeroUni: 'في جامعة أنهالت', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
+    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. نعود إلى المستوى 1: انقر لتبدأ من جديد.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات وتقني مبدع متخصص في أنظمة تصميم العلامات التجارية والمنتجات، من الصفر إلى الواحد.', kHeroNow: 'أصمم حاليًا في', kHeroCo: 'COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
   kAboutH: 'نبذة', kAboutSub: 'الخلفية والعمل وما أعمل عليه الآن.',
   kAbout: [
     'مصمم منتجات في [COMPREDICT](work/compredict-sensors/) في ديساو.',
@@ -420,8 +420,7 @@ Object.assign(I18N.ar, {
 /* v7: the About text, the sign-off and the archive link */
 Object.assign(I18N.en, {
   kArchive: 'Access to the archive', kArchiveN: '', kArchiveTip: 'See all projects', kAboutMe: 'About me',
-  roles: 'Designed and built with 🤍 in <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a>',
-  kSignNote: 'Thanks for reading this far. I design and build this site myself, one piece at a time.',
+  roles: 'Designed and built with <span class="hrt">🤍</span> in <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">Dessau</a>',
   kAbout: [
     'Product designer at [COMPREDICT](work/compredict-sensors/){compredict} in Dessau, working on B2B SaaS and AI tools for vehicle and machine data.',
     'I design tools such as **DataPilot** from the first problem statement to the hand-off: research with the people who use them, flows, a design system, high-fidelity UI and [prototypes built in code]{code}.',
@@ -432,8 +431,7 @@ Object.assign(I18N.en, {
 });
 Object.assign(I18N.ar, {
   kArchive: 'الوصول إلى الأرشيف', kArchiveN: '', kArchiveTip: 'شاهد كل المشاريع', kAboutMe: 'عنّي',
-  roles: 'صُمّم وبُني بـ 🤍 في <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>',
-  kSignNote: 'شكرًا لأنك قرأت حتى هنا. أصمم هذا الموقع وأبنيه بنفسي، قطعة بعد قطعة.',
+  roles: 'صُمّم وبُني بـ <span class="hrt">🤍</span> في <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>',
   kAbout: [
     'مصمم منتجات في [COMPREDICT](work/compredict-sensors/){compredict} في ديساو، أعمل على برمجيات B2B SaaS وأدوات ذكاء اصطناعي لبيانات المركبات والآلات.',
     'أصمم أدوات مثل **DataPilot** من أول تعريف للمشكلة حتى التسليم: بحث مع من يستخدمونها، ومسارات الاستخدام، ونظام تصميم، وواجهات عالية الدقة، و[نماذج أولية مبنية بالكود]{code}.',

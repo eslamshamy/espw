@@ -197,6 +197,7 @@ def post_page(p, ar):
 <script src="{up}boot.js?v=1"></script>
 <script src="{up}sig.js?v=2" defer></script>
 <script src="{up}post.js?v=1" defer></script>
+<script src="{up}cursor.js?v=1" defer></script>
 <link rel="stylesheet" href="{up}fonts.css?v=1"><link rel="stylesheet" href="{up}post.css?v=1">
 {ld}
 </head>

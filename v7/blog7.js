@@ -102,7 +102,7 @@ function openPost(i) { open = i; from = document.activeElement; const bk = $(`.w
   requestAnimationFrame(() => rd.classList.add('on')); $('#rdX').focus({ preventScroll: true }); }
 function swap(j) { const done = () => { open = j; fill(j); scr.scrollTop = 0; prog(); try { history.replaceState(null, '', '#blog/' + POSTS[j].slug); } catch (e) {} };
   if (!sheet.animate) return done();
-  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.then(() => { done(); sheet.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.19,1,.22,1)' }); }); }
+  sheet.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180 }).finished.then(() => { done(); sheet.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); }); }
 function closePost() { if (open < 0) return; rd.classList.remove('on'); open = -1; try { history.replaceState(null, '', '#blog'); } catch (e) {}
   setTimeout(() => { rd.hidden = true; root.classList.remove('abm-open'); if (from && from.focus) from.focus({ preventScroll: true }); }, 380); }
 $('#rdX').addEventListener('click', closePost); $('.rd-bg').addEventListener('click', closePost);

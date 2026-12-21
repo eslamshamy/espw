@@ -71,7 +71,7 @@ const frame = (t) => { raf = 0; t = t || performance.now();
   if (!T.length && !pair()) return;
   cv.style.opacity = '1'; DOTS.hide(true); head.classList.toggle('dotted', two ? uB > 0 : true);
   if (kw) kw.classList.toggle('dotted', two);   /* the notes' heading is drawn by the dots, and goes with them when they leave: no solid word is left behind */
-  const H0 = DOTS.halo(), hr = head.getBoundingClientRect(), kr = two ? kw.getBoundingClientRect() : null, s = DOTS.size() * .46, fg = DOTS.fg(), acc = DOTS.acc();
+  const H0 = DOTS.halo(), hr = head.getBoundingClientRect(), kr = two ? kw.getBoundingClientRect() : null, s = mix(DOTS.dot(), DOTS.size() * .46, ez(uA)), fg = DOTS.fg(), acc = DOTS.acc();
   mg += (mgT - mg) * .12;
   const hp = hold0 && !DOTS.gone() ? Math.min(1, Math.max(0, (t - hold0 - 250) / (DOTS.holdMs - 250))) : 0;
   if (hold0 || hp) DOTS.veil(hp);
@@ -118,13 +118,14 @@ const up = () => { if (!mgT && !hold0) return; mgT = 0; if (hold0) DOTS.veil(0);
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
 if (D.fonts && D.fonts.ready) D.fonts.ready.then(() => { T = []; go(); });
 new MutationObserver(go).observe(body, { attributes: true, attributeFilter: ['data-v'] });
+new MutationObserver(go).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-tint', 'data-style'] });
 /* the heading reflows when the side menu opens or the window changes: take new places for the dots */
 if (window.ResizeObserver) { let w0 = 0, k0 = 0; new ResizeObserver((en) => { const w = Math.round(en[0].contentRect.width); if (w !== w0) { w0 = w; T = []; go(); } }).observe(head);
   if (kw) new ResizeObserver((en) => { const w = Math.round(en[0].contentRect.width); if (w !== k0) { k0 = w; T = []; go(); } }).observe(kw); }
 /* the halo keeps turning while it is on screen; follow it during the trip */
 /* and while the heading itself slides (the side menu opening pushes the page over without any scroll), follow it */
 let sig0 = '';
-(function tick() { if (last > 0) { const r = head.getBoundingClientRect(), r2 = two && kw ? kw.getBoundingClientRect() : r, sig = r.left + ',' + r.top + ',' + r2.left + ',' + r2.top; if (fin < 1 || sig !== sig0) { sig0 = sig; go(); } } requestAnimationFrame(tick); })();
+(function tick() { if (last > 0 && body.dataset.v === 'work' && !D.hidden) { const r = head.getBoundingClientRect(), r2 = two && kw ? kw.getBoundingClientRect() : r, sig = r.left + ',' + r.top + ',' + r2.left + ',' + r2.top; if (fin < 1 || sig !== sig0) { sig0 = sig; go(); } } requestAnimationFrame(tick); })();
 
 /* back from the void, having left from here: glide straight to the contact section and let the void's dots fly into the heading */
 const FV = window.__kFROMV;

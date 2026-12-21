@@ -46,7 +46,7 @@
 .kg.is-drag .kg-hit, html.kg-grabbing, html.kg-grabbing * { cursor: grabbing !important; }
 .kg-body:focus-visible { box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--fg, #fff); }
 .kg-say { position: absolute; left: 50%; bottom: 82%; } .kg.mo .kg-say { bottom: 91%; } .kg-say { max-width: 200px; width: max-content; padding: 8px 12px; border-radius: 14px; background: var(--fg, #f5f5f4); color: var(--bg, #000);
-  font: 500 .8125rem/1.35 var(--sans, system-ui); transform: translate(-50%, 6px) scale(.9); opacity: 0; transition: opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.3); pointer-events: none; text-align: center; }
+  font: 500 .8125rem/1.35 var(--sans, system-ui); transform: translate(-50%, 6px) scale(.9); opacity: 0; transition: opacity .25s, transform .35s cubic-bezier(.34,1.4,.64,1); pointer-events: none; text-align: center; }
 .kg-say::after { content: ''; position: absolute; left: 50%; top: 100%; border: 6px solid transparent; border-top-color: var(--fg, #f5f5f4); transform: translateX(-50%); }
 .kg-say.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
 .kg.low .kg-say { bottom: auto; top: 100%; margin-top: 8px; } .kg.low .kg-say::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--fg, #f5f5f4); }
@@ -66,8 +66,8 @@
 .kg-star { position: fixed; z-index: 81; pointer-events: none; color: #e9b949; font-size: 13px; line-height: 1; }
 .kg-panel { position: fixed; left: 0; top: 0; z-index: 82; width: 262px; padding: 12px; border-radius: calc(16px * var(--rs, 1)); background: color-mix(in srgb, var(--s1, #151517) 94%, transparent);
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: var(--fg, #fff); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)), 0 24px 60px -20px rgba(0,0,0,.55);
-  font: 400 .875rem/1.4 var(--sans, system-ui); opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: 100% 100%; transition: opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.2), visibility 0s .35s; }
-.kg-panel.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .35s cubic-bezier(.2,.9,.3,1.2); }
+  font: 400 .875rem/1.4 var(--sans, system-ui); opacity: 0; visibility: hidden; transform: translateY(8px) scale(.97); transform-origin: 100% 100%; transition: opacity .25s, transform .35s cubic-bezier(.34,1.4,.64,1), visibility 0s .35s; }
+.kg-panel.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .35s cubic-bezier(.34,1.4,.64,1); }
 .kg-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .kg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--acc, #1034a6); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acc, #1034a6) 30%, transparent); }
 .kg-name { flex: 1; font: 500 .6875rem/1 var(--mono, ui-monospace); color: var(--mute, #999); letter-spacing: .02em; }
@@ -104,9 +104,9 @@
 .kg-soc:hover { background: var(--acc, #1034a6); color: #fff; } .kg-soc svg { width: 14px; height: 14px; }
 .kg-launch { position: fixed; right: clamp(22px, 2.6vw, 38px); bottom: clamp(22px, 2.6vw, 38px); z-index: 80; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--s1, #151517); color: var(--fg, #fff);
   box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)), 0 10px 30px -12px rgba(0,0,0,.6); cursor: pointer; opacity: 0; visibility: hidden; transform: scale(.4);
-  transition: opacity .25s, transform .45s cubic-bezier(.2,.9,.3,1.35), visibility 0s .45s; }
+  transition: opacity .25s, transform .45s cubic-bezier(.34,1.4,.64,1), visibility 0s .45s; }
 [dir=rtl] .kg-launch { right: auto; left: clamp(22px, 2.6vw, 38px); }
-.kg-launch.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .45s cubic-bezier(.2,.9,.3,1.35); }
+.kg-launch.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .45s cubic-bezier(.34,1.4,.64,1); }
 .kg-hand { font-style: normal; font-size: 21px; line-height: 1; transform-origin: 70% 80%; transition: opacity .2s; }
 .kg-launch:hover .kg-hand { animation: kgwave 1s ease-in-out; } @keyframes kgwave { 20%, 60% { transform: rotate(16deg); } 40%, 80% { transform: rotate(-8deg); } }
 @media (prefers-reduced-motion: reduce) { .kg-launch:hover .kg-hand { animation: none; } }
@@ -519,7 +519,7 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
   function burst(big) { if (REDUCE) return; const h = headScreen(), n = big ? 22 : 9, cols = ['#1034a6', '#e9b949', '#2fb9a8', '#ef6b6b', '#f5f5f4'];
     for (let i = 0; i < n; i++) { const b = D.createElement('i'); b.className = 'kg-bit'; b.style.background = cols[i % cols.length]; b.style.left = h.x + 'px'; b.style.top = h.y + 'px'; D.body.appendChild(b);
       const a = Math.random() * Math.PI * 2, d = (big ? 70 : 40) + Math.random() * 40;
-      b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 20}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => b.remove(); } }
+      b.animate([{ transform: 'translate(0,0) rotate(0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d - 20}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }], { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = () => b.remove(); } }
   function zee() { const h = headScreen(), z = D.createElement('i'); z.className = 'kg-z'; z.textContent = 'z'; z.style.left = (h.x + 14) + 'px'; z.style.top = (h.y - 10) + 'px'; D.body.appendChild(z); setTimeout(() => z.remove(), 2500); }
   function stars() { if (REDUCE) return; const h = headScreen();
     for (let i = 0; i < 3; i++) { const s = D.createElement('i'); s.className = 'kg-star'; s.textContent = '✦'; D.body.appendChild(s); const off = i * 2.1;
@@ -594,7 +594,7 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
     travel = { x, y, sp: 520, cb: () => { if (seekGo !== fire) return; backUntil = time + 1.75; faceT = Math.PI; if (line) say(line, 1300);
       setTimeout(() => { if (seekGo === fire) play('hit'); }, 280);
       setTimeout(() => { if (seekGo !== fire) return; const q = target.getBoundingClientRect(); ripple(q.left + q.width / 2, q.top + q.height / 2);
-        target.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+        target.animate([{ transform: 'scale(1)' }, { transform: 'scale(.88)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'cubic-bezier(.34,1.4,.64,1)' });
         burst(false); fire(); }, 840);
       setTimeout(() => { if (!travel && !dragging && !away) reset(); }, 2300); }, hit: true };
   }

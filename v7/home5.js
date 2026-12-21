@@ -21,13 +21,12 @@ const year = (p) => ((X(p).kind || '').match(/\d{4}/) || [''])[0];
 
 /* ---------- words ---------- */
 $$('[data-i18n]').forEach((el) => { const v = T(el.dataset.i18n); if (typeof v === 'string') el.textContent = v; });
-/* the line under my name: the sentence, then where I design and study; the two places show their logo on hover or focus */
+/* the line under my name: the sentence, then where I design and study; the company is a small chip with its mark in front of its name (after ericsin.com) */
 { const p = $('.hero-tx > p:not(.pmsg)'); if (p) { p.removeAttribute('data-i18n'); p.textContent = '';
   const base = AR ? '../' : '', mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-  /* a place is a soft chip; on hover or focus its mark rises above it as a coin (after davidtheophine.com's line) */
-  const place = (name, src, cls) => { const w = mk('span', 'hl ' + cls, name); w.tabIndex = 0; const i = document.createElement('img'); i.className = 'hl-coin'; i.src = base + src; i.alt = ''; i.decoding = 'async'; i.setAttribute('aria-hidden', 'true'); w.append(i); return w; };
+  const co = () => { const w = mk('a', 'hl'), i = document.createElement('img'); w.href = 'https://compredict.ai'; w.target = '_blank'; w.rel = 'noopener'; i.src = base + 'assets/logos/compredict-mark.png'; i.alt = ''; i.width = i.height = 16; w.append(i, T('kHeroCo')); return w; };
   const l1 = mk('span', 'sub-l', T('kHeroSub')), l2 = mk('span', 'sub-l');
-  l2.append(mk('span', 'sub-pre', T('kHeroNow') + ' '), place(T('kHeroCo'), 'assets/logos/compredict-mark.png', 'co'), mk('span', 'sub-gap'), mk('span', 'sub-pre', T('kHeroEdu') + ' '), place(T('kHeroUni'), 'assets/logos/anhalt.png', 'uni'));
+  l2.append(T('kHeroNow') + ' ', co(), ' ', mk('span', 'sub-gap', '|'), ' ', mk('span', 'sub-ma', T('kHeroEdu')));
   p.append(l1, l2); } }
 $$('[data-i18n-label]').forEach((el) => { const v = T(el.dataset.i18nLabel); if (typeof v === 'string') el.setAttribute('aria-label', v); });
 
@@ -71,11 +70,13 @@ const draw = () => { cam.style.transform = `translateZ(${R}px) translateY(${R * 
     a.style.visibility = ae < 86 ? 'visible' : 'hidden'; a.style.opacity = ae < 66 ? 1 : Math.max(0, 1 - (ae - 66) / 20);   /* solid across the front of the wheel; only the far sides fade */ a.tabIndex = ae < STEP * 2.5 && !a.classList.contains('off') ? 0 : -1; });
   const f = mod(Math.round(DIR * rot / STEP), N);
   if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
-const tick = (t) => { const dt = Math.min(50, t - (last || t)); last = t;
+let stageOn = true;   /* off screen the ring stops drawing altogether */
+const tick = (t) => { if (!stageOn) { raf = 0; last = 0; return; } const dt = Math.min(50, t - (last || t)); last = t;
   if (body.classList.contains('morph')) { raf = requestAnimationFrame(tick); return; }
-  if (!hold && !rdrag && !CALM && !document.hidden) tgt += DIR * dt * .0045;
+  if (!hold && !rdrag && !CALM && !document.hidden) tgt += DIR * dt * .003;
   rot += (tgt - rot) * (CALM ? 1 : .085); draw(); raf = requestAnimationFrame(tick); };
 const ringOn = (on) => { cancelAnimationFrame(raf); raf = 0; last = 0; if (on) { buildRing(); raf = requestAnimationFrame(tick); } };
+new IntersectionObserver((en) => { stageOn = en[0].isIntersecting; if (stageOn && !raf && document.body.dataset.v === 'work' && (shelf.dataset.mode === 'ring' || document.body.classList.contains('morph'))) ringOn(true); }).observe($('#stage'));
 const ringStep = (d) => { tgt = (Math.round(tgt / STEP) + DIR * d) * STEP; if (CALM) { rot = tgt; draw(); } };
 cam.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('a[data-i]')) { if (!hold) tgt = rot + (tgt - rot) * .25; hold = true; } });
 cam.addEventListener('pointerout', (e) => { if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#ringCam a[data-i]'))) hold = false; });
@@ -94,7 +95,12 @@ addEventListener('resize', sizeRing);
 const mode = (m) => { if (!['ring', 'grid', 'list'].includes(m)) m = 'ring'; shelf.dataset.mode = m; body.dataset.mode = m;
   ['Ring', 'Grid', 'List'].forEach((k) => $('#m' + k).setAttribute('aria-pressed', m === k.toLowerCase()));
   try { sessionStorage.setItem('k-mode', m); } catch (e) {} if (window.__kOff) window.__kOff(); ringOn(body.dataset.v === 'work' && (m === 'ring' || body.classList.contains('morph'))); if (window.__kw) window.__kw(); arrows(); if (window.__kj) window.__kj(); };
-$('#mList').addEventListener('click', () => mode('list')); $('#mGrid').addEventListener('click', () => mode('grid')); $('#mRing').addEventListener('click', () => mode('ring'));
+/* switching views: every picture on screen glides from its place in one view to its place in the other (motion.js); the list has no pictures, so its rows rise in */
+const picsNow = () => shelf.dataset.mode === 'ring' ? $$('a[data-i]', cam).filter((a) => a.style.visibility !== 'hidden' && +a.style.opacity > .3).map((a) => [a.dataset.i, a])
+  : shelf.dataset.mode === 'grid' ? $$('#track li:not([hidden])').map((li) => [li.dataset.i, li.querySelector('.im')]) : [];
+const toMode = (m) => { if (m === shelf.dataset.mode) return; const y = scrollY; if (body.classList.contains('morph')) return mode(m);
+  KM.swap(() => { mode(m); void document.body.offsetHeight; scrollTo({ top: y, behavior: 'instant' }); if (m === 'ring') { front = -1; draw(); } if (m === 'list' && !CALM) $$('.wl-r:not([hidden])', shelf).slice(0, 12).forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)', delay: n * 35, fill: 'backwards' })); }, picsNow); };
+$('#mList').addEventListener('click', () => toMode('list')); $('#mGrid').addEventListener('click', () => toMode('grid')); $('#mRing').addEventListener('click', () => toMode('ring'));
 { let m = 'ring'; try { m = sessionStorage.getItem('k-mode') || 'ring'; } catch (e) {} mode(m); }
 
 /* ---------- the hero: the stage pins while you scroll through the spacer under it. At the top the ring sits low and tilted
@@ -126,6 +132,33 @@ const hLayout = () => { if (!FX) return; buildRing(); const had = body.classList
   HL0.md = md;
   if (!had) body.classList.remove('morph'); hLastP = -1; hFrame(); if (window.__kd) window.__kd(); };
 const RAD = Math.PI / 180, mix = (a, b, t) => a + (b - a) * t;
+/* ---------- the focus pull: at the top of the page the greeting is sharp and the work behind it is soft, dim and nearly grey, like the far
+   end of a room; the first part of the scroll turns the lens to the work. Pointing at a card (or reaching it by key) looks ahead. ---------- */
+let foc = -1, focTo = 0, focPk = 0, focRaf = 0, focT = 0;
+const focSet = () => { const k = 1 - foc; ring.style.filter = k < .004 ? '' : `blur(${(k * (innerWidth < 760 ? 9 : 15)).toFixed(2)}px) saturate(${(1 - k * .75).toFixed(3)}) opacity(${(1 - k * .55).toFixed(3)})`; };
+const focGoal = () => { const x = Math.min(1, focTo / .62), s = x * x * (3 - 2 * x); return Math.max(s, focPk && !body.matches('.playing, .mazing, .stacking') ? .8 : 0); };
+const focTick = (now) => { const dt = Math.min(50, now - focT); focT = now; const g = focGoal(), d = g - foc; foc = Math.abs(d) < .003 ? g : foc + d * (1 - Math.exp(-dt / 85)); focSet(); focRaf = foc === g ? 0 : requestAnimationFrame(focTick); };
+const focKick = () => { if (foc < 0) { foc = focGoal(); focSet(); return; } if (!focRaf && foc !== focGoal()) { focT = performance.now(); focRaf = requestAnimationFrame(focTick); } };
+if (FX) { ring.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('a')) { focPk = 1; focKick(); } });
+  ring.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.ring-cam a')) { focPk = 0; focKick(); } });
+  ring.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) { focPk = 1; focKick(); } }); ring.addEventListener('focusout', () => { focPk = 0; focKick(); }); }
+/* the lens has two rests, the greeting and the work: let go in between and the page carries on to one of them, at your pace first and
+   its own at the end. Scrolling the other way, a press or a key takes over at once. */
+let gl = 0, glEnd = 0, glDir = 0, hIdle = 0, hUser = 0, hY = scrollY, hDir = 1, hDown = false;
+const glStop = () => { if (!gl) return; cancelAnimationFrame(gl); clearTimeout(glEnd); gl = 0; removeEventListener('wheel', glWheel); };
+const glWheel = (e) => { if (Math.sign(e.deltaY) === -glDir && Math.abs(e.deltaY) > 3) glStop(); else if (e.cancelable && !e.ctrlKey) e.preventDefault(); };   /* what is left of the same push is absorbed */
+const glide = (y, ms) => { glStop(); const y0 = scrollY, d = y - y0; if (Math.abs(d) < 2) return; glDir = Math.sign(d); const t0 = performance.now(); addEventListener('wheel', glWheel, { passive: false });
+  if (window.KS) KS.play('focus', glDir);
+  const f = (now) => { const x = Math.min(1, Math.max(0, (now - t0) / ms)); scrollTo({ top: y0 + d * (x < .35 ? 3.647 * x * x : 1 - Math.pow(1 - x, 3) * 2.0146), behavior: 'instant' }); if (x < 1) gl = requestAnimationFrame(f); else glEnd = setTimeout(glStop, 160); }; gl = requestAnimationFrame(f); };
+const hSettle = () => { if (gl || hDown || !HL0 || body.dataset.v !== 'work' || performance.now() - hUser > 2500 || document.documentElement.classList.contains('vts') || body.matches('.playing, .mazing, .stacking, .qs-open') || getComputedStyle(body).overflowY === 'hidden') return;
+  const p = (scrollY - HL0.top) / HL0.span; if (p <= .004 || p >= .996) return;
+  const to = hDir > 0 ? (p > .06 ? 1 : 0) : (p < .8 ? 0 : 1); glide(HL0.top + (to ? HL0.span : 0), 480 + 720 * Math.sqrt(Math.abs(to - p))); };
+if (FX) { const mark = () => { hUser = performance.now(); };
+  addEventListener('wheel', (e) => { mark(); if (e.deltaY) hDir = Math.sign(e.deltaY); }, { passive: true }); addEventListener('keydown', (e) => { if (/^(Arrow|Page|Home|End| )/.test(e.key)) { mark(); glStop(); } });
+  addEventListener('touchstart', () => { hDown = true; mark(); glStop(); }, { passive: true });
+  for (const n of ['touchend', 'touchcancel']) addEventListener(n, (e) => { hDown = e.touches.length > 0; mark(); clearTimeout(hIdle); hIdle = setTimeout(hSettle, 170); }, { passive: true });
+  addEventListener('pointerdown', glStop, { passive: true });
+  addEventListener('scroll', () => { const y = scrollY; if (gl) { hY = y; return; } if (y !== hY) hDir = y > hY ? 1 : -1; hY = y; if (performance.now() - hUser < 2500) mark(); clearTimeout(hIdle); hIdle = setTimeout(hSettle, 170); }, { passive: true }); }
 const hFrame = () => { hRaf = 0; if (!FX || !HL0 || body.dataset.v !== 'work') return;
   const p = Math.min(1, Math.max(0, (scrollY - HL0.top) / HL0.span));
   if (p === hLastP) return; hLastP = p; const e = ease(p); hE = e;
@@ -133,7 +166,8 @@ const hFrame = () => { hRaf = 0; if (!FX || !HL0 || body.dataset.v !== 'work') r
   if (was !== now) { body.classList.toggle('morph', now); ringOn(shelf.dataset.mode === 'ring' || now);
     if (!now) { tgt = rot; sizeRing(); } }                                   /* hand the cards back to the ring, exactly where they are */
   body.classList.toggle('inhero', p < .98);
-  heroTx.style.opacity = Math.max(0, 1 - p * 2.2); heroTx.style.transform = `translateY(${-p * 70}px)`;
+  { const k = Math.min(1, p * 2.2); heroTx.style.opacity = 1 - k * k; heroTx.style.transform = k ? `translateY(${-p * 40}px) scale(${1 + k * .1})` : ''; heroTx.style.filter = k ? `blur(${(k * 16).toFixed(1)}px)` : ''; }   /* the greeting goes out of focus as the work comes in */
+  focTo = p; focKick();
   heroTx.style.visibility = p > .5 ? 'hidden' : '';
   headEl.style.opacity = Math.min(1, Math.max(0, (p - .55) / .4));
   const xs = HL0.md === 'grid' ? [.9, .1] : HL0.md === 'list' ? [.7, .26] : [.8, .2];
@@ -164,7 +198,7 @@ const hFrame = () => { hRaf = 0; if (!FX || !HL0 || body.dataset.v !== 'work') r
 const hKick = () => { if (!hRaf) hRaf = requestAnimationFrame(hFrame); };
 addEventListener('scroll', hKick, { passive: true });
 addEventListener('resize', () => requestAnimationFrame(hLayout));
-$('#goWork').addEventListener('click', (ev) => { ev.preventDefault(); const y = FX && HL0 ? HL0.top + HL0.span : $('.head').getBoundingClientRect().top + scrollY - 90; scrollTo({ top: y, behavior: CALM ? 'auto' : 'smooth' }); });
+$('#goWork').addEventListener('click', (ev) => { ev.preventDefault(); const y = FX && HL0 ? HL0.top + HL0.span : $('.head').getBoundingClientRect().top + scrollY - 90; if (FX && HL0) glide(y, 1100); else scrollTo({ top: y, behavior: 'auto' }); });
 window.__kw = () => requestAnimationFrame(hLayout);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(hLayout));
 
@@ -238,7 +272,11 @@ $('#sbIn').innerHTML =
   grp(G[0][0], ORDER.map(P).filter(Boolean).map((p) => lnk(X(p).title, href(p), year(p))).concat(lnk(T('kAll'), 'work.html', '30'))) +
   grp(G[1][0], ['uiux', 'architecture', 'multimedia', 'installations', 'research', 'coding'].filter((c) => list.some((p) => (p.cats || []).includes(c))).map((c) => `<button type="button" data-cat="${c}"><span>${esc(catName(c))}</span><small>${list.filter((p) => (p.cats || []).includes(c)).length}</small></button>`)) +
   grp(G[2][0], [`<button type="button" data-open="recruiter"><span>${esc(T('kRV'))}</span><small>↗</small></button>`, lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@')]) +
-  grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]);
+  grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]) +
+  `<div class="sb-ph">${grp(T('kPref'), [`<button type="button" id="sbPref"><span>${esc(AR ? 'المظهر واللغة' : 'Look and language')}</span></button>`, `<button type="button" id="sbSnd"><span>${esc(AR ? 'الصوت' : 'Sound')}</span><small></small></button>`])}</div>`;   /* on a phone the header has no room for these two */
+$('#sbPref').addEventListener('click', () => { setSb(false); setTimeout(() => prefOpen(true), 380); });
+$('#sbSnd').addEventListener('click', () => { const b = $('.snd-b'); if (b) b.click(); });
+document.addEventListener('kpref', (e) => { const s = $('#sbSnd small'); if (s) s.textContent = e.detail.sound === 'on' ? T('kOn') : T('kOff'); });
 $('#sbPg').addEventListener('click', () => { setSb(false); $('#pgTab').click(); });
 const sb = $('#sb'), sbBtn = $('#sbBtn');
 const setSb = (o) => { body.classList.toggle('sb-open', o); sbBtn.setAttribute('aria-expanded', o); if (o) sb.removeAttribute('inert'); else sb.setAttribute('inert', ''); try { localStorage.setItem('k-sb', o ? '1' : '0'); } catch (e) {} };
@@ -247,7 +285,10 @@ try { if (localStorage.getItem('k-sb') === '1' && innerWidth > 1100) setSb(true)
 
 /* ---------- views ---------- */
 const views = ['work', 'about', 'blog'];
-const go = (v, push) => { v = String(v || '').split('/')[0]; if (!views.includes(v)) v = 'work'; body.dataset.v = v;
+const LINE = ['about', 'work', 'blog'];   /* the order they lie in, for the slide between them */
+const go = (v, push, still) => { v = String(v || '').split('/')[0]; if (!views.includes(v)) v = 'work'; const was = body.dataset.v;
+  if (was && was !== v) { /* About is not slid to: my photo grows out of the header into its card instead (below) */ const d = Math.sign(LINE.indexOf(v) - LINE.indexOf(was)); if (window.KS) KS.play('nav', d); if (!still && v !== 'about') { KM.slide(() => show1(v, push), d); return; } } show1(v, push); };
+const show1 = (v, push) => { body.dataset.v = v;
   $$('.view').forEach((s) => { s.hidden = s.dataset.view !== v; });
   $$('#tabs a').forEach((a) => a.setAttribute('aria-selected', a.dataset.tab === v ? 'true' : 'false'));
   { const av = $('.top .av'); if (av) { if (v === 'about') av.setAttribute('aria-current', 'page'); else av.removeAttribute('aria-current'); } }
@@ -256,7 +297,7 @@ const go = (v, push) => { v = String(v || '').split('/')[0]; if (!views.includes
   if (push) { history.pushState(null, '', '#' + v); scrollTo(0, 0); }
   arrows(); };
 document.addEventListener('click', (e) => { const a = e.target.closest('a[data-tab]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); go(a.dataset.tab, true); });
-addEventListener('popstate', () => go(location.hash.slice(1)));
+addEventListener('popstate', (e) => go(location.hash.slice(1), false, e.hasUAVisualTransition));
 go(location.hash.slice(1) || 'work');
 
 /* ---------- theme, language, scroll, keys ---------- */
@@ -278,9 +319,7 @@ const top = $('.top'), tt = $('#totop');
   document.addEventListener('pointerout', (e) => { const el = e.target.closest(SEL); if (el && !el.contains(e.relatedTarget)) hide(); });
   document.addEventListener('focusin', (e) => { const el = e.target.closest(SEL); if (el && e.target.matches(':focus-visible')) show(el); });
   document.addEventListener('focusout', hide); document.addEventListener('click', hide); addEventListener('scroll', hide, { passive: true }); addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); }); }
-{ const bd = document.createElement('div'); bd.className = 'top-bd'; bd.setAttribute('aria-hidden', 'true'); bd.innerHTML = '<i></i><i></i><i></i><i></i><i></i><i></i>'; top.prepend(bd); }
-addEventListener('scroll', () => { top.style.setProperty('--sp', Math.min(1, Math.max(0, scrollY / 140)).toFixed(3));   /* the header's blur grows with the scroll, so it never switches on */
-  top.classList.toggle('sc', scrollY > 10); tt.classList.toggle('on', scrollY > innerHeight); }, { passive: true });
+addEventListener('scroll', () => { top.classList.toggle('sc', scrollY > 10); tt.classList.toggle('on', scrollY > innerHeight); }, { passive: true });
 dispatchEvent(new Event('scroll'));   /* a page reloaded part-way down starts with the right blur */
 tt.addEventListener('click', () => scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }));
 addEventListener('keydown', (e) => {
@@ -309,7 +348,7 @@ const applyPref = () => {
   document.dispatchEvent(new CustomEvent('kpref', { detail: PREF })); };
 MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });   /* following the system: the page changes when the system does */
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
-  PREF[k] = b.dataset.v; applyPref(); if (k === 'sound' && PREF.sound === 'on') snd(1320, .06, .05); });
+  PREF[k] = b.dataset.v; applyPref(); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(); });
 /* language, in the panel too: the same switch as the language button in the bar */
 $$('[data-lang]', pref).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.lang === 'ar') === AR));
@@ -320,16 +359,9 @@ document.addEventListener('click', (e) => { if (!pref.hidden && !pref.contains(e
 applyPref();
 
 /* ---------- sound (Nabil): tiny synthesised ticks, only when switched on ---------- */
-let AC = null;
-function snd(f = 1800, d = .03, g = .03, type = 'sine') { if (PREF.sound !== 'on') return;
-  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain();
-    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + d);
-    v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
-let lastHover = null;
-document.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('.tabs a, .sq, .seg button, .ring-cam a, .track a, .sb a, .sb button, .pref button, .dl, .go, .play');
-  if (el && el !== lastHover) { lastHover = el; snd(2400, .022, .018); } if (!el) lastHover = null; });
-document.addEventListener('pointerdown', (e) => { if (e.target.closest('a, button, label')) snd(900, .05, .035, 'triangle'); });
-window.__ktick = () => snd(1500, .02, .015);
+/* the voice itself, the ticks and the switch in the header are sound.js, shared with the other pages; this is the games' plain beep */
+function snd(...a) { if (window.KS) KS.tone(...a); }
+window.__ktick = () => window.KS && KS.play('tap');
 
 /* ---------- Play with the site (after tcosta's Impermanence): knock the top of the page down with a ball and paddle ---------- */
 const h1 = $('#h-work'), play = $('#play');
@@ -570,6 +602,7 @@ window.__kFROMV = FROMV;
 const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
   const stage = $('#stage'), cv = document.createElement('canvas'), cx = cv.getContext('2d');
   cv.className = 'dotcv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv);
+  const DOT = .64, SS = 4;
   let P = [], SP = [], W = 0, H = 0, dpr = 1, s = 3, c0 = { x: 0, y: 0 }, rx = 600, first = true, raf = 0, vis = true, fr = 0;
   let fg = '#fff', acc = '#1034a6', mx = -1e4, my = -1e4, mg = 0, mgT = 0, orbit = 0, lastRot = null, lastTick = 0, hold0 = 0, gone = false;
   const colours = () => { const cs = getComputedStyle(root); fg = cs.getPropertyValue('--fg').trim() || fg; acc = cs.getPropertyValue('--acc').trim() || acc;
@@ -578,7 +611,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
       acc = `rgb(${up(n >> 16)}, ${up((n >> 8) & 255)}, ${up(n & 255)})`; } };
   const build = () => {
     if (!HL0 || body.dataset.v !== 'work') return;
-    const sr = stage.getBoundingClientRect(), ph = innerWidth < 760; s = ph ? 2 : 3;
+    const sr = stage.getBoundingClientRect(), ph = innerWidth < 760; s = ph ? 1.2 : 1.5;   /* the grid the name is drawn on: fine, so the letters are dense */
     W = stage.offsetWidth; H = stage.offsetHeight; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     c0 = { x: HL0.ox - sr.left, y: HL0.oy + (ph ? 10 : 24) };
@@ -587,8 +620,8 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     const tf = heroTx.style.transform; heroTx.style.transform = 'none';
     const chs = $$('.ch', h1), hr = h1.getBoundingClientRect(), pad = 20;
     const MB = null;   /* the hero is the name; KMono (mono.js) could draw the monogram here instead */
-    const ow = Math.ceil((MB ? MB.w : hr.width) + pad * 2), oh = Math.ceil((MB ? MB.h : hr.height) + pad * 2), oc = document.createElement('canvas'); oc.width = ow; oc.height = oh;
-    const o = oc.getContext('2d'), info = [];
+    const ow = Math.ceil((MB ? MB.w : hr.width) + pad * 2), oh = Math.ceil((MB ? MB.h : hr.height) + pad * 2), oc = document.createElement('canvas'); oc.width = ow * SS; oc.height = oh * SS;   /* drawn SS times larger, so the outline is known far finer than the dots */
+    const o = oc.getContext('2d', { willReadFrequently: true }), info = []; o.scale(SS, SS);
     chs.forEach((el, ci) => { const r = el.getBoundingClientRect(), st = getComputedStyle(el); o.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
       o.fillStyle = '#000'; o.direction = AR ? 'rtl' : 'ltr'; o.textAlign = AR ? 'right' : 'left';
       const m = o.measureText(el.textContent), fa = m.fontBoundingBoxAscent || parseFloat(st.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(st.fontSize) * .2;
@@ -597,13 +630,18 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
       info.push({ cx: (r.left + r.right) / 2, cy: (r.top + r.bottom) / 2, l: r.left - hr.left + pad, r: r.right - hr.left + pad, t: r.top - hr.top + pad, b: r.bottom - hr.top + pad, em: !!el.closest('em') }); });
     heroTx.style.transform = tf;
     if (MB) { o.clearRect(0, 0, ow, oh); KMono.draw(o, pad, pad, MB.w, MB.h); }
-    const px = o.getImageData(0, 0, ow, oh).data, offX = MB ? hr.left + hr.width / 2 - sr.left - ow / 2 : hr.left - sr.left - pad, offY = MB ? hr.top + hr.height / 2 - sr.top - oh / 2 : hr.top - sr.top - pad, emTop = Math.min(...info.filter((i) => i.em).map((i) => i.t)), emB = Math.max(...info.filter((i) => i.em).map((i) => i.b));
+    const px = o.getImageData(0, 0, ow * SS, oh * SS).data, OW = ow * SS, OH = oh * SS, offX = MB ? hr.left + hr.width / 2 - sr.left - ow / 2 : hr.left - sr.left - pad, offY = MB ? hr.top + hr.height / 2 - sr.top - oh / 2 : hr.top - sr.top - pad, emTop = Math.min(...info.filter((i) => i.em).map((i) => i.t)), emB = Math.max(...info.filter((i) => i.em).map((i) => i.b));
     const old = P; P = [];
-    for (let y = 0; y < oh; y += s) for (let x = 0; x < ow; x += s) { if (px[(y * ow + x) * 4 + 3] < 120) continue;
+    for (let gy = 0; gy < oh; gy += s) for (let gx = 0; gx < ow; gx += s) {
+      /* how much of this cell the letter fills, and the middle of that part: inside a letter that is the cell's own middle; along an edge the dot moves
+         onto the letter and fades with its share, so curves and diagonals run smooth instead of stepping along the grid */
+      let n = 0, all = 0, sx = 0, sy = 0; const x1 = Math.min(OW, Math.round((gx + s) * SS)), y1 = Math.min(OH, Math.round((gy + s) * SS));
+      for (let v = Math.round(gy * SS); v < y1; v++) for (let u = Math.round(gx * SS); u < x1; u++) { const al = px[(v * OW + u) * 4 + 3] / 255; all++; n += al; sx += (u + .5) * al; sy += (v + .5) * al; }
+      const cov = all ? n / all : 0; if (cov < .1) continue; const x = sx / n / SS, y = sy / n / SS;
       let ci = MB ? -1 : info.findIndex((i) => x >= i.l - 1 && x <= i.r + 1 && y >= i.t && y <= i.b);
       if (MB) { const wx = x + offX + sr.left, wy = y + offY + sr.top; let bd = 1e12; info.forEach((i, k) => { const d = (i.cx - wx) ** 2 + (i.cy - wy) ** 2; if (d < bd) { bd = d; ci = k; } }); }
       if (ci < 0) ci = 0;
-      const a = !MB && info[ci].em ? mix(.84, .46, (y - emTop) / Math.max(1, emB - emTop)) : 1;
+      const a = (!MB && info[ci].em ? mix(1, .78, (y - emTop) / Math.max(1, emB - emTop)) : 1) * Math.min(1, .15 + cov);
       const hx = x + offX + (MB ? (Math.random() - .5) * s * .9 : 0), hy = y + offY + (MB ? (Math.random() - .5) * s * .9 : 0), dx = hx - c0.x, dy = hy - c0.y;
       P.push({ hx, hy, a, ci, x: NaN, y: 0, vx: 0, vy: 0, hv: 0, free: false, dl: 0, r0: Math.hypot(dx, dy), a0: Math.atan2(dy, dx), k: Math.random(), j: (Math.random() - .5) * 10 }); }
     /* each dot's place on the halo: the letters fan out from the top of the ring in the direction they already lie, so every dot
@@ -614,7 +652,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     if (first && FROMV && FROMV.to !== 'hero') first = false;   /* back from the void to the contact or About heading (dotfly.js, aboutdots.js): the name just rests */
     if (first && FROMV) { first = false;            /* back from the void: the sheet flies the void's dots into the name, then hands them over */
       cv.classList.add('wait'); P.forEach((p) => { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.dl = 0; p.hv = 0; });
-      FROMV.fly(P.map((p) => [p.hx + sr.left, p.hy + sr.top]), s * .46, () => cv.classList.remove('wait')); }
+      FROMV.fly(P.map((p) => [p.hx + sr.left, p.hy + sr.top]), s * DOT, () => cv.classList.remove('wait')); }
     if (first) { first = false;                     /* the opening: dust drifts in from a wide cloud and finds its letter, left to right */
       const t0 = performance.now(), span = Math.max(1, ...P.map((p) => p.hx)) - Math.min(...P.map((p) => p.hx));
       P.forEach((p) => { const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.max(W, 700) * .5; p.x = W / 2 + Math.cos(a) * d; p.y = H * .3 + Math.sin(a) * d * .6;
@@ -636,7 +674,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     const Rr = mz ? mz.r : innerWidth < 760 ? 48 : 74, VR = Rr * 2.6 * (1 + hp * 2.2), floor = innerHeight - sr.top - 18;
     let pushed = 0;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    const ds = s * .46;   /* every dot the same size */
+    const ds = s * DOT;   /* every dot the same size */
     for (let pass = 0; pass < 2; pass++) { cx.fillStyle = pass ? acc : fg;
       for (const p of P) {
         if (pass === 0) {   /* move */
@@ -705,10 +743,11 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     requestAnimationFrame(step); };
   addEventListener('pageshow', (ev) => { if (ev.persisted) { $$('.voidin').forEach((o) => o.remove()); if (veil) { veil.style.transition = ''; veil.style.opacity = '0'; } gone = false; } });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(build));
+  new MutationObserver(colours).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-tint', 'data-style'] });   /* the dots take a new theme's colour even when this canvas is off screen (dotfly.js draws with it) */
   return { build, colours,
     halo: () => { const sr = stage.getBoundingClientRect(); return P.map((p) => { const r = rx * (.86 + p.k * .28), a = p.d + orbit;
       return [c0.x + r * Math.cos(a) + sr.left, c0.y + r * Math.sin(a) * .26 + sr.top, (Math.sin(a) > 0 ? .6 : .3) * (.6 + p.k * .6), p.k]; }); },
-    size: () => s, fg: () => fg, acc: () => acc,
+    size: () => (innerWidth < 760 ? 2 : 3), dot: () => s * DOT, fg: () => fg, acc: () => acc,
     hide: (o) => { cv.style.opacity = o ? '0' : ''; },
     /* the contact heading's dots (dotfly.js) share the hold: the same veil, the same three seconds, the same fall into the void */
     holdMs: 3000, veil: (hp) => holdVeil(hp), gone: () => gone,
@@ -770,10 +809,11 @@ const setCat = (k, anim = true) => { cat = k; try { sessionStorage.setItem('k-ca
   itemsG.forEach((li) => { li.hidden = !hit(+li.dataset.i); }); rowsL.forEach((r) => { r.hidden = !hit(+r.dataset.i); });
   $('.wl-none', wlist).hidden = rowsL.some((r) => !r.hidden);
   if (anim && !CALM) { const box = shelf.dataset.mode === 'list' ? rowsL : itemsG;
-    box.filter((el) => !el.hidden).slice(0, 12).forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.19,1,.22,1)', delay: n * 35, fill: 'backwards' })); }
+    box.filter((el) => !el.hidden).slice(0, 12).forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)', delay: n * 35, fill: 'backwards' })); }
   ringOff();
-  if (window.__kj) window.__kj(); snd(1700, .03, .025); if (window.__kw) window.__kw(); };
-catsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && b.dataset.k !== cat) setCat(b.dataset.k); });
+  if (window.__kj) window.__kj(); if (window.KS) KS.play('swap'); if (window.__kw) window.__kw(); };
+catsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.dataset.k === cat) return;
+  if (shelf.dataset.mode === 'grid' && !body.classList.contains('morph')) KM.swap((vt) => setCat(b.dataset.k, !vt), picsNow); else setCat(b.dataset.k); });
 setCat(cat, false);
 
 /* the grid as justified rows: every row runs the full width, its pictures share one height and keep their own proportions.
@@ -836,20 +876,28 @@ let imT = 0; $$('#track img').forEach((im) => { if (!im.complete) im.addEventLis
 
 
 /* ---------- the profile photo grows into the About card: the round crop opens out into the card's portrait, then the rest of the card arrives ---------- */
-{ const av = $('.top .av');
-  if (av) av.addEventListener('click', (e) => { if (CALM || e.metaKey || e.ctrlKey || body.dataset.v === 'about') return;
-    e.preventDefault(); e.stopPropagation();
-    const a = av.getBoundingClientRect(); go('about', true);
-    requestAnimationFrame(() => { const ph = $('#idc .gc-ph'), gc = $('#idc .gc'); if (!ph) return; const b = ph.getBoundingClientRect();
-      const fly = document.createElement('div'); fly.className = 'av-fly'; fly.innerHTML = '<img src="assets/portrait-520.webp" alt="">'; document.body.append(fly);
-      const im = fly.firstChild, rr = getComputedStyle(ph.parentElement).borderTopLeftRadius;
-      ph.style.visibility = 'hidden';
-      const E = 'cubic-bezier(.2,.8,.2,1)', D = 760;
-      fly.animate([{ left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', borderRadius: '50%' },
-                   { left: b.left + 'px', top: b.top + 'px', width: b.width + 'px', height: b.height + 'px', borderRadius: `${rr} ${rr} 0 0` }], { duration: D, easing: E, fill: 'forwards' });
-      im.animate([{ transform: 'scale(2.3)', objectPosition: '50% 30%' }, { transform: 'scale(1)', objectPosition: '50% 22%' }], { duration: D, easing: E, fill: 'forwards' });
-      gc.animate([{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 560, delay: D * .45, easing: E, fill: 'backwards' });
-      setTimeout(() => { ph.style.visibility = ''; fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = () => fly.remove(); }, D); }); }, true); }
+{ const av = $('.top .av'); let busy = false;
+  if (av) av.addEventListener('click', async (e) => { if (CALM || e.metaKey || e.ctrlKey || body.dataset.v === 'about') return;
+    e.preventDefault(); e.stopPropagation(); if (busy) return; busy = true;
+    const a = av.getBoundingClientRect(), fly = document.createElement('div'), card = $('#idc .gc-ph img'), im = new Image(); fly.className = 'av-fly'; im.alt = ''; im.src = (card && card.currentSrc) || 'assets/portrait-520.webp';
+    await im.decode().catch(() => {}); fly.append(im);
+    go('about', true); const ph = $('#idc .gc-ph'), gc = $('#idc .gc'); if (!ph) { busy = false; return; }
+    /* where the portrait will rest: its box now, less whatever the view's own entrance is still shifting it by */
+    const r = ph.getBoundingClientRect(); let dy = 0; for (let el = ph; el && el !== body; el = el.parentElement) { const t = getComputedStyle(el).transform; if (t !== 'none' && el !== gc) dy += new DOMMatrixReadOnly(t).m42; }
+    const w = r.width, H = r.height, x = r.left, y = r.top - dy, rad = Math.max(0, parseFloat(getComputedStyle(ph.parentElement).borderTopLeftRadius) - 2) || 0;
+    /* the flyer is the finished portrait at its finished size. It starts as a round crop of the face, scaled down onto the profile photo; only its transform and clip change */
+    const d = H * .62, cx = w * .52 - d / 2, cy = H * .02, k = a.width / d;
+    fly.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${H}px`;
+    const from = { transform: `translate(${a.left - x - cx * k}px, ${a.top - y - cy * k}px) scale(${k})`, clipPath: `inset(${cy}px ${w - cx - d}px ${H - cy - d}px ${cx}px round ${d / 2}px ${d / 2}px ${d / 2}px ${d / 2}px)` };
+    fly.style.transform = from.transform; fly.style.clipPath = from.clipPath; body.append(fly); ph.style.visibility = 'hidden'; gc.style.opacity = '0';
+    /* two frames for the About page to lay itself out, so its first, heavy frame is not part of the movement */
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const E = 'cubic-bezier(.65,0,.35,1)', D = 700; gc.style.opacity = '';
+      gc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: D * .5, easing: 'ease-out', fill: 'backwards' });
+      $('.gc-who', gc).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: D + 110, easing: 'ease-in-out', fill: 'backwards' });   /* the name waits for the photo to land */
+      fly.animate([from, { transform: 'none', clipPath: `inset(0px 0px 0px 0px round ${rad}px ${rad}px 0px 0px)` }], { duration: D, easing: E, fill: 'forwards' });
+      /* landed: the real portrait is under it, pixel for pixel, so fading the flyer only brings up the name and the shade on top */
+      setTimeout(() => { ph.style.visibility = ''; fly.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { fly.remove(); busy = false; }; }, D + 110); })); }, true); }
 
 arrows();
 
