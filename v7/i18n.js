@@ -375,7 +375,7 @@ Object.assign(I18N.en, {
   fSay: 'Say hello', fName: 'Name', fEmail: 'Email', fSubject: 'Subject', fMessage: 'Message', fSend: 'Send message', fSending: 'Opening your mail app…', fInvalid: 'Please check the email address.', fWait: 'One moment, then try again.', fSent: 'Thank you. Your message is on its way.', fDirect: 'Or write directly', fDE: 'Germany', fCopy: 'Copy', fCopied: 'Copied', kSky: 'Sky', kSkyLive: 'Live', kSkyStill: 'Still', kContact: 'Contact', fHead: 'Let’s create something extraordinary!', fThesis: 'Thesis', fCopyTip: 'Click to copy',
   kCraftH: 'Craft', kCraftSub: 'Every picture from every project. Hover to see where it’s from.',
   kG: [['Work', 'Selected'], ['By field', 'By field'], ['Elsewhere', 'Links'], ['Off the clock', 'Play']],
-  kAll: 'All 30 projects', kMail: 'Email', kCV: 'CV', kCVdl: 'Download CV', kThesis: 'Thesis', kTheme: 'Light or dark', kOpen: 'Open', kClose: 'Close', kOf: 'of'
+  kAll: 'All 30 projects', kMail: 'Email', kCV: 'CV', kCVdl: 'Download CV', kRV: 'Recruiter view', kThesis: 'Thesis', kTheme: 'Light or dark', kOpen: 'Open', kClose: 'Close', kOf: 'of'
 });
 Object.assign(I18N.ar, {
   kTabs: [['work', 'الأعمال'], ['about', 'نبذة'], ['craft', 'الحِرفة']],
@@ -418,7 +418,7 @@ Object.assign(I18N.ar, {
   fSay: 'قل مرحباً', fName: 'الاسم', fEmail: 'البريد الإلكتروني', fSubject: 'الموضوع', fMessage: 'الرسالة', fSend: 'أرسل الرسالة', fSending: 'جارٍ فتح تطبيق البريد…', fInvalid: 'يرجى التحقق من عنوان البريد الإلكتروني.', fWait: 'لحظة، ثم حاول مرة أخرى.', fSent: 'شكراً لك، وصلت رسالتك.', fDirect: 'أو راسلني مباشرة', fDE: 'ألمانيا', fCopy: 'نسخ', fCopied: 'تم النسخ', kSky: 'السماء', kSkyLive: 'حيّة', kSkyStill: 'ثابتة', kContact: 'تواصل', fHead: 'لنصنع شيئًا استثنائيًا معًا!', fThesis: 'الأطروحة', fCopyTip: 'انقر للنسخ',
   kCraftH: 'الحِرفة', kCraftSub: 'كل صورة من كل مشروع. مرّر المؤشر لترى مصدرها.',
   kG: [['الأعمال', 'مختارة'], ['حسب المجال', 'حسب المجال'], ['في أماكن أخرى', 'روابط'], ['خارج الدوام', 'لعب']],
-  kAll: 'كل المشاريع الثلاثين', kMail: 'البريد', kCV: 'السيرة الذاتية', kCVdl: 'تنزيل السيرة الذاتية', kThesis: 'الأطروحة', kTheme: 'فاتح أو داكن', kOpen: 'افتح', kClose: 'إغلاق', kOf: 'من'
+  kAll: 'كل المشاريع الثلاثين', kMail: 'البريد', kCV: 'السيرة الذاتية', kCVdl: 'تنزيل السيرة الذاتية', kRV: 'عرض سريع', kThesis: 'الأطروحة', kTheme: 'فاتح أو داكن', kOpen: 'افتح', kClose: 'إغلاق', kOf: 'من'
 });
 
 /* v7: the About text, the sign-off and the archive link */

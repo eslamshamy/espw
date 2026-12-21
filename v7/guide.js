@@ -26,7 +26,7 @@
     reset: 'أعده إلى الزاوية', idle: 'حسناً، ستجدني هنا إن احتجتني!',
     hover: ['انقر للنصائح!', 'تحتاج مساعدة؟'], wave: 'مرحباً!', jump: 'هوب!', spin: 'ويييي', celebrate: 'هيه!', giggle: 'هذا يدغدغ!',
     excited: 'حسناً حسناً، أنا متحمس أيضاً!', grab: 'أوه!', land: 'هبطت بأمان', dizzy: 'كل شيء يدور…', home: 'عدت إلى زاويتي',
-    sleep: 'ززز… أيقظني حين تحتاجني', wake: 'استيقظت! تحتاج شيئاً؟', bye: 'أراك قريباً!', go: 'من هنا!', getCv: 'تفضّل سيرتي!', here: 'تفضّل!', q: 'إلى أين؟ جرّب «السيرة» أو اسم مشروع', qL: 'ابحث في الموقع', qGo: 'اذهب', none: 'لم أجد ذلك. جرّب «نبذة» أو «السيرة» أو اسم مشروع.', onIt: 'حاضر!', mailIt: 'سأفتح بريدك', liIt: 'لينكدإن في نافذة جديدة', sec: 'قسم', cat: 'فئة', proj: 'مشروع'
+    sleep: 'ززز… أيقظني حين تحتاجني', wake: 'استيقظت! تحتاج شيئاً؟', bye: 'أراك قريباً!', go: 'من هنا!', getCv: 'تفضّل سيرتي!', here: 'تفضّل!', q: 'اسأل أو اذهب: «ألعاب»، «ذكاء»، «السيرة»', qL: 'ابحث في الموقع', qGo: 'اذهب', none: 'لم أجد ذلك. جرّب «نبذة» أو «السيرة» أو «ذكاء» أو اسم مشروع.', onIt: 'حاضر!', mailIt: 'سأفتح بريدك', liIt: 'لينكدإن في نافذة جديدة', sec: 'قسم', cat: 'فئة', proj: 'مشروع'
   } : {
     name: 'Your guide', hi: 'Hey, I’m Eslam.', lineWork: 'A mini me, at your service.', lineAbout: 'Nice to meet you. Shall we look at the work?', lineBlog: 'Pick a booklet and read.',
     about: 'Read about me', blog: 'Read the blog', work: 'See the projects', cv: 'Download my CV', mail: 'Write to me', follow: 'Follow me',
@@ -35,7 +35,7 @@
     reset: 'Send him back to his corner', idle: 'OK, you’ll find me here if you need me!',
     hover: ['Click me for tips!', 'Need a hand?'], wave: 'Hi there!', jump: 'Hup!', spin: 'Wheee', celebrate: 'Woo!', giggle: 'Hey, that tickles!',
     excited: 'Okay okay, I’m excited too!', grab: 'Whoa!', land: 'Safe landing.', dizzy: 'Everything’s spinning…', home: 'Back in my corner.',
-    sleep: 'Zz… wake me when you need me', wake: 'I’m up! Need anything?', bye: 'See you soon!', go: 'This way!', getCv: 'Here you go!', here: 'Here you go!', q: 'Where to? Try “CV” or a project', qL: 'Search the site', qGo: 'Go', none: 'I couldn’t find that. Try “about”, “CV” or a project name.', onIt: 'On it!', mailIt: 'Opening your mail', liIt: 'LinkedIn, in a new tab', sec: 'Section', cat: 'Category', proj: 'Project'
+    sleep: 'Zz… wake me when you need me', wake: 'I’m up! Need anything?', bye: 'See you soon!', go: 'This way!', getCv: 'Here you go!', here: 'Here you go!', q: 'Ask or go: “AI”, “tools”, “CV”', qL: 'Search the site', qGo: 'Go', none: 'I couldn’t find that. Try “about”, “CV”, “AI”, “tools” or a project name.', onIt: 'On it!', mailIt: 'Opening your mail', liIt: 'LinkedIn, in a new tab', sec: 'Section', cat: 'Category', proj: 'Project'
   };
 
   /* ---------- styles (scoped .kg-) ---------- */
@@ -85,6 +85,12 @@
 .kg-sug button { width: 100%; text-align: start; border: 0; font: inherit; cursor: pointer; }
 .kg-sug small { color: var(--mute, #999); font-size: .6875rem; white-space: nowrap; }
 .kg-sug span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kg-ans { margin: 10px 0 0; padding: 12px; border-radius: calc(12px * var(--rs, 1)); background: var(--bg, #000); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)); }
+.kg-ans[hidden] { display: none; } .kg-ans b { display: block; font-size: .8125rem; font-weight: 600; line-height: 1.35; } .kg-ans p { margin: 8px 0 0; font-size: .8125rem; line-height: 1.55; color: var(--mute, #999); }
+.kg-ans-go { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.kg-ans-go button { height: 30px; padding: 0 12px; border: 0; border-radius: var(--pill, 999px); background: var(--acc, #1034a6); color: #fff; font: 500 .75rem/1 inherit; cursor: pointer; transition: transform .25s; }
+.kg-ans-go button:hover { transform: translateY(-1px); } .kg-ans-go button.sec { background: var(--s1, #18191c); color: var(--fg, #fff); box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)); }
+.kg-panel.answering .kg-links, .kg-panel.answering .kg-sug, .kg-panel.answering .kg-none { display: none; }
 .kg-none { margin: 8px 2px 0; color: var(--mute, #999); font-size: .8125rem; line-height: 1.45; }
 .kg-panel.searching .kg-links { display: none; }
 .kg-links { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
@@ -159,7 +165,7 @@
     panel = D.createElement('section'); panel.className = 'kg-panel'; panel.setAttribute('role', 'region'); panel.setAttribute('aria-label', W.name);
     panel.innerHTML = `<div class="kg-head"><span class="kg-dot" aria-hidden="true"></span><span class="kg-name">${W.name}</span>
       <button type="button" class="kg-ic" data-act="min" aria-label="${W.min}" title="${W.min}">${svg.min}</button><button type="button" class="kg-ic" data-act="close" aria-label="${W.close}" title="${W.close}">${svg.x}</button></div>
-      <p class="kg-hi">${W.hi}</p><p class="kg-line"></p><form class="kg-q" role="search"><input type="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="${W.q}" aria-label="${W.qL}"><button type="submit" aria-label="${W.qGo}">→</button></form><ul class="kg-sug" aria-live="polite"></ul><p class="kg-none" hidden>${W.none}</p><ul class="kg-links"></ul>
+      <p class="kg-hi">${W.hi}</p><p class="kg-line"></p><form class="kg-q" role="search"><input type="search" enterkeyhint="go" autocomplete="off" spellcheck="false" placeholder="${W.q}" aria-label="${W.qL}"><button type="submit" aria-label="${W.qGo}">→</button></form><ul class="kg-sug" aria-live="polite"></ul><p class="kg-none" hidden>${W.none}</p><div class="kg-ans" hidden></div><ul class="kg-links"></ul>
       <div class="kg-follow"><b>${W.follow}</b><a class="kg-soc" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">${svg.li}</a><a class="kg-soc" href="mailto:${EMAIL}" aria-label="${W.mail}" title="${W.mail}">${svg.mail}</a></div>`;
     panel.setAttribute('inert', '');
     D.body.appendChild(panel); fillPanel();
@@ -178,11 +184,13 @@
     const showHits = () => { const q = qIn.value; hits = q.trim() ? find(q) : []; panel.classList.toggle('searching', !!q.trim());
       sugEl.innerHTML = hits.map((h, i) => `<li><button type="button" class="kg-go" data-s="${i}"><span>${esc(h.label)}</span><small>${esc(h.sub)}</small></button></li>`).join('');
       noneEl.hidden = !q.trim() || hits.length > 0; placePanel(true); };
-    qIn.addEventListener('input', () => { activity(); showHits(); });
+    qIn.addEventListener('input', () => { activity(); panel.classList.remove('answering'); panel.querySelector('.kg-ans').hidden = true; showHits(); });
     qIn.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'ArrowDown') { const f = sugEl.querySelector('button'); if (f) { e.preventDefault(); f.focus(); } } });
     sugEl.addEventListener('keydown', (e) => { const bs = [...sugEl.querySelectorAll('button')], i = bs.indexOf(D.activeElement); if (i < 0) return;
       if (e.key === 'ArrowDown' && bs[i + 1]) { e.preventDefault(); bs[i + 1].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); (bs[i - 1] || qIn).focus(); } });
-    const pick = (h) => { if (!h) { noneEl.hidden = false; return; } qIn.value = ''; showHits(); setPanel(false); h.act(); };
+    const pick = (h) => { if (!h) { noneEl.hidden = false; return; } qIn.value = ''; showHits(); if (h.qa) { h.act(); return; } setPanel(false); h.act(); };
+    panel.addEventListener('click', (e) => { const g = e.target.closest('[data-g]'); if (!g) return; const box = panel.querySelector('.kg-ans'), qa = box._qa;
+      if (g.dataset.g === 'back') { box.hidden = true; panel.classList.remove('answering'); qIn.focus(); return; } if (qa) runGo(qa.go[+g.dataset.g]); });
     panel.querySelector('.kg-q').addEventListener('submit', (e) => { e.preventDefault(); if (!qIn.value.trim()) return; showHits(); pick(hits[0]); });
     sugEl.addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (b) pick(hits[+b.dataset.s]); });
     panel.addEventListener('pointerenter', () => { panelHover = true; activity(); }); panel.addEventListener('pointerleave', () => { panelHover = false; activity(); });
@@ -217,6 +225,18 @@
     let y = -1, still = 0; for (let i = 0; i < 70 && !(Math.abs(scrollY - goal) < 2 && still >= 2); i++) { await wait(60); still = Math.abs(scrollY - y) < 1 ? still + 1 : 0; y = scrollY; }
     seek(field, W.here, () => field.focus({ preventScroll: true })); }
   const sendTo = (sel, line, where) => async () => { say(W.onIt, 900); if (where) await prep(where); const t = q$(sel); if (t) seek(t, line || W.go); };
+  /* questions with answers (guideqa.js): picking one shows the answer in the panel, with buttons to read more */
+  const QW = AR ? { ans: 'إجابة', back: 'اسأل شيئاً آخر' } : { ans: 'Answer', back: 'Ask something else' };
+  function showAnswer(qa) { if (!panel) return; const el = panel.querySelector('.kg-ans'), i = AR ? 1 : 0;
+    el.innerHTML = `<b>${esc(qa.q[i])}</b><p>${esc(qa.a[i])}</p><div class="kg-ans-go">${qa.go.map((g, n) => `<button type="button" data-g="${n}"${n ? ' class="sec"' : ''}>${esc(g.l[i])}</button>`).join('')}<button type="button" class="sec" data-g="back">${esc(QW.back)}</button></div>`;
+    el._qa = qa; el.hidden = false; panel.classList.add('answering'); panel.classList.remove('searching');
+    if (ready && !away) { setPanel(true); placePanel(true); } else bringBack(); }
+  function runGo(g) { if (!g) return; setPanel(false);
+    if (g.t === 'recruiter') { if (window.KRecruiter) KRecruiter.open(); }
+    else if (g.t === 'about') sendTo(tabSel('about'))();
+    else if (g.t === 'contact') writeMe();
+    else if (g.t === 'cv') { const a = D.createElement('a'); a.href = 'assets/Eslam-ElShamy-CV.pdf'; a.download = 'Eslam-ElShamy-CV.pdf'; D.body.appendChild(a); a.click(); a.remove(); say(W.getCv, 1400); }
+    else if (g.t === 'case') { say(W.go, 900); setTimeout(() => { location.href = (AR ? 'ar/' : '') + 'work/' + g.id + '/'; }, REDUCE ? 0 : 500); } }
   let INDEX = null;
   function index() {
     if (INDEX) return INDEX;
@@ -227,6 +247,7 @@
     add(AR ? 'الأعمال' : 'Work', W.sec, ['work', 'projects', 'portfolio', 'selected work', 'case studies', 'الاعمال', 'المشاريع', 'اعمال', 'مشاريع'], sendTo('.top .tabs a[data-tab="work"]'));
     add(AR ? 'السيرة الذاتية (PDF)' : 'CV (PDF)', W.sec, ['cv', 'resume', 'résumé', 'download', 'السيره الذاتيه', 'السيره', 'سيره', 'تحميل'], sendTo('.top .dl-cv', W.getCv));
     add(AR ? 'قل مرحباً: نموذج التواصل' : 'Say hello: contact form', W.sec, ['contact', 'say hello', 'hello', 'form', 'قل مرحبا', 'مرحبا', 'email', 'mail', 'write', 'hire', 'reach', 'message', 'تواصل', 'بريد', 'راسل', 'راسلني', 'ايميل'], () => { const b = q$('#hiBtn'); if (b && onScreen(b)) seek(b, W.go); else if (b) b.click(); else { say(W.mailIt, 1400); location.href = 'mailto:' + EMAIL; } });
+    add(AR ? 'عرض سريع للمُوظِّفين' : 'Recruiter view', W.sec, ['recruiter', 'recruiters', 'hiring', 'hire', 'quick', 'quick read', 'summary', 'one page', 'overview', 'عرض سريع', 'موظف', 'توظيف', 'ملخص'], () => { if (window.KRecruiter) KRecruiter.open(); });
     add('LinkedIn', W.sec, ['linkedin', 'linked in', 'social', 'لينكدان', 'لينكد ان'], () => { say(W.liIt, 1400); window.open('https://linkedin.com/in/eslamshamy', '_blank', 'noopener'); });
     add(AR ? 'لمحات' : 'Highlights', W.sec, ['highlights', 'reel', 'showreel', 'لمحات'], sendTo('#reel', null, 'shelf'));
     add(AR ? 'العب بالموقع' : 'Play with the site', W.sec, ['play', 'game', 'fun', 'breakout', 'العب', 'لعبه'], sendTo('#play', null, 'top'));
@@ -240,6 +261,7 @@
       add(x.title || pj.caseId, (x.kind || W.proj).split('·')[0].trim(), keys, async () => { say(W.onIt, 900); await prep('shelf');
         const card = [...D.querySelectorAll(`#track a[href="${url}"], #ringCam a[href="${url}"], #wlist a[href="${url}"]`)].find(onScreen);
         if (card) seek(card, W.go); else { say(W.go, 900); setTimeout(() => { location.href = url; }, REDUCE ? 0 : 500); } }); });
+    if (window.KGuideQA) KGuideQA.forEach((qa) => out.push({ label: qa.q[AR ? 1 : 0], sub: QW.ans, keys: qa.keys.concat(qa.q).map(norm).filter(Boolean), qa, act: () => showAnswer(qa) }));
     return (INDEX = out);
   }
   /* every word typed has to hit the entry; whole words and starts of words count most, sections win ties */
@@ -250,7 +272,7 @@
         for (const k of e.keys) { if (k === w) best = Math.max(best, 100); else if (k.startsWith(w)) best = Math.max(best, 80);
           else if (k.split(' ').some((t) => t.startsWith(w))) best = Math.max(best, 70); else if (w.length > 2 && k.includes(w)) best = Math.max(best, 45); }
         if (!best && strict) return null; sc += best; }
-      return sc ? { e, sc: sc / words.length + (e.sub === W.sec ? 3 : 0) - i * .001 } : null; }).filter(Boolean);
+      return sc ? { e, sc: sc / words.length + (e.sub === W.sec || e.qa ? 3 : 0) - i * .001 } : null; }).filter(Boolean);
     if (!scored.length && strict && words.length > 1) return find(raw, false);   /* nothing has every word: take what has some */
     return scored.sort((a, b) => b.sc - a.sc).slice(0, 5).map((x) => x.e);
   }

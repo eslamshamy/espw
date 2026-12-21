@@ -217,7 +217,7 @@ const counts = (c) => ALL_PROJECTS.filter((p) => (p.cats || []).includes(c)).len
 $('#sbIn').innerHTML =
   grp(G[0][0], ORDER.map(P).filter(Boolean).map((p) => lnk(X(p).title, href(p), year(p))).concat(lnk(T('kAll'), 'work.html', '30'))) +
   grp(G[1][0], ['uiux', 'architecture', 'multimedia', 'installations', 'research', 'coding'].filter((c) => list.some((p) => (p.cats || []).includes(c))).map((c) => `<button type="button" data-cat="${c}"><span>${esc(catName(c))}</span><small>${list.filter((p) => (p.cats || []).includes(c)).length}</small></button>`)) +
-  grp(G[2][0], [lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@')]) +
+  grp(G[2][0], [`<button type="button" data-open="recruiter"><span>${esc(T('kRV'))}</span><small>↗</small></button>`, lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@')]) +
   grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]);
 $('#sbPg').addEventListener('click', () => { setSb(false); $('#pgTab').click(); });
 const sb = $('#sb'), sbBtn = $('#sbBtn');

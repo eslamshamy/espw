@@ -44,6 +44,8 @@
     el.textContent = t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200); };
   const MAIL = ['info', 'eslamshamy.com'].join('@'), ACT = AR ? 'إجراء' : 'Action';
   const ACTIONS = [
+    { label: AR ? 'افتح العرض السريع' : 'Open recruiter view', sub: ACT, keys: ['recruiter', 'recruiters', 'hiring', 'hire', 'quick read', 'summary', 'عرض سريع', 'موظف', 'توظيف', 'ملخص'],
+      act: () => { if (window.KRecruiter) KRecruiter.open(); else location.href = (AR ? '/ar/' : '/') + '?view=recruiter'; } },
     { label: AR ? 'انسخ بريدي الإلكتروني' : 'Copy my email', sub: ACT, keys: ['copy', 'copy email', 'email', 'mail', 'contact', 'انسخ', 'نسخ', 'بريد', 'ايميل'],
       act: () => { const ok = () => toast(AR ? 'نُسخ: ' + MAIL : 'Copied: ' + MAIL); (navigator.clipboard ? navigator.clipboard.writeText(MAIL).then(ok, () => toast(MAIL)) : toast(MAIL)); } },
     { get label() { return isLight() ? (AR ? 'الوضع الداكن' : 'Switch to dark') : (AR ? 'الوضع الفاتح' : 'Switch to light'); }, sub: ACT,

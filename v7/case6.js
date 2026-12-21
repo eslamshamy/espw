@@ -26,7 +26,7 @@ const pre = AR ? 'ar/' : '';
 
 $$('[data-w]').forEach((el) => { el.textContent = w(el.dataset.w); });
 $$('[data-wl]').forEach((el) => { el.setAttribute('aria-label', w(el.dataset.wl)); });
-$('#close').setAttribute('aria-label', w('close')); $('#close').href = pre + 'index.html#work';
+$('#close').setAttribute('aria-label', w('close')); { const rl = $('#rvLink'); if (rl) { rl.href = pre + 'index.html?view=recruiter'; rl.setAttribute('aria-label', AR ? 'عرض سريع' : 'Recruiter view'); rl.title = rl.getAttribute('aria-label'); } } $('#close').href = pre + 'index.html#work';
 $$('.tabs a').forEach((a, i) => { a.href = pre + 'index.html#' + (i ? 'about' : 'work'); });
 $('#cvP').setAttribute('aria-label', w('prev')); $('#cvN').setAttribute('aria-label', w('next'));
 $('#cv').setAttribute('aria-label', w('covers'));
