@@ -655,8 +655,8 @@ const BRIEF = {
   close: ['Back to the full site', 'العودة إلى الموقع كاملاً'],
   k: ['Recruiter view', 'عرض سريع'],
   role: ['Product Designer at COMPREDICT', 'مصمم منتجات في COMPREDICT'],
-  sum: ['I design B2B SaaS tools such as DataPilot end to end, from the problem and the flows to high-fidelity UI, prototypes, testing with users and hand-off. Trained as an architect, with a Master’s in Integrated Design from Bauhaus Dessau (grade 1.4) and the Google UX Design Professional Certificate. I prototype in code.',
-        'أصمم أدوات B2B SaaS مثل DataPilot من البداية إلى النهاية: من المشكلة ومسارات الاستخدام إلى الواجهات عالية الدقة والنماذج الأولية والاختبار مع المستخدمين والتسليم. خلفيتي معمارية، وأحمل ماجستير التصميم المتكامل من باوهاوس ديساو (تقدير 1.4) وشهادة Google UX Design الاحترافية. أبني نماذجي الأولية بالكود.'],
+  sum: ['I design B2B SaaS tools such as DataPilot end to end, from the problem and the flows to high-fidelity UI, prototypes, testing with users and hand-off. Trained as an architect, with a Master’s in Integrated Design from Anhalt University (grade 1.4) and the Google UX Design Professional Certificate. I prototype in code.',
+        'أصمم أدوات B2B SaaS مثل DataPilot من البداية إلى النهاية: من المشكلة ومسارات الاستخدام إلى الواجهات عالية الدقة والنماذج الأولية والاختبار مع المستخدمين والتسليم. خلفيتي معمارية، وأحمل ماجستير التصميم المتكامل من جامعة أنهالت (تقدير 1.4) وشهادة Google UX Design الاحترافية. أبني نماذجي الأولية بالكود.'],
   casesK: ['Three case studies', 'ثلاث دراسات حالة'],
   cases: [
     ['compredict-sensors', ['COMPREDICT Virtual Sensors', 'حساسات COMPREDICT الافتراضية'], ['Made an invisible software product visible: a scroll-driven 3D site that visits 11 sensors on one car.', 'جعلت منتجاً برمجياً غير مرئي مرئياً: موقع ثلاثي الأبعاد يزور 11 حساساً على سيارة واحدة.'], ['Design and front-end · 2026', 'التصميم والواجهة · 2026']],
@@ -672,7 +672,7 @@ const BRIEF = {
   ],
   edK: ['Education', 'التعليم'],
   ed: [
-    [['Master of Integrated Design · grade 1.4', 'ماجستير التصميم المتكامل · تقدير 1.4'], ['Anhalt University, Bauhaus Dessau · 2024 – 2026', 'جامعة أنهالت، باوهاوس ديساو · 2024 – 2026']],
+    [['Master of Integrated Design · grade 1.4', 'ماجستير التصميم المتكامل · تقدير 1.4'], ['Anhalt University · 2024 – 2026', 'جامعة أنهالت · 2024 – 2026']],
     [['Master of Design, exchange · Distinction', 'ماجستير التصميم، تبادل · امتياز'], ['Arts University Plymouth · 2026', 'جامعة الفنون في بليموث · 2026']],
     [['Bachelor of Architecture', 'بكالوريوس العمارة'], ['University of Bahrain · 2016 – 2021', 'جامعة البحرين · 2016 – 2021']],
   ],

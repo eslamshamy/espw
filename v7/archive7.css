@@ -1,16 +1,16 @@
 /* v7 archive (work.html): on top of case6.css, so the bar, tokens, preferences and type match the home and project pages */
-.arc { padding: 120px var(--pad) 80px; max-width: 1440px; margin: 0 auto; }
+.arc { padding: 120px var(--pad) 20px; max-width: 1440px; margin: 0 auto; }
 .arc-hd h1 { margin: 0; font: 500 clamp(2.4rem, 5vw, 4.25rem)/1 var(--sans); letter-spacing: -.035em; color: var(--fg); animation: a7in .7s var(--e) backwards; }
 [lang=ar] .arc-hd h1 { letter-spacing: 0; line-height: 1.2; }
 .arc-sub { max-width: 38em; margin: 16px 0 0; color: var(--mute); font-size: clamp(.9375rem, 1.1vw, 1.0625rem); line-height: 1.55; animation: a7in .7s .08s var(--e) backwards; }
-.arc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 34px; padding-bottom: 18px; border-bottom: 1px solid var(--line); animation: a7in .7s .14s var(--e) backwards; }
-.arc-f { display: flex; flex-wrap: wrap; gap: 6px; }
-.arc-f button { display: inline-flex; align-items: baseline; gap: 6px; height: 34px; padding: 0 14px; border-radius: var(--pill); font-size: .875rem; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line); transition: color .2s, background .2s, box-shadow .2s, transform .15s; line-height: 34px; }
-.arc-f button small { font: 500 .6875rem/1 var(--mono); color: var(--dim); }
-.arc-f button:hover { color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 30%, transparent); }
-.arc-f button:active { transform: scale(.97); }
-.arc-f button[aria-pressed=true] { background: var(--fg); color: var(--bg); box-shadow: none; } .arc-f button[aria-pressed=true] small { color: inherit; opacity: .6; }
-.arc-v { width: 200px; }
+.arc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 34px; animation: a7in .7s .14s var(--e) backwards; }
+.arc-f { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+.arc-f button { display: inline-flex; align-items: baseline; height: auto; padding: 6px 0; border-radius: 0; background: none; box-shadow: none; font: 400 .75rem/1.2 var(--sans); text-transform: uppercase; letter-spacing: .03em; color: color-mix(in srgb, var(--fg) 58%, transparent); transition: color .3s; }
+[lang=ar] .arc-f button { font-size: .875rem; letter-spacing: 0; }
+.arc-f button small { display: none; }
+.arc-f button:hover { color: color-mix(in srgb, var(--fg) 85%, transparent); }
+.arc-f button[aria-pressed=true] { background: none; box-shadow: none; color: var(--fg); }
+.arc-f button:focus-visible { outline: 1px solid var(--fg); outline-offset: 4px; }
 .arc-n { margin: 16px 0 22px; font: 500 .75rem/1 var(--mono); color: var(--mute); letter-spacing: .04em; }
 
 /* grid: covers with the title under them */
@@ -51,6 +51,53 @@ a.it:focus-visible { outline: none; } a.it:focus-visible .pic { box-shadow: 0 0 
 
 @keyframes a7in { from { opacity: 0; transform: translateY(10px); } }
 @media (max-width: 1000px) { .arc-g { grid-template-columns: repeat(2, minmax(0, 1fr)); } .arc-g[data-view=list] .it { grid-template-columns: 4em minmax(0, 1fr) minmax(0, 1fr) 1.2em; } .arc-g[data-view=list] .ds { display: none; } .arc-g[data-view=list] .ar { grid-column: 4; } .arc-g[data-view=list] .soon { grid-column: 2 / 4; } }
-@media (max-width: 600px) { .arc { padding-top: 96px; } .arc-g { grid-template-columns: 1fr; gap: 28px; } .arc-v { width: 100%; }
+@media (max-width: 600px) { .arc { padding-top: 96px; } .arc-g { grid-template-columns: 1fr; gap: 28px; } 
   .arc-g[data-view=list] .it { grid-template-columns: 3.6em minmax(0, 1fr) 1.2em; } .arc-g[data-view=list] .kd { grid-column: 2; grid-row: 2; font-size: .8125rem; } .arc-g[data-view=list] .ar { grid-column: 3; } .arc-g[data-view=list] .soon { grid-column: 2; grid-row: 3; } }
 @media (prefers-reduced-motion: reduce) { .arc-hd h1, .arc-sub, .arc-bar, .arc-g li { animation: none; } .it .pic img { transition: none; } }
+
+/* the grid is the Work page's: justified rows, tight gaps, pictures only; hover leans and lifts the card, pushes the picture in and slides the name and year down from the top */
+.arc-g:not([data-view=list]) { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 12px; }
+.arc-g:not([data-view=list]) li { flex: none; position: relative; perspective: 1100px; }
+.arc-g:not([data-view=list]) li:hover, .arc-g:not([data-view=list]) li:focus-within { z-index: 3; }
+.arc-g:not([data-view=list]) .it { display: block; height: 100%; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)); transition: --lz .45s var(--e); }
+.arc-g:not([data-view=list]) a.it:hover { --lz: 30px; }
+.arc-g:not([data-view=list]) .it .pic { height: 100%; margin: 0; aspect-ratio: auto; border-radius: calc(4px * var(--rs)); box-shadow: none; transition: box-shadow .45s var(--e); }
+.arc-g:not([data-view=list]) a.it:hover .pic { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .75); }
+.arc-g:not([data-view=list]) .it .pic img { transition: transform .9s var(--e), opacity .6s; }
+.arc-g:not([data-view=list]) a.it:hover .pic img { transform: scale(1.08); }
+.arc-g:not([data-view=list]) .it :is(.yr, .tt, .kd, .soon) { display: none; }
+.pill { display: none; }
+.arc-g:not([data-view=list]) .it .pill { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; position: absolute; left: 10px; right: 10px; top: 10px; padding: 9px 12px; border-radius: calc(9px * var(--rs)); font-size: .8125rem; line-height: 1.25; color: #fff; white-space: nowrap; overflow: hidden; text-align: start;
+  background: color-mix(in srgb, #000 62%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); opacity: 0; transform: translateY(calc(-100% - 14px)); translate: calc(var(--px, 0) * 1.5px) calc(var(--py, 0) * 1.3px); transition: transform .5s var(--e), opacity .3s; pointer-events: none; }
+.arc-g:not([data-view=list]) .it .pill i { flex: none; font: 500 .6875rem/1 var(--mono); font-style: normal; color: rgba(255, 255, 255, .7); }
+.arc-g:not([data-view=list]) a.it:hover .pill, .arc-g:not([data-view=list]) a.it:focus-visible .pill { opacity: 1; transform: none; }
+.arc-g:not([data-view=list]) a.it:hover .tt { text-decoration: none; }
+@media (max-width: 760px) { .arc-g:not([data-view=list]) { gap: 8px; } }
+@media (hover: none) { .arc-g:not([data-view=list]) .it .pill { opacity: 1; transform: none; translate: none; } }
+@media (prefers-reduced-motion: reduce) { .arc-g:not([data-view=list]) .it { transform: none; } .arc-g:not([data-view=list]) .it .pill { translate: none; } }
+@property --lz { syntax: '<length>'; inherits: true; initial-value: 0px; }
+
+/* the view switcher is the home page's: a small icon pill fixed at the bottom centre */
+.ctl { position: fixed; z-index: 55; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; }
+.seg { display: flex; padding: 4px; gap: 2px; border-radius: var(--pill); background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
+.seg button { width: 38px; height: 32px; border-radius: var(--pill); display: grid; place-items: center; color: var(--mute); transition: background .3s, color .3s; }
+.seg button[aria-pressed=true] { background: var(--s2); color: var(--fg); }
+.seg svg { width: 17px; height: 17px; transition: transform .35s var(--e); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.seg button:hover svg { transform: scale(1.1); }
+:root[data-tint] .seg button[aria-pressed=true] { background: color-mix(in srgb, var(--tint) 30%, var(--s2)); }
+:root[data-theme=light] .seg { background: #f7f7f7; }
+:root[data-theme=light] .seg button[aria-pressed=true] { background: #e0e0e0; color: #121212; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .06); }
+:root[data-theme=light][data-tint] .seg button[aria-pressed=true] { background: color-mix(in srgb, var(--tint) 22%, #e2e2e2); }
+:root[data-style=glass] .seg { background: var(--glass); -webkit-backdrop-filter: blur(18px) saturate(1.7); backdrop-filter: blur(18px) saturate(1.7); box-shadow: inset 0 1px 0 var(--glass-hi), inset 0 0 0 1px var(--glass-line), var(--glass-sh); }
+:root[data-style=glass] .seg button[aria-pressed=true] { background: var(--glass-on); box-shadow: inset 0 1px 0 var(--glass-hi); color: var(--fg); }
+
+/* the title is drawn by particles (archivedots.js); the real heading stays, see-through */
+.arc-hd h1.dotted { position: relative; color: transparent; }
+.arc-dots { position: absolute; pointer-events: none; }
+/* room between the categories and the grid */
+.arc-bar { padding-bottom: 0; margin-bottom: 44px; }
+
+/* the footer is a shadow vignette with its text on top: a soft dark fade across the full width, deepest at the bottom edge (it adds no height) */
+.arc-ft { position: relative; isolation: isolate; border-top: 0; padding-top: 70px; padding-bottom: 24px; color: color-mix(in srgb, var(--fg) 66%, transparent); }
+.arc-ft::before { content: ''; position: absolute; z-index: -1; pointer-events: none; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw; background: linear-gradient(to top, rgba(0, 0, 0, .72), rgba(0, 0, 0, .34) 55%, transparent); }
+:root[data-theme=light] .arc-ft::before { background: linear-gradient(to top, rgba(30, 28, 24, .2), rgba(30, 28, 24, .08) 55%, transparent); }

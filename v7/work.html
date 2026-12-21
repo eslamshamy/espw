@@ -51,7 +51,7 @@
   <p class="pl" data-w="style">Style</p>
   <div class="pseg" data-k="style" role="group"><button type="button" data-v="square"><i class="sw sw-s" aria-hidden="true"></i><span data-w="square">Square</span></button><button type="button" data-v="rounded"><i class="sw sw-r" aria-hidden="true"></i><span data-w="rounded">Rounded</span></button><button type="button" data-v="glass"><i class="sw sw-b" aria-hidden="true"></i><span data-w="glass">Glass</span></button></div>
   <p class="pl" data-w="tint">Tint</p>
-  <div class="tints" data-k="tint" role="group"><button type="button" data-v="" class="t0" data-wl="tintNone"></button><button type="button" data-v="#f0643c" style="--c:#f0643c" aria-label="Orange"></button><button type="button" data-v="#e8467c" style="--c:#e8467c" aria-label="Pink"></button><button type="button" data-v="#8b6cf6" style="--c:#8b6cf6" aria-label="Violet"></button><button type="button" data-v="#2f7cf6" style="--c:#2f7cf6" aria-label="Blue"></button><button type="button" data-v="#4caf50" style="--c:#4caf50" aria-label="Green"></button><label class="tplus"><input type="color" id="tintPick" value="#f6c544" data-wl="tintPick"><span aria-hidden="true">+</span></label></div>
+  <div class="tints" data-k="tint" role="group"><button type="button" data-v="" class="t0" data-wl="tintNone"></button><button type="button" data-v="#f0643c" style="--c:#f0643c" aria-label="Orange"></button><button type="button" data-v="#e8467c" style="--c:#e8467c" aria-label="Pink"></button><button type="button" data-v="#8b6cf6" style="--c:#8b6cf6" aria-label="Violet"></button><button type="button" data-v="#1034a6" style="--c:#1034a6" aria-label="Blue"></button><button type="button" data-v="#4caf50" style="--c:#4caf50" aria-label="Green"></button><label class="tplus"><input type="color" id="tintPick" value="#f6c544" data-wl="tintPick"><span aria-hidden="true">+</span></label></div>
   <p class="pl" data-w="sound">Sound</p>
   <div class="pseg" data-k="sound" role="group"><button type="button" data-v="on" data-w="on">On</button><button type="button" data-v="off" data-w="off">Off</button></div>
   <p class="pl" id="langL" data-w="langL">Language</p>
@@ -63,7 +63,7 @@
     <h1 data-w="all">Archive</h1>
     <div class="arc-bar">
       <div class="arc-f" id="arcF" role="group" data-wl="filter"></div>
-      <div class="pseg arc-v" role="group" data-wl="view"><button type="button" data-view="grid" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg><span data-w="grid">Grid</span></button><button type="button" data-view="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12"/></svg><span data-w="list">Index</span></button></div>
+      <div class="ctl" id="arcCtl"><div class="seg" role="group" data-wl="view"><button type="button" data-view="grid" aria-pressed="true" data-wl="grid"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="4" width="5" height="5" rx="1.2"/><rect x="11" y="4" width="5" height="5" rx="1.2"/><rect x="4" y="11" width="5" height="5" rx="1.2"/><rect x="11" y="11" width="5" height="5" rx="1.2"/></svg></button><button type="button" data-view="list" aria-pressed="false" data-wl="list"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h12"/></svg></button></div></div>
     </div>
   </section>
   <ul class="arc-g" id="arcG"></ul>
@@ -73,6 +73,7 @@
 <script src="scenes.js?v=1"></script>
 <script src="projects-data.js?v=1"></script>
 <script src="archive7.js?v=1"></script>
+<script src="archivedots.js?v=1"></script>
 <script src="topsearch.js?v=1" defer></script>
 <script src="cursor.js?v=1" defer></script>
 </body>

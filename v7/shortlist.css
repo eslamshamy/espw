@@ -40,3 +40,11 @@
 .sl-toast.on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .sl-toast button { padding: 6px 12px; border-radius: var(--pill); background: color-mix(in srgb, var(--bg) 18%, transparent); color: inherit; font: 500 .8125rem/1 var(--sans); } .sl-toast button:hover { background: color-mix(in srgb, var(--bg) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .sv, .sl-toast { transition: opacity .2s; } .sl-badge.pop { animation: none; } }
+.track .sv { top: auto; bottom: 10px; }   /* on a grid picture the star sits at the bottom corner */
+/* the star rides with its picture: the same lean and lift the card has (home5.js sets --rx, --ry on the li; --lz comes from the hover) */
+.shelf[data-mode=grid] .track li:hover, .shelf[data-mode=grid] .track li:focus-within { --lz: 30px; }
+.shelf[data-mode=grid] .track .sv { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)) scale(.85); transition: opacity .25s, transform .45s var(--e), background .2s, color .2s; }
+.shelf[data-mode=grid] .track li:hover .sv, .shelf[data-mode=grid] .track li:focus-within .sv, .shelf[data-mode=grid] .track .sv[aria-pressed=true] { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateZ(var(--lz, 0px)); }
+.shelf[data-mode=grid] .track .sv:active { transform: scale(.9); }
+@media (prefers-reduced-motion: reduce) { .shelf[data-mode=grid] .track .sv, .shelf[data-mode=grid] .track li:hover .sv { transform: none; } }
+.shelf[data-mode=grid] .track li { transition: --lz .45s var(--e); }

@@ -45,14 +45,16 @@
   const phTrack = $('#phTrack'), STEP = 260, ezo = (t) => 1 - Math.pow(1 - t, 3), ezio = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const phTick = () => { const rings = $$('#rings .rg'), cards = $$('#phCards .pcd');
     if (phone.matches || CALM) { rings.forEach((g) => { g.style.transform = ''; }); cards.forEach((c) => { c.style.cssText = c.style.cssText.replace(/transform[^;]*;?|opacity[^;]*;?/g, ''); }); return; }
-    const p = Math.max(0, -phTrack.getBoundingClientRect().top) / STEP, dir = AR ? -1 : 1;
+    const trTop = phTrack.getBoundingClientRect().top, p = Math.max(0, -trTop) / STEP, dir = AR ? -1 : 1, here = trTop <= 74;   /* the cards belong to this section: nothing shows before it is pinned */
     rings.forEach((g, k) => { const t = ezio(clamp(p - k)), a = RING[k][1]; g.style.transform = `rotate(${(-a + a * t).toFixed(2)}deg)`; });
     const gcR = $('#idc .gc'), stR = $('#phStage').getBoundingClientRect(), cw = cards[0].offsetWidth;
     /* each card starts hidden behind the photo card and slides out from under it to its place */
     const from = gcR ? (gcR.getBoundingClientRect().left + gcR.offsetWidth / 2) - (AR ? stR.left + cw / 2 : stR.right - cw / 2) : -(AR ? -1 : 1) * 460;
-    cards.forEach((c, i) => { const t = ezo(clamp(p - i)), d = Math.max(0, p - i - 1);
-      c.style.transform = `translate3d(${(from * (1 - t)).toFixed(1)}px, ${(-26 * Math.min(d, 3)).toFixed(1)}px, 0) scale(${(1 - .045 * Math.min(d, 3)).toFixed(3)})`;
-      c.style.opacity = String(p < i - .02 ? 0 : Math.max(0, 1 - .22 * Math.max(0, d - 1))); }); };
+    /* ...and from the photo card's own height and middle, a touch smaller, so none of it shows until it slides clear */
+    const fy = gcR ? (gcR.getBoundingClientRect().top + gcR.offsetHeight / 2) - (stR.top + stR.height / 2 - 215 + cards[0].offsetHeight / 2) : 0;
+    cards.forEach((c, i) => { const t = ezo(clamp(p - i)), d = Math.max(0, p - i - 1), sc = 1 - .045 * Math.min(d, 3);
+      c.style.transform = `translate3d(${(from * (1 - t)).toFixed(1)}px, ${(fy * (1 - t) - 26 * Math.min(d, 3)).toFixed(1)}px, 0) scale(${(sc * (.84 + .16 * t)).toFixed(3)})`;
+      c.style.opacity = String(!here || p < i - .02 ? 0 : Math.max(0, 1 - .22 * Math.max(0, d - 1))); }); };
   addEventListener('scroll', phTick, { passive: true }); addEventListener('resize', phTick);
   if (window.ResizeObserver) new ResizeObserver(phTick).observe($('#phStage')); phTick();
 
@@ -85,9 +87,9 @@
 
   /* ---- research and talks ---- */
   if (typeof RESEARCH !== 'undefined') {
-    const KI = T('kinds'), OP = T('open');
-    $('#rs').innerHTML = `<ul class="abm-acc">${RESEARCH.map((r) => `<li class="abm-rv"><button type="button" aria-expanded="false"><span class="mono a">${esc(r[0])}</span><b class="t" dir="ltr">${esc(r[1])}</b><span class="mono kind">${esc(KI[r[3]] || r[3])}</span><i class="pm" aria-hidden="true"></i></button>
-      <div class="more"><div><p dir="ltr">${esc(r[2])}${r[4] ? `<br><a class="mono" href="${esc(r[4])}" target="_blank" rel="noopener">${esc(OP)}</a>` : ''}</p></div></div></li>`).join('')}</ul>`;
+    const KI = T('kinds');
+    /* the same rows as Experience and Education: the title in bold, its kind beside it, the year on the right, and the venue underneath */
+    $('#rs').innerHTML = `<ul class="bgl">${RESEARCH.map((r) => `<li class="abm-rv"><b dir="ltr">${r[4] ? `<a href="${esc(r[4])}" target="_blank" rel="noopener">${esc(r[1])}</a>` : esc(r[1])}</b><span>${esc(KI[r[3]] || r[3])}</span><em dir="ltr">${esc(r[0])}</em><small dir="ltr">${esc(r[2])}</small></li>`).join('')}</ul>`;
     $$('#rs li').forEach(reveal);
   }
   /* one row open at a time in each list */

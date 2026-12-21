@@ -1,4 +1,4 @@
-/* Recruiter view: one dense sheet with the role, three case studies with a one-line outcome, experience, education, skills, the CV and the contact, in the site's own theme.
+/* Recruiter view: one dense sheet with the role, the case studies with a one-line outcome, experience, education, skills, the CV and the contact, in the site's own theme.
    Opens from the header button, the sidebar, the guide (Cmd+K) or a link with ?view=recruiter, so it can be sent to someone. Esc or the X closes it.
    If the visitor has a shortlist (shortlist.js), it appears at the top. */
 (() => {
@@ -13,9 +13,9 @@ const BRIEF = {
   close: ['Back to the full site', 'العودة إلى الموقع كاملاً'],
   k: ['Recruiter view', 'عرض سريع'],
   role: ['Product Designer at COMPREDICT', 'مصمم منتجات في COMPREDICT'],
-  sum: ['I design B2B SaaS tools such as DataPilot end to end, from the problem and the flows to high-fidelity UI, prototypes, testing with users and hand-off. Trained as an architect, with a Master’s in Integrated Design from Bauhaus Dessau (grade 1.4) and the Google UX Design Professional Certificate. I prototype in code.',
-        'أصمم أدوات B2B SaaS مثل DataPilot من البداية إلى النهاية: من المشكلة ومسارات الاستخدام إلى الواجهات عالية الدقة والنماذج الأولية والاختبار مع المستخدمين والتسليم. خلفيتي معمارية، وأحمل ماجستير التصميم المتكامل من باوهاوس ديساو (تقدير 1.4) وشهادة Google UX Design الاحترافية. أبني نماذجي الأولية بالكود.'],
-  casesK: ['Three case studies', 'ثلاث دراسات حالة'],
+  sum: ['I design B2B SaaS tools such as DataPilot end to end, from the problem and the flows to high-fidelity UI, prototypes, testing with users and hand-off. Trained as an architect, with a Master’s in Integrated Design from Anhalt University (grade 1.4) and the Google UX Design Professional Certificate. I prototype in code.',
+        'أصمم أدوات B2B SaaS مثل DataPilot من البداية إلى النهاية: من المشكلة ومسارات الاستخدام إلى الواجهات عالية الدقة والنماذج الأولية والاختبار مع المستخدمين والتسليم. خلفيتي معمارية، وأحمل ماجستير التصميم المتكامل من جامعة أنهالت (تقدير 1.4) وشهادة Google UX Design الاحترافية. أبني نماذجي الأولية بالكود.'],
+  casesK: ['Case studies', 'دراسات الحالة'],
   cases: [
     ['compredict-sensors', ['COMPREDICT Virtual Sensors', 'حساسات COMPREDICT الافتراضية'], ['Made an invisible software product visible: a scroll-driven 3D site that visits 11 sensors on one car.', 'جعلت منتجاً برمجياً غير مرئي مرئياً: موقع ثلاثي الأبعاد يزور 11 حساساً على سيارة واحدة.'], ['Design and front-end · 2026', 'التصميم والواجهة · 2026']],
     ['imet', ['Explore Imet', 'استكشف إيمت'], ['Participatory research with the public and AI, shown in Europe’s largest 360° dome of its kind; thesis nominated for the Dessau Design Award.', 'بحث تشاركي مع الجمهور والذكاء الاصطناعي، عُرض في أكبر قبة 360° من نوعها في أوروبا؛ ورُشّحت الأطروحة لجائزة ديساو للتصميم.'], ['UX research · Master’s thesis · 2026', 'أبحاث تجربة المستخدم · أطروحة ماجستير · 2026']],
@@ -23,20 +23,22 @@ const BRIEF = {
   ],
   xpK: ['Experience', 'الخبرة'],
   xp: [
-    [['Product Designer', 'مصمم منتجات'], ['COMPREDICT GmbH, Dessau', 'COMPREDICT، ديساو'], ['May 2025 – now', 'مايو 2025 – الآن'], ['B2B SaaS product design end to end; rebuilt the company’s visual brand system.', 'تصميم منتجات B2B SaaS من البداية إلى النهاية؛ وأعدت بناء نظام الهوية البصرية للشركة.']],
-    [['Trainee Architect', 'معماري متدرب'], ['Zaha Hadid Architects, Venice', 'زها حديد للعمارة، البندقية'], ['Jun – Jul 2024', 'يونيو – يوليو 2024'], ['Worked with a local stakeholder and an interdisciplinary team on site-specific proposals.', 'عملت مع جهة محلية وفريق متعدد التخصصات على مقترحات خاصة بالموقع.']],
-    [['Art Director', 'مدير فني'], ['Space Studio, Manama', 'Space Studio، المنامة'], ['Aug 2023 – May 2024', 'أغسطس 2023 – مايو 2024'], ['Identity and content strategy for the Misaha podcast: 30,000+ subscribers and 2 million views in its first year.', 'الهوية واستراتيجية المحتوى لبودكاست مساحة: أكثر من 30,000 مشترك ومليونا مشاهدة في عامه الأول.']],
-    [['Design and Sales Consultant', 'مستشار تصميم ومبيعات'], ['Chughtaiz Entreprise, Lahore', 'Chughtaiz، لاهور'], ['Feb – Jul 2023', 'فبراير – يوليو 2023'], ['Led 5 designers through more than 50 interior projects.', 'قدت 5 مصممين في أكثر من 50 مشروعاً داخلياً.']],
+    [['Product Designer', 'مصمم منتجات'], ['COMPREDICT GmbH, Germany', 'COMPREDICT، ألمانيا'], ['May 2025 – now', 'مايو 2025 – الآن'], ['B2B SaaS product design end to end; rebuilt the company’s visual brand system.', 'تصميم منتجات B2B SaaS من البداية إلى النهاية؛ وأعدت بناء نظام الهوية البصرية للشركة.']],
+    [['Trainee Architect', 'معماري متدرب'], ['Zaha Hadid Architects, Italy', 'زها حديد للعمارة، إيطاليا'], ['Jun – Jul 2024', 'يونيو – يوليو 2024'], ['Worked with a local stakeholder and an interdisciplinary team on site-specific proposals.', 'عملت مع جهة محلية وفريق متعدد التخصصات على مقترحات خاصة بالموقع.']],
+    [['Art Director', 'مدير فني'], ['Space Studio, Bahrain', 'Space Studio، البحرين'], ['Aug 2023 – May 2024', 'أغسطس 2023 – مايو 2024'], ['Identity and content strategy for the Misaha podcast: 30,000+ subscribers and 2 million views in its first year.', 'الهوية واستراتيجية المحتوى لبودكاست مساحة: أكثر من 30,000 مشترك ومليونا مشاهدة في عامه الأول.']],
+    [['Design and Sales Consultant', 'مستشار تصميم ومبيعات'], ['Chughtaiz Entreprise, Pakistan', 'Chughtaiz، باكستان'], ['Feb – Jul 2023', 'فبراير – يوليو 2023'], ['Led 5 designers through more than 50 interior projects.', 'قدت 5 مصممين في أكثر من 50 مشروعاً داخلياً.']],
   ],
   edK: ['Education', 'التعليم'],
   ed: [
-    [['Master of Integrated Design · grade 1.4', 'ماجستير التصميم المتكامل · تقدير 1.4'], ['Anhalt University, Bauhaus Dessau · 2024 – 2026', 'جامعة أنهالت، باوهاوس ديساو · 2024 – 2026']],
+    [['Master of Integrated Design · grade 1.4', 'ماجستير التصميم المتكامل · تقدير 1.4'], ['Anhalt University · 2024 – 2026', 'جامعة أنهالت · 2024 – 2026']],
     [['Master of Design, exchange · Distinction', 'ماجستير التصميم، تبادل · امتياز'], ['Arts University Plymouth · 2026', 'جامعة الفنون في بليموث · 2026']],
     [['Bachelor of Architecture', 'بكالوريوس العمارة'], ['University of Bahrain · 2016 – 2021', 'جامعة البحرين · 2016 – 2021']],
   ],
   skK: ['Tools and skills', 'الأدوات والمهارات'],
   sk: [['Figma · prototyping · UX flows · user research and testing · design systems', 'Figma · النماذج الأولية · مسارات الاستخدام · أبحاث المستخدم واختباره · أنظمة التصميم'], ['HTML, CSS, JavaScript and React · Claude Design · Lovable · Cursor', 'HTML وCSS وJavaScript وReact · Claude Design · Lovable · Cursor'], ['Arabic (native) · English (C2) · German (A2)', 'العربية (الأم) · الإنجليزية (C2) · الألمانية (A2)']],
   open: ['Open case study', 'افتح دراسة الحالة'],
+  more: ['View more projects', 'شاهد المزيد من المشاريع'],
+  img: { 'compredict-sensors': 'img/compredict-hero.svg', imet: 'img/imet-1-800.webp', 'digital-dessau': 'img/dessau-hero.svg' },
 };
 const L = (x) => x[I];
 function html() { const arr = AR ? '←' : '→', cases = BRIEF.cases, sl = window.KList ? KList.items() : [];
@@ -45,7 +47,8 @@ function html() { const arr = AR ? '←' : '→', cases = BRIEF.cases, sl = wind
   <div class="rv-id"><h2 id="rvT">${esc(L(UI.name))}</h2><p class="rv-role">${esc(L(BRIEF.role))}</p><p class="rv-sum">${esc(L(BRIEF.sum))}</p>
     <div class="rv-act"><a class="rv-b on" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf">${esc(L(UI.cv))} <span aria-hidden="true">↓</span></a><a class="rv-b" href="mailto:${EMAIL}" dir="ltr">${EMAIL}</a><a class="rv-b" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">${esc(L(UI.li))} <span aria-hidden="true">${AR ? '↖' : '↗'}</span></a><button type="button" class="rv-b" id="rvCopy">${esc(L(UI.link))}</button></div></div>
   ${sl.length ? `<section class="rv-sec"><h3>${esc(L(UI.short))}</h3><ul class="rv-sl">${sl.map((p) => `<li><a href="${pre + (p.caseId ? 'work/' + p.caseId + '/' : 'work.html')}">${esc(slug(p).title)}<small>${esc(slug(p).kind || '')}</small></a></li>`).join('')}</ul></section>` : ''}
-  <section class="rv-sec"><h3>${esc(L(BRIEF.casesK))}</h3><ol class="rv-cases">${cases.map((c, i) => `<li><a href="${pre}work/${c[0]}/"><span dir="ltr">0${i + 1}</span><div><b>${esc(L(c[1]))}</b><p>${esc(L(c[2]))}</p><small>${esc(L(c[3]))}</small></div><i aria-hidden="true">${arr}</i></a></li>`).join('')}</ol></section>
+  <section class="rv-sec"><h3>${esc(L(BRIEF.casesK))}</h3><ul class="rv-cases">${cases.map((c) => `<li><a href="${pre}work/${c[0]}/"><span class="rv-im"><img src="${BRIEF.img[c[0]]}" alt="" loading="lazy" decoding="async"></span><div><b>${esc(L(c[1]))}</b><p>${esc(L(c[2]))}</p><small>${esc(L(c[3]))}</small></div></a></li>`).join('')}</ul>
+    <p class="rv-more"><a class="rv-b" href="${pre}work.html">${esc(L(BRIEF.more))} <span aria-hidden="true">${arr}</span></a></p></section>
   <div class="rv-cols"><section class="rv-sec"><h3>${esc(L(BRIEF.xpK))}</h3><ul class="rv-list">${BRIEF.xp.map((x) => `<li><b>${esc(L(x[0]))}</b><span>${esc(L(x[1]))} · ${esc(L(x[2]))}</span><p>${esc(L(x[3]))}</p></li>`).join('')}</ul></section>
     <div><section class="rv-sec"><h3>${esc(L(BRIEF.edK))}</h3><ul class="rv-list">${BRIEF.ed.map((x) => `<li><b>${esc(L(x[0]))}</b><span>${esc(L(x[1]))}</span></li>`).join('')}</ul></section>
     <section class="rv-sec"><h3>${esc(L(BRIEF.skK))}</h3><ul class="rv-list">${BRIEF.sk.map((x) => `<li><span>${esc(L(x))}</span></li>`).join('')}</ul></section></div></div>`; }

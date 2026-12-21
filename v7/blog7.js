@@ -12,49 +12,62 @@ let cur = 0, open = -1, sortBy = 'latest', from = null;
 const order = () => POSTS.sort((a, c) => (sortBy === 'reads' ? (c.reads || 0) - (a.reads || 0) : 0) || (a.date < c.date ? 1 : a.date > c.date ? -1 : 0));
 const inBlog = () => document.body.dataset.v === 'blog';
 
+const n = () => POSTS.length, num = (i) => pad(n() - i);
+const ARROW = '<svg width="1em" height="1em" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.75 11H12v5.25M21.25 12a9.25 9.25 0 1 1-18.5 0 9.25 9.25 0 0 1 18.5 0"/></g><circle cx="12" cy="8" r=".7" fill="currentColor"/></svg>';
+let pos = 0, tgt = 0, raf = 0, drag = null, moved = 0;
+const pitch = () => deck.offsetWidth * 1.22;
 function render() {
-  deck.innerHTML = POSTS.map((p, i) => `<article class="bk" data-i="${i}">
-      <div class="bk-page" aria-hidden="true"><p>${B(p.tldr)}</p></div>
-      <a class="bk-cover" href="${postUrl(p)}" draggable="false">
-        <span class="mono bk-top"><span>${T('wBy')}</span></span>
-        ${p.draft ? `<span class="mono bk-draft">${T('wDraft')}</span>` : ''}
-        ${p.cover ? `<img class="bk-ph" src="${p.cover}" alt="" loading="lazy" decoding="async" draggable="false">` : '<span class="bk-ph" aria-hidden="true"></span>'}
+  $('#bStage').setAttribute('aria-label', T('wShelf'));
+  deck.innerHTML = POSTS.map((p, i) => { return `<article class="wf" data-i="${i}" data-t="${i % 5}">
+      <div class="wf-pg" aria-hidden="true"><p>${B(p.tldr)}</p></div>
+      <a class="wf-c" href="${postUrl(p)}" draggable="false">
+        <span class="wf-top mono"><span>${T('wLab')}:: N°${num(i)}</span></span>
+        ${p.draft ? `<span class="wf-draft mono">${T('wDraft')}</span>` : ''}
+        ${p.cover ? `<img class="wf-ph" src="${p.cover}" alt="" loading="lazy" decoding="async" draggable="false">` : `<b class="wf-n" aria-hidden="true" dir="ltr">${num(i)}</b>`}
         <h2>${B(p.title)}</h2>
-        <p class="bk-sub">${B(p.tldr)}</p>
-        <span class="bk-foot mono"><span class="tag">${B(p.tag)}</span><span dir="${rtl() ? 'rtl' : 'ltr'}">${fmt(p.date)}</span></span>
-      </a></article>`).join('');
+        <span class="wf-foot mono"><span class="tag">${B(p.tag)}</span><span dir="${rtl() ? 'rtl' : 'ltr'}">${fmt(p.date)}</span></span>
+      </a><span class="wf-dim" aria-hidden="true"></span></article>`; }).join('');
   list.innerHTML = `<p class="mono bl-n">${T('wAll')} · <span dir="ltr">${pad(POSTS.length)}</span></p>` + POSTS.map((p, i) => `<a href="${postUrl(p)}" class="bl-r" data-i="${i}"><b>${B(p.title)}</b><span class="mono">${B(p.tag)} · <span dir="ltr">${fmt(p.date)}</span></span></a>`).join('');
-  $$('.bk', deck).forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); const i = +b.dataset.i; if (moved > 6) return; if (i !== cur) return go(i); openPost(i, b); }));
+  $$('.wf', deck).forEach((b) => b.addEventListener('click', (e) => { e.preventDefault(); const i = +b.dataset.i; if (moved > 6) return; if (i !== cur) return go(i); openPost(i, b); }));
   $$('.bl-r', list).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const i = +a.dataset.i; go(i); openPost(i); }));
-  lay(); if (open >= 0) fill(open);
+  pos = tgt = cur = clamp(cur, 0, n() - 1); lay(); ui(); if (open >= 0) fill(open); }
+/* the shelf: the front folder faces you with its pages peeking out of the notch; the others stand turned away to either side */
+function lay() { const s = rtl() ? -1 : 1, fw = deck.offsetWidth;
+  $$('.wf', deck).forEach((b) => { const k = +b.dataset.i - pos, a = Math.abs(k), m = Math.min(a, 1), x = Math.sign(k) * (a <= 1 ? a * 1.22 : 1.22 + (a - 1) * 1.02) * fw * s;
+    b.style.transform = `translate3d(${x.toFixed(1)}px, 0, ${(-70 * m).toFixed(1)}px) rotateY(${(s * 24 * m).toFixed(2)}deg) scale(${(1 - .05 * m).toFixed(3)})`;
+    b.style.zIndex = 100 - Math.round(a * 10); b.style.setProperty('--o', (1 - m).toFixed(3)); b.style.setProperty('--d', (m * .42).toFixed(3));
+    const far = a > 3.4; b.style.visibility = far ? 'hidden' : ''; b.style.pointerEvents = far ? 'none' : ''; }); }
+function ui() { $$('.wf', deck).forEach((b) => { const on = +b.dataset.i === cur; b.classList.toggle('front', on); $('.wf-c', b).tabIndex = on ? 0 : -1; });
+  if (deck.contains(document.activeElement)) $('.wf.front .wf-c', deck).focus({ preventScroll: true });   /* keyboard focus travels with the shelf */
+  $('#bCnt').textContent = pad(cur + 1) + ' / ' + pad(n()); $('#bPrev').disabled = cur === 0; $('#bNext').disabled = cur === n() - 1;
+  $('#bPrev').style.transform = $('#bNext').style.transform = rtl() ? 'scaleX(-1)' : '';
 }
-/* the stack: the front card, the next ones fanned behind it, the read ones off to the side */
-function lay() { const n = POSTS.length, s = rtl() ? -1 : 1;
-  $$('.bk', deck).forEach((b) => { const k = +b.dataset.i - cur;
-    b.style.zIndex = 50 - Math.abs(k); b.classList.toggle('front', k === 0);
-    b.style.transform = k < 0 ? `translate3d(${s * -120}%, 4%, 0) rotate(${s * -10}deg)` : `translate3d(${s * k * 30}px, ${-k * 18}px, 0) scale(${1 - k * .05})`;
-    b.style.opacity = k < 0 || k > 3 ? 0 : 1 - k * .16; b.style.pointerEvents = k < 0 || k > 3 ? 'none' : ''; b.toggleAttribute('inert', k !== 0); });
-  $('#bCnt').textContent = pad(cur + 1) + ' / ' + pad(n); $('#bPrev').disabled = cur === 0; $('#bNext').disabled = cur === n - 1;
-  $('#bPrev').style.transform = $('#bNext').style.transform = rtl() ? 'scaleX(-1)' : ''; }
-const go = (i) => { cur = clamp(i, 0, POSTS.length - 1); lay(); };
+const step = () => { raf = 0; if (!drag) { const d = tgt - pos; if (Math.abs(d) < .0008) { pos = tgt; lay(); return; } pos += d * (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : .14); } lay(); raf = requestAnimationFrame(step); };
+const kick = () => { if (!raf) raf = requestAnimationFrame(step); };
+const go = (i) => { const c = clamp(i, 0, n() - 1); if (c !== cur) { cur = c; ui(); } tgt = cur; kick(); };
 $('#bPrev').addEventListener('click', () => go(cur - 1)); $('#bNext').addEventListener('click', () => go(cur + 1));
 $$('#bSort button').forEach((bt) => bt.addEventListener('click', () => { if (open >= 0 || sortBy === bt.dataset.s) return; sortBy = bt.dataset.s;
   $$('#bSort button').forEach((x) => x.setAttribute('aria-pressed', String(x === bt))); order(); cur = 0; render(); }));
-let down = false, sx = 0, moved = 0;
-deck.addEventListener('pointerdown', (e) => { down = true; sx = e.clientX; moved = 0; });
-addEventListener('pointermove', (e) => { if (down) moved = Math.abs(e.clientX - sx); });
-addEventListener('pointerup', (e) => { if (!down) return; down = false; const d = (e.clientX - sx) * (rtl() ? -1 : 1); if (Math.abs(d) > 60) go(cur + (d < 0 ? 1 : -1)); setTimeout(() => { moved = 0; }, 0); });
-let wl = 0; deck.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return; e.preventDefault(); const now = performance.now(); if (now - wl < 420) return; wl = now; go(cur + (e.deltaX > 0 ? 1 : -1)); }, { passive: false });
+/* drag the shelf: it follows the pointer and settles on the nearest folder, a flick carries it one further */
+const stage = $('#bStage');
+stage.addEventListener('pointerdown', (e) => { if (e.button > 0 || (e.target.closest && e.target.closest('.wi'))) return; drag = { x: e.clientX, p: pos, lx: e.clientX, lt: performance.now(), v: 0 }; moved = 0; stage.classList.add('drag'); });
+addEventListener('pointermove', (e) => { if (!drag) return; const sg = rtl() ? -1 : 1, dx = (e.clientX - drag.x) * sg; moved = Math.max(moved, Math.abs(dx)); const t = performance.now();
+  if (t > drag.lt) { drag.v = (e.clientX - drag.lx) / (t - drag.lt) * sg; drag.lx = e.clientX; drag.lt = t; }
+  pos = clamp(drag.p - dx / pitch(), -.35, n() - .65); lay(); });
+addEventListener('pointerup', () => { if (!drag) return; const v = drag.v; drag = null; stage.classList.remove('drag'); go(Math.round(pos - clamp(v * 140 / pitch(), -.6, .6)));
+  setTimeout(() => { moved = 0; }, 0); });
+let wl = 0; stage.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 12) return; e.preventDefault(); const now = performance.now(); if (now - wl < 420) return; wl = now; go(cur + (e.deltaX > 0 ? 1 : -1) * (rtl() ? -1 : 1)); }, { passive: false });
+addEventListener('resize', () => { if (inBlog()) lay(); });
 addEventListener('keydown', (e) => {
   if (open >= 0) { if (e.key === 'Escape') { e.stopPropagation(); closePost(); } return; }
-  if (!inBlog() || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.target.closest && e.target.closest('input, textarea, select, button, a, [contenteditable=true]'))) return;
+  if (!inBlog() || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.target.closest && e.target.closest('input, textarea, select, button, [contenteditable=true]')) || (e.target.closest && e.target.closest('a') && !e.target.closest('.wf-c'))) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(cur + (e.key === 'ArrowRight' ? 1 : -1) * (rtl() ? -1 : 1)); }
-  if (e.key === 'Enter') openPost(cur); }, true);
+  if (e.key === 'Enter' && !(e.target.closest && e.target.closest('.wf-c'))) openPost(cur); }, true);   /* on the folder's own link, Enter is the click */
 
 /* the reader */
 const refs = (p) => { const r = (rtl() && p.refsAr) || p.refs; return r && r.length ? `<section class="rd-refs"><h3 class="mono">${T('wRefs')}</h3><ol>${r.map((x) => `<li>${x}</li>`).join('')}</ol></section>` : ''; };
 function fill(i) { const p = POSTS[i];
-  const body = (rtl() && p.bodyAr ? p.bodyAr : p.body).map((b) => b[0] === 'ul' || b[0] === 'ol' ? `<${b[0]}>${b[1].map((li) => `<li>${li}</li>`).join('')}</${b[0]}>` : b[0] === 'h' ? `<h2>${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
+  let hk = 0; const body = (rtl() && p.bodyAr ? p.bodyAr : p.body).map((b) => b[0] === 'ul' || b[0] === 'ol' ? `<${b[0]}>${b[1].map((li) => `<li>${li}</li>`).join('')}</${b[0]}>` : b[0] === 'h' ? `<h2 id="rdh${hk++}">${B(b[1])}</h2>` : b[0] === 'q' ? `<blockquote>${B(b[1])}</blockquote>`
     : b[0] === 'img' ? `<figure><img src="${b[1]}" alt="${String(B(b[2])).replace(/"/g, '&quot;')}" loading="lazy"></figure>` : `<p>${B(b[1])}</p>`).join('');
   const pv = i > 0 ? POSTS[i - 1] : null, nx = i < POSTS.length - 1 ? POSTS[i + 1] : null;
   sheet.innerHTML = `<header class="rd-h mono"><span>${T('wBy')}</span><button type="button" class="rd-share mono" id="rdShare">${T('wCopyLink')}</button></header>
@@ -64,12 +77,27 @@ function fill(i) { const p = POSTS[i];
     <div class="rd-body">${body}</div>${refs(p)}
     <div class="rd-sig"><span class="mono">${T('wSign')}</span><b>${T('wSignName')}</b></div>
     <nav class="rd-nav">${pv ? `<a href="${postUrl(pv)}" data-i="${i - 1}"><span class="mono">${rtl() ? 'السابق' : 'Previous'}</span>${B(pv.title)}</a>` : '<span></span>'}${nx ? `<a href="${postUrl(nx)}" data-i="${i + 1}"><span class="mono">${rtl() ? 'التالي' : 'Next'}</span>${B(nx.title)}</a>` : ''}</nav>`;
+  tocBuild();
   $$('.rd-nav a', sheet).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const j = +a.dataset.i; go(j); swap(j); }));
   $('#rdShare').addEventListener('click', (e) => { const b = e.currentTarget, u = postUrl(p), done = () => { b.textContent = T('wCopied'); setTimeout(() => { b.textContent = T('wCopyLink'); }, 1600); };
     if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => {}); else done(); }); }
-const prog = () => { const m = scr.scrollHeight - scr.clientHeight; $('#rdProg').style.transform = `scaleX(${m > 0 ? clamp(scr.scrollTop / m, 0, 1) : 0})`; };
+/* the table of contents: a bar docked at the bottom of the reader. Its ring fills as you read; open it for the headings, the one you are in is marked */
+const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function tocBuild() { const old = $('#rdToc'); if (old) old.remove(); const hs = $$('.rd-body h2', sheet); if (!hs.length) return;
+  const nav = document.createElement('nav'); nav.className = 'rd-toc'; nav.id = 'rdToc'; nav.setAttribute('aria-label', T('wToc'));
+  nav.innerHTML = `<button type="button" class="rd-th mono" aria-expanded="false" aria-controls="rdTl"><svg class="rd-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle class="rd-rp" cx="8" cy="8" r="6.5" pathLength="100"/></svg><span>${T('wToc')}</span><svg class="rd-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></button>
+    <ol id="rdTl" class="rd-tl2">${hs.map((h, k) => `<li><a href="#rdh${k}" data-k="${k}">${E(h.textContent)}</a></li>`).join('')}</ol>`;
+  rd.appendChild(nav);
+  const bt = $('.rd-th', nav), setOpen = (o) => { nav.classList.toggle('open', o); bt.setAttribute('aria-expanded', String(o)); };
+  bt.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
+  $$('a', nav).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const h = $('#rdh' + a.dataset.k, sheet); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); setOpen(false); }));
+  prog(); }
+const prog = () => { const m = scr.scrollHeight - scr.clientHeight, f = m > 0 ? clamp(scr.scrollTop / m, 0, 1) : 0; $('#rdProg').style.transform = `scaleX(${f})`;
+  const t = $('#rdToc'); if (!t) return; $('.rd-rp', t).style.strokeDasharray = `${(f * 100).toFixed(1)} 100`;
+  const top = scr.getBoundingClientRect().top + 130; let a = -1; $$('.rd-body h2', sheet).forEach((h, k) => { if (h.getBoundingClientRect().top <= top) a = k; });
+  $$('.rd-tl2 a', t).forEach((x, k) => x.classList.toggle('on', k === a)); };
 scr.addEventListener('scroll', prog, { passive: true });
-function openPost(i) { open = i; from = document.activeElement; const bk = $(`.bk[data-i="${i}"]`, deck); if (bk) { bk.classList.add('lift'); setTimeout(() => bk.classList.remove('lift'), 900); } fill(i); rd.hidden = false; root.classList.add('abm-open'); scr.scrollTop = 0; prog();
+function openPost(i) { open = i; from = document.activeElement; const bk = $(`.wf[data-i="${i}"]`, deck); if (bk) { bk.classList.add('lift'); setTimeout(() => bk.classList.remove('lift'), 900); } fill(i); rd.hidden = false; root.classList.add('abm-open'); scr.scrollTop = 0; prog();
   try { history.replaceState(null, '', '#blog/' + POSTS[i].slug); } catch (e) {}
   requestAnimationFrame(() => rd.classList.add('on')); $('#rdX').focus({ preventScroll: true }); }
 function swap(j) { const done = () => { open = j; fill(j); scr.scrollTop = 0; prog(); try { history.replaceState(null, '', '#blog/' + POSTS[j].slug); } catch (e) {} };

@@ -57,6 +57,16 @@ let rTilt = 5;
 const deckNow = () => { const h = window.__kHit && shelf.dataset.mode === 'ring' ? window.__kHit : null;
   const sub = list.map((_, i) => i).filter((i) => !h || h(i)); M = sub.length || 1;
   const k = sub.length && sub.length < 12 ? Math.ceil(12 / sub.length) : 1; return sub.length ? Array.from({ length: sub.length * k }, (_, n) => sub[n % sub.length]) : list.map((_, i) => i); };
+/* phone: a ladder under the ring, after quynh.moe: the field on the left, the project and its year on the right, the neighbours above and below
+   fading out. It follows whichever card is at the front; tapping the middle row opens that project. */
+const ladEl = document.createElement('div'); ladEl.className = 'lad'; ladEl.id = 'lad'; ring.after(ladEl);
+const lad = (f) => { if (!built || !N) return;
+  const row = (k) => { const p = list[deck[(((f + k) % N) + N) % N]]; if (!p) return '';
+    const ym = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = ym ? ym[0] : '', c = (p.cats && CATS[p.cats[0]] ? CATS[p.cats[0]][AR ? 'ar' : 'en'] : '');
+    const inner = `<span class="ws-c">${esc(c)}</span><i class="ld-tk" aria-hidden="true"></i><span class="ws-t">${esc(X(p).title)}${y ? ` <em dir="ltr">${esc(y)}</em>` : ''}</span>`;
+    return k === 0 ? `<a class="ld-row ld-cur" style="--k:0" href="${href(p)}">${inner}</a>` : `<div class="ld-row" style="--k:${k}">${inner}</div>`; };
+  ladEl.innerHTML = [-2, -1, 0, 1, 2].map(row).join('');
+  ladEl.classList.remove('ld-on'); void ladEl.offsetWidth; ladEl.classList.add('ld-on'); };
 const buildRing = () => { if (built) return; built = true;
   deck = deckNow(); N = deck.length; STEP = 360 / N;
   cam.innerHTML = deck.map((i) => { const p = list[i]; const ym = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = ym ? ym[0] : '';
@@ -70,7 +80,7 @@ const draw = () => { cam.style.transform = `translateZ(${R}px) translateY(${R * 
   $$('a', cam).forEach((a, i) => { const e = mod(rot - DIR * i * STEP + 180, 360) - 180, ae = Math.abs(e);
     a.style.visibility = ae < 86 ? 'visible' : 'hidden'; a.style.opacity = ae < 66 ? 1 : Math.max(0, 1 - (ae - 66) / 20);   /* solid across the front of the wheel; only the far sides fade */ a.tabIndex = ae < STEP * 2.5 && !a.classList.contains('off') ? 0 : -1; });
   const f = mod(Math.round(DIR * rot / STEP), N);
-  if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
+  if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; lad(f); } };
 const tick = (t) => { const dt = Math.min(50, t - (last || t)); last = t;
   if (body.classList.contains('morph')) { raf = requestAnimationFrame(tick); return; }
   if (!hold && !rdrag && !CALM && !document.hidden) tgt += DIR * dt * .0045;
@@ -182,27 +192,47 @@ $('#lbP').addEventListener('click', () => show(li - 1)); $('#lbN2').addEventList
 lb.addEventListener('click', (e) => { if (e.target === lb) close(); });
 
 /* ---------- about: the letter and the lists ---------- */
-const md = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)/g, (m, t, u) => `<a href="${u}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const md = (s) => esc(s).replace(/\[([^\]]+)\]\(([^)]+)\)(?:\{(\w+)\})?/g, (m, t, u, k) => `<a${k ? ` class="hv" data-hv="${k}"` : ''} href="${u}"${/^https?:/.test(u) ? ' target="_blank" rel="noopener"' : ''}>${t}</a>`)
+    .replace(/\[([^\]]+)\]\{(\w+)\}/g, '<button type="button" class="hv" data-hv="$2">$1</button>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 $('#letter').innerHTML = T('kAbout').map((p) => `<p>${md(p)}</p>`).join('');
 const row = (co, rl, when) => `<li><b>${esc(co)}</b><span>${esc(rl)}</span><em>${esc(when)}</em></li>`;
-$('#bgl').innerHTML = row('COMPREDICT', T('gNowRole'), T('kNow')) + T('xp').map(([w, r, c]) => row(c, r, w)).join('');
+$('#bgl').innerHTML = row(T('gNowRole'), 'Compredict GmbH', T('kSince')) + T('xp').map(([w, r, c]) => row(r, c, w)).join('');   /* the role in bold, the company beside it */
 $('#edu').innerHTML = T('gEduList').map(([w, r, c]) => row(c, r, w)).join('');
 $('#mail').href = 'mailto:' + EMAIL; $('#mail').textContent = EMAIL;
 /* the ID card (after the profile card on noviraj.com): portrait, name, role and place, two counts taken from the data, LinkedIn */
+/* the back of the card: the words in the letter that carry a mark turn it over, to a picture of that part */
+const HV = { compredict: 'sensors', code: 'play', bahrain: 'sakhir', zaha: 'murrine', bauhaus: 'bauhausifier', imet: 'imet' };
+const HVP = { imet: '14% 40%', code: 'contain', bahrain: '62% 50%', zaha: '50% 50%', bauhaus: '50% 40%', compredict: '50% 50%' };
+const HVJ = Object.fromEntries(Object.entries(HV).map(([k, s]) => [k, ALL_PROJECTS.find((p) => p.slug === s)]).filter(([, p]) => p));
+const bkHtml = `<a class="gc-bk" href="#" tabindex="-1" aria-hidden="true"><i class="gc-slot" aria-hidden="true"></i><span class="gb-pic">${Object.entries(HVJ).map(([k, p]) => `<span class="gb" data-k="${k}"${HVP[k] === 'contain' ? ' style="background:#0f1014"' : ''}><img src="${small(p.img)}" alt="" decoding="async" style="${HVP[k] === 'contain' ? 'object-fit:contain;object-position:50% 38%' : 'object-position:' + (HVP[k] || '50% 50%')}"></span>`).join('')}</span><b class="gb-t"></b></a>`;
 { const nC = new Set(T('xp').map((x) => String(x[3] || '').split(/[,،]\s*/).pop())).size;
-  $('#idc').innerHTML = `<div class="gc"><i class="gc-strap" aria-hidden="true"></i><i class="gc-clip" aria-hidden="true"></i><div class="gc-in"><i class="gc-slot" aria-hidden="true"></i>
+  $('#idc').innerHTML = `<div class="gc"><div class="gc-fl"><i class="gc-strap" aria-hidden="true"></i><div class="gc-in"><i class="gc-slot" aria-hidden="true"></i>
     <div class="gc-ph"><img src="assets/portrait-520.webp" srcset="assets/portrait-520.webp 520w, assets/portrait.webp 800w" sizes="300px" alt="" width="520" height="701" decoding="async"></div>
     <div class="gc-who"><h3>${esc(T('name'))}</h3><p class="gc-r">${esc(T('gNowRole'))} · COMPREDICT</p><p class="gc-l"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.6a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.4" r="1.6"/></svg>${esc(T('kIdLoc'))}</p></div>
     <div class="gc-f">${[['5+', 'kSt1'], ['5', 'kSt2'], ['3', 'kSt3'], ['2', 'kSt4']].map(([n, k]) => `<div><b dir="ltr">${n}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
     <a class="gc-li" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.67 0-1.92 1.3-1.92 2.65V21h-4z"/></svg>LinkedIn</a>
-  </div></div>`;
+  </div>${bkHtml}<i class="gc-clip" aria-hidden="true"></i></div></div>`;
   /* it tilts toward the pointer and a soft light follows it across the face */
   const gc = $('#idc .gc');
   if (!CALM && matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let tr = 0; const set = (x, y, on) => { gc.style.setProperty('--gx', (x * 100).toFixed(1) + '%'); gc.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
       gc.style.setProperty('--tx', on ? ((.5 - y) * 7).toFixed(2) + 'deg' : '0deg'); gc.style.setProperty('--ty', on ? ((x - .5) * 8).toFixed(2) + 'deg' : '0deg'); };
     gc.addEventListener('pointermove', (e) => { const r = gc.getBoundingClientRect(); cancelAnimationFrame(tr); tr = requestAnimationFrame(() => set((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, true)); });
-    gc.addEventListener('pointerleave', () => { cancelAnimationFrame(tr); set(.5, .2, false); }); } }
+    gc.addEventListener('pointerleave', () => { cancelAnimationFrame(tr); set(.5, .2, false); }); }
+  /* hover or focus a marked word and the card turns to its picture; leave and it turns back (a pause lets the pointer cross plain text to the next word without the card turning back and forth) */
+  const bk = $('.gc-bk', gc), wide = matchMedia('(min-width: 1000px)'); let off = 0, cur = '';
+  const turn = (k) => { const p = HVJ[k]; if (!p || !wide.matches) return; clearTimeout(off);
+    if (k !== cur) { cur = k; $$('.gb', bk).forEach((g) => g.classList.toggle('on', g.dataset.k === k)); bk.href = href(p); $('.gb-t', bk).textContent = X(p).title; }
+    gc.classList.add('flip'); bk.removeAttribute('aria-hidden'); bk.removeAttribute('tabindex'); };
+  const back0 = () => { clearTimeout(off); off = setTimeout(() => { gc.classList.remove('flip'); cur = ''; bk.setAttribute('aria-hidden', 'true'); bk.tabIndex = -1; }, 380); };
+  const hv = (e) => e.target.closest && e.target.closest('.hv');
+  const L = $('#letter');
+  L.addEventListener('mouseover', (e) => { const w = hv(e); if (w) turn(w.dataset.hv); });
+  L.addEventListener('mouseout', (e) => { const w = hv(e); if (w && !w.contains(e.relatedTarget)) back0(); });
+  L.addEventListener('focusin', (e) => { const w = hv(e); if (w) turn(w.dataset.hv); });
+  L.addEventListener('focusout', (e) => { if (hv(e)) back0(); });
+  L.addEventListener('click', (e) => { const w = hv(e); if (!w || w.tagName !== 'BUTTON' || !matchMedia('(hover: none)').matches) return; (gc.classList.contains('flip') && cur === w.dataset.hv) ? back0() : turn(w.dataset.hv); });
+  gc.addEventListener('mouseenter', () => { if (gc.classList.contains('flip')) clearTimeout(off); }); gc.addEventListener('mouseleave', () => { if (gc.classList.contains('flip')) back0(); }); }
 
 /* ---------- craft: every picture, filled the first time the view opens ---------- */
 const WALL = ["pdf-can-company-1", "parametric-pottery-1", "pdf-murrine-3", "pdf-can-company-2", "biomorphic-shell-4", "eons-5", "fine-line-6", "bahrain-pavilion-10", "bahrain-pavilion-1", "pdf-murrine-4", "imet-5", "cover-ramada-palace", "desscover-5", "fine-line-3", "pdf-murrine-1", "fine-line-4", "eons-3", "pdf-bahrain-pavilion-pdf-4", "cover-sakhir-oasis", "bauhausifier-3", "bahrain-pavilion-8", "pdf-sakhir-oasis-2", "bauhausifier-5", "imet-4", "biomorphic-shell-1", "bahrain-pavilion-11", "imet-2", "cover-3d", "biomorphic-shell-5", "imet-8", "cover-al-rajhi-sunna", "parametric-pottery-6", "holodeck-dessau-6", "fine-line-2", "eons-6", "cover-mosque-of-unity", "biomorphic-shell-3", "pdf-ramada-palace-1", "imet-3", "cover-new-hope", "bauhausifier-2", "desscover-6", "bahrain-pavilion-12", "pdf-new-hope-2", "pdf-mosque-of-unity-1", "holodeck-dessau-5", "pdf-hidd-eskan-1", "biomorphic-shell-6", "pdf-new-hope-1", "eons-1", "imet-1", "imet-6", "parametric-pottery-2", "pdf-bahrain-pavilion-pdf-3", "eons-4", "holodeck-dessau-1", "desscover-2", "pdf-sakhir-oasis-1", "desscover-3", "parametric-pottery-4", "desscover-1", "pdf-new-hope-3", "cover-can-company", "desscover-4", "bauhausifier-6", "bahrain-pavilion-3", "pdf-bahrain-pavilion-pdf-2", "pdf-new-hope-4", "pdf-ramada-palace-2", "pdf-al-rajhi-sunna-2", "cover-logos", "bauhausifier-4", "pdf-al-rajhi-sunna-1", "pdf-murrine-2", "holodeck-dessau-3", "parametric-pottery-5", "pdf-hidd-eskan-2", "cover-murrine", "bahrain-pavilion-6", "holodeck-dessau-2", "holodeck-dessau-4", "bahrain-pavilion-9", "bahrain-pavilion-2", "cover-hidd-eskan", "imet-7", "bahrain-pavilion-5", "pdf-bahrain-pavilion-pdf-1", "fine-line-1", "bauhausifier-1", "parametric-pottery-3", "bahrain-pavilion-7", "bahrain-pavilion-4", "pdf-mosque-of-unity-2", "fine-line-5", "biomorphic-shell-2", "eons-2"];
@@ -246,13 +276,6 @@ const switchLang = () => { const p = location.pathname, h = location.hash;
   try { localStorage.setItem('lang', AR ? 'en' : 'ar'); } catch (e) {}
   if (window.LSW) LSW.nav(!AR, to + h); else location.href = to + h; };
 const top = $('.top'), tt = $('#totop');
-/* the hover light and lean on every button: where the pointer is on it, as CSS variables */
-if (!CALM && matchMedia('(hover: hover) and (pointer: fine)').matches) { const BS = '.hi-btn, .go, .c-btn, .sq, .cats button, .seg button, .tabs a, .gc-li, .st-cta', LEAN = '.hi-btn, .go, .c-btn, .st-cta'; let on = null;
-  document.addEventListener('pointermove', (e) => { const el = e.target.closest && e.target.closest(BS); if (on && on !== el) rest(on); if (!el || el.disabled) { on = null; return; } on = el;
-    const r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    if (el.matches(LEAN)) { const k = (v, n) => Math.max(-1, Math.min(1, v / (n / 2))) * 3; el.style.setProperty('--bx', k(e.clientX - (r.left + r.width / 2), r.width).toFixed(2) + 'px'); el.style.setProperty('--by', (k(e.clientY - (r.top + r.height / 2), r.height) * .6).toFixed(2) + 'px'); } }, { passive: true });
-  const rest = (el) => { el.style.removeProperty('--bx'); el.style.removeProperty('--by'); };
-  document.addEventListener('pointerout', (e) => { const el = e.target.closest && e.target.closest(BS); if (el && !el.contains(e.relatedTarget)) rest(el); }); }
 /* a hint under each header button */
 { const tip = document.createElement('div'); tip.className = 'top-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
   let cur = null, tm = 0;
@@ -281,18 +304,20 @@ addEventListener('keydown', (e) => {
 /* ================= extras, after tcosta.com and nabilbakour.com ================= */
 
 /* ---------- interface preferences (Nabil): theme, corner style, tint, sound; kept in localStorage ---------- */
-const PREF = { theme: root.dataset.theme === 'light' ? 'light' : 'dark', style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
+const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
+const MQ = matchMedia('(prefers-color-scheme: light)'), isLight = () => (PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light');
 const pref = $('#pref'), prefBtn = $('#prefBtn');
 const applyPref = () => {
-  if (PREF.theme === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-  $('meta[name=theme-color]').content = PREF.theme === 'light' ? '#ffffff' : '#000';
+  if (isLight()) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  $('meta[name=theme-color]').content = isLight() ? '#ffffff' : '#000';
   if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
   if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
-  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String(PREF[g.dataset.k] === b.dataset.v))));
+  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
   if (PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint)) $('#tintPick').parentElement.setAttribute('aria-pressed', 'true'); else $('#tintPick').parentElement.removeAttribute('aria-pressed');
-  try { localStorage.setItem('k-theme', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {}
+  try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {}
   document.dispatchEvent(new CustomEvent('kpref', { detail: PREF })); };
+MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });   /* following the system: the page changes when the system does */
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
   PREF[k] = b.dataset.v; applyPref(); if (k === 'sound' && PREF.sound === 'on') snd(1320, .06, .05); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(); });
@@ -495,7 +520,6 @@ const playToggle = () => { if (G2.on) return gStop(true); if (window.KMaze && KM
   let n = 0; try { n = (+sessionStorage.getItem('k-game') || 0) % 3; sessionStorage.setItem('k-game', String(n + 1)); } catch (e) { n = (Math.random() * 3) | 0; }
   if (n === 1 && window.KMaze && KMaze.ok()) KMaze.start(); else if (n === 2 && window.KStack && KStack.ok()) KStack.start(); else gStart(); };
 window.__kPlay = playToggle;
-{ const how = $('#playHow'); if (how && AR) how.setAttribute('href', 'ar/work/play-with-the-site/'); }
 /* coming from the article about the games (work/play-with-the-site/): its Play button lands here with the game already starting */
 try { if (sessionStorage.getItem('k-autoplay')) { sessionStorage.removeItem('k-autoplay'); setTimeout(() => { if (!G2.on) playToggle(); }, 2200); } } catch (e) {}
 play.addEventListener('click', (e) => { e.stopPropagation(); playToggle(); });
@@ -524,14 +548,14 @@ addEventListener('keydown', (e) => {
 /* back from the void: void.js leaves its last frame as a night sheet of dots (sessionStorage 'scanDots', screen fractions).
    Show that frame at once, so the hand-over has no seam; the name's dots then start from those places and the sheet fades away. */
 const FROMV = (() => { let d = null, to = 'hero'; try { if (sessionStorage.getItem('fromScan')) d = JSON.parse(sessionStorage.getItem('scanDots') || 'null');
-  to = sessionStorage.getItem('k-voidfrom') === 'contact' ? 'contact' : 'hero';
+  const vf = sessionStorage.getItem('k-voidfrom'); to = vf === 'contact' || vf === 'about' ? vf : 'hero';
   sessionStorage.removeItem('fromScan'); sessionStorage.removeItem('scanDots'); sessionStorage.removeItem('k-voidfrom'); } catch (e) {}
   if (!d || !d.length || (to === 'hero' && (scrollY > innerHeight * .5 || location.hash))) return null;
-  if (to === 'contact' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (to !== 'hero' && 'scrollRestoration' in history) history.scrollRestoration = 'manual';
   body.classList.add('fromv');   /* the heading's own text stays hidden until the dots draw it */
   const ov = document.createElement('div'); ov.className = 'voidout'; ov.setAttribute('aria-hidden', 'true'); const c = document.createElement('canvas'); ov.append(c); document.body.append(ov);
   const w = innerWidth, h = innerHeight, k = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = w * k; c.height = h * k; g.scale(k, k);
-  const INK = [230, 237, 255], ds0 = w < 760 ? 1.6 : 2.2;
+  const INK = [230, 237, 255], ds0 = w < 760 ? 1.1 : 1.4;
   g.fillStyle = `rgb(${INK})`; for (const q of d) g.fillRect(q[0] * w - ds0 / 2, q[1] * h - ds0 / 2, ds0, ds0);
   let flown = false, gone = false;
   const end = () => { if (gone) return; gone = true; ov.classList.add('out'); setTimeout(() => ov.parentNode && ov.parentNode.removeChild(ov), 1200); };
@@ -597,11 +621,10 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     [...P].sort((u, v) => u.a0 - v.a0).forEach((q, i, A) => { q.d = -Math.PI / 2 + (i / A.length - .5) * Math.PI * 2; });
     /* a rebuild (resize, fonts, a view change) keeps every dot where it is now: it only gets a new letter to fly to */
     if (!first && old.length) P.forEach((p, i) => { const o = old[i % old.length]; if (!o || isNaN(o.x)) return; p.x = o.x; p.y = o.y; p.vx = o.vx; p.vy = o.vy; p.dl = o.dl; p.hv = o.hv; });
-    if (first && FROMV && FROMV.to === 'contact') first = false;   /* back from the void to the contact heading (dotfly.js): the name just rests */
+    if (first && FROMV && FROMV.to !== 'hero') first = false;   /* back from the void to the contact or About heading (dotfly.js, aboutdots.js): the name just rests */
     if (first && FROMV) { first = false;            /* back from the void: the sheet flies the void's dots into the name, then hands them over */
       cv.classList.add('wait'); P.forEach((p) => { p.x = p.hx; p.y = p.hy; p.vx = p.vy = 0; p.dl = 0; p.hv = 0; });
-      FROMV.fly(P.map((p) => [p.hx + sr.left, p.hy + sr.top]), s * .74, () => cv.classList.remove('wait')); }
-    if (first && root.classList.contains('intro')) first = false;   /* under the opening screen the monogram simply waits, already formed */
+      FROMV.fly(P.map((p) => [p.hx + sr.left, p.hy + sr.top]), s * .46, () => cv.classList.remove('wait')); }
     if (first) { first = false;                     /* the opening: dust drifts in from a wide cloud and finds its letter, left to right */
       const t0 = performance.now(), span = Math.max(1, ...P.map((p) => p.hx)) - Math.min(...P.map((p) => p.hx));
       P.forEach((p) => { const a = Math.random() * Math.PI * 2, d = 120 + Math.random() * Math.max(W, 700) * .5; p.x = W / 2 + Math.cos(a) * d; p.y = H * .3 + Math.sin(a) * d * .6;
@@ -623,7 +646,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     const Rr = mz ? mz.r : innerWidth < 760 ? 48 : 74, VR = Rr * 2.6 * (1 + hp * 2.2), floor = innerHeight - sr.top - 18;
     let pushed = 0;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    const ds = s * .74;
+    const ds = s * .46;   /* every dot the same size */
     for (let pass = 0; pass < 2; pass++) { cx.fillStyle = pass ? acc : fg;
       for (const p of P) {
         if (pass === 0) {   /* move */
@@ -675,10 +698,10 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     if (gone) return; const k = hp * hp * (3 - 2 * hp); veil.style.opacity = String(Math.min(.92, k * 1.05)); veil.style.setProperty('--x', mx + 'px'); veil.style.setProperty('--y', my + 'px'); veil.style.setProperty('--r', (60 + (1 - k) * 90) + 'vmax'); };
   /* into the void: the night of the void rises over the page while the drained dots drift where the swirl left them; then the void
      page takes the same dots from the same places (sessionStorage 'toScan', void.js) and settles them straight into its opening words */
-  const intoVoid = (sr, pts) => { snd(70, .9, .09, 'sine'); try { sessionStorage.setItem('k-voidfrom', pts ? 'contact' : 'hero'); } catch (e) {}
+  const intoVoid = (sr, pts, from) => { snd(70, .9, .09, 'sine'); try { sessionStorage.setItem('k-voidfrom', from || (pts ? 'contact' : 'hero')); } catch (e) {}
     const ov = document.createElement('div'); ov.className = 'voidin'; ov.setAttribute('aria-hidden', 'true'); const c = document.createElement('canvas'); ov.append(c); document.body.append(ov);
     const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), g = c.getContext('2d'); c.width = w * d; c.height = h * d; g.scale(d, d);
-    const D0 = (pts || P.map((p) => [p.x + sr.left, p.y + sr.top, p.vx, p.vy])).map((q) => ({ x: q[0], y: q[1], tx: q[0] + q[2] * 14, ty: q[1] + q[3] * 14, dl: Math.random() * .25 })), ds = Math.max(1.6, s * .74);
+    const D0 = (pts || P.map((p) => [p.x + sr.left, p.y + sr.top, p.vx, p.vy])).map((q) => ({ x: q[0], y: q[1], tx: q[0] + q[2] * 14, ty: q[1] + q[3] * 14, dl: Math.random() * .25 })), ds = Math.max(1.1, s * .46);
     const t0 = performance.now(), DUR = CALM ? 300 : 1100, ez = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
     const fgc = getComputedStyle(root).getPropertyValue('--fg').trim();
     const step = (t) => { const k = Math.min(1, (t - t0) / DUR);
@@ -699,7 +722,7 @@ const DOTS = (() => { if (CALM) { if (FROMV) FROMV.done(); return null; }
     hide: (o) => { cv.style.opacity = o ? '0' : ''; },
     /* the contact heading's dots (dotfly.js) share the hold: the same veil, the same three seconds, the same fall into the void */
     holdMs: 3000, veil: (hp) => holdVeil(hp), gone: () => gone,
-    toVoid: (pts) => { if (gone) return; gone = true; intoVoid(stage.getBoundingClientRect(), pts); },
+    toVoid: (pts, from) => { if (gone) return; gone = true; intoVoid(stage.getBoundingClientRect(), pts, from); },
     points: () => { const sr = stage.getBoundingClientRect(); return P.map((p) => [p.hx + sr.left, p.hy + sr.top, p.ci]); },
     /* lend the dots to the maze: one screen spot each (null gives them back), leaving in a wave from left to right */
     form: (spots) => { const sr = stage.getBoundingClientRect(), t = performance.now();
@@ -716,8 +739,9 @@ const curB = document.createElement('div'); curB.className = 'curb'; curB.setAtt
 const CB = { x: -200, y: -200, tx: -200, ty: -200, on: false, raf: 0 }, TL = new Map();
 const cbTick = () => { CB.x += (CB.tx - CB.x) * .22; CB.y += (CB.ty - CB.y) * .22; curB.style.transform = `translate3d(${CB.x}px, ${CB.y}px, 0)`;
   let busy = Math.abs(CB.tx - CB.x) + Math.abs(CB.ty - CB.y) > .3;
-  TL.forEach((v, a) => { v.x += (v.tx - v.x) * .14; v.y += (v.ty - v.y) * .14; a.style.setProperty('--rx', v.x.toFixed(2) + 'deg'); a.style.setProperty('--ry', v.y.toFixed(2) + 'deg'); a.style.setProperty('--px', v.y.toFixed(2)); a.style.setProperty('--py', (-v.x).toFixed(2));
-    if (Math.abs(v.tx - v.x) + Math.abs(v.ty - v.y) > .02) busy = true; else if (!v.tx && !v.ty) { a.style.removeProperty('--rx'); a.style.removeProperty('--ry'); a.style.removeProperty('--px'); a.style.removeProperty('--py'); TL.delete(a); } });
+  TL.forEach((v, a) => { v.x += (v.tx - v.x) * .14; v.y += (v.ty - v.y) * .14; const li = a.closest('#track li'), hs = li ? [a, li] : [a];   /* a grid picture's shortlist star lives on its li: it leans and lifts with the card */
+    hs.forEach((h) => { h.style.setProperty('--rx', v.x.toFixed(2) + 'deg'); h.style.setProperty('--ry', v.y.toFixed(2) + 'deg'); h.style.setProperty('--px', v.y.toFixed(2)); h.style.setProperty('--py', (-v.x).toFixed(2)); });
+    if (Math.abs(v.tx - v.x) + Math.abs(v.ty - v.y) > .02) busy = true; else if (!v.tx && !v.ty) { hs.forEach((h) => { h.style.removeProperty('--rx'); h.style.removeProperty('--ry'); h.style.removeProperty('--px'); h.style.removeProperty('--py'); }); TL.delete(a); } });
   CB.raf = busy || CB.on ? requestAnimationFrame(cbTick) : 0; };
 const cbGo = () => { if (!CB.raf) CB.raf = requestAnimationFrame(cbTick); };
 cam.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; const a = e.target.closest('a[data-i]');
@@ -786,12 +810,17 @@ addEventListener('resize', jSoon);
 itemsG.forEach((li) => { const im = li.querySelector('img'); if (im && !im.complete) im.addEventListener('load', jSoon, { once: true }); });
 justify();
 
-/* the name tag rides along with the pointer over a grid picture, kept inside the card */
-track.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || shelf.dataset.mode !== 'grid') return;
-  const a = e.target.closest('a'), pill = a && a.querySelector('.pill'); if (!pill) return;
-  const b = a.getBoundingClientRect(), pw = pill.offsetWidth, ph = pill.offsetHeight;
-  const x = Math.max(8, Math.min(b.width - pw - 8, e.clientX - b.left + 14)), y = Math.max(8, Math.min(b.height - ph - 8, e.clientY - b.top + 16));
-  pill.style.setProperty('--mx', x + 'px'); pill.style.setProperty('--my', y + 'px'); });
+/* grid pictures behave like the carousel's cards: they lean toward the pointer, lift, push the picture in, slide their name down from the top,
+   and the cursor becomes the Open disc (the lean and the disc reuse the carousel's own state above) */
+const gridA = (e) => (shelf.dataset.mode === 'grid' && e.pointerType === 'mouse') ? e.target.closest('#track a') : null;
+track.addEventListener('pointermove', (e) => { const a = gridA(e); CB.tx = e.clientX; CB.ty = e.clientY; if (!CB.on) { CB.x = CB.tx; CB.y = CB.ty; }
+  const on = !!a && !G2.on; if (on !== CB.on) { CB.on = on; curB.classList.toggle('on', on); }
+  if (a && !CALM) { const b = a.getBoundingClientRect(), v = TL.get(a) || { x: 0, y: 0, tx: 0, ty: 0 };
+    v.ty = ((e.clientX - b.left) / b.width - .5) * 14; v.tx = ((e.clientY - b.top) / b.height - .5) * -14; TL.set(a, v); }
+  cbGo(); });
+track.addEventListener('pointerout', (e) => { const a = e.target.closest('#track a'); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return;
+  const v = TL.get(a); if (v) { v.tx = 0; v.ty = 0; }
+  if (!(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#track a'))) { CB.on = false; curB.classList.remove('on'); } cbGo(); });
 
 /* the index preview: a picture that trails the pointer, leaning with its speed, and cross-fades with a soft blur */
 const PV = { x: 0, y: 0, tx: 0, ty: 0, on: false, cur: -1, raf: 0 };

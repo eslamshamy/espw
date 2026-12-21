@@ -49,7 +49,7 @@ window.DATA = {
   ],
 
   research: [
-    { k: "Master's thesis · published", t: "Human-AI co-design for lost ancient cities", d: "Anhalt University, Bauhaus Dessau." },
+    { k: "Master's thesis · published", t: "Human-AI co-design for lost ancient cities", d: "Anhalt University." },
     { k: "Research collective",         t: "LOCAI",                                       d: "Lab of Creative/Critical AI. Co-founder." },
     { k: "Under review",                t: "Four papers",                                 d: "Submitted, currently in peer review." },
     { k: "Award",                       t: "Find Us at The Park",                         d: "WEF Innovation Award · 2025." },
@@ -81,7 +81,7 @@ window.DATA = {
       { k: "Course project · 2025", t: "Parametric Pottery", d: "Grasshopper-driven vessels, printed in porcelain.", open: "Parametric Pottery" },
     ] },
     { name: "Research", stops: [
-      { k: "N° 01 · Master's thesis · published", t: "Human-AI co-design for lost ancient cities", d: "Anhalt University, Bauhaus Dessau. Explore Imet rebuilds a lost Delta city with its community. Four papers in peer review.", open: "Explore Imet" },
+      { k: "N° 01 · Master's thesis · published", t: "Human-AI co-design for lost ancient cities", d: "Anhalt University. Explore Imet rebuilds a lost Delta city with its community. Four papers in peer review.", open: "Explore Imet" },
       { k: "N° 02 · Installation · 2026", t: "AI Memory Box", d: "A mirror of how a memory felt, generated on a local model. Shown with a talk at Irrationality and the Age of AI.", open: "AI Memory Box" },
       { k: "N° 03 · Research collective", t: "LOCAI", d: "Co-founder of the Lab of Creative/Critical AI. WEF Innovation Award 2025 for Find Us at The Park.", open: "#about" },
     ] },

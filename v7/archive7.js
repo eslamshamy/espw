@@ -22,18 +22,20 @@ $$('.tabs a').forEach((a, i) => { a.href = pre + 'index.html#' + (i ? 'about' : 
 $('.arc-ft a').href = pre + 'index.html#contact';
 
 /* preferences: the same panel and saved choices as the home and project pages */
-const PREF = { theme: root.dataset.theme === 'light' ? 'light' : 'dark', style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
+const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
+const MQ = matchMedia('(prefers-color-scheme: light)'), isLight = () => (PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light');
 const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]'), pick = $('#tintPick');
 prefBtn.setAttribute('aria-label', w('pref'));
 const applyPref = (save) => {
-  if (PREF.theme === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-  if (tcm) tcm.content = PREF.theme === 'light' ? '#f5f3ef' : '#0c0d0f';
+  if (isLight()) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  if (tcm) tcm.content = isLight() ? '#f5f3ef' : '#0c0d0f';
   if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
   if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
-  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String(PREF[g.dataset.k] === b.dataset.v))));
+  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
   if (pick) { const own = PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint); pick.parentElement.toggleAttribute('aria-pressed', !!own); if (own) pick.parentElement.setAttribute('aria-pressed', 'true'); }
-  if (save) try { localStorage.setItem('k-theme', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; PREF[b.closest('[data-k]').dataset.k] = b.dataset.v; applyPref(true); });
 if (pick) pick.addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(true); });
 $$('[data-lang]', pref).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.lang === 'ar') === AR));
@@ -67,7 +69,8 @@ const href = (p) => (p.caseId ? pre + 'work/' + p.caseId + '/' : '');
 const card = (p, i) => { const x = X(p), u = href(p), y = year(p), k = (x.kind || '').split('·')[0].trim(), tag = u ? 'a' : 'div';
   const pic = p.img ? `<span class="pic"><img src="${esc(small(p.img))}" alt="" loading="${i < 6 ? 'eager' : 'lazy'}" decoding="async" data-full="${esc(p.img)}"></span>`
     : `<span class="pic none" aria-hidden="true"><b>${esc(x.title)}</b></span>`;
-  return `<li style="--i:${Math.min(i, 12)}"><${tag} class="it${u ? '' : ' off'}"${u ? ` href="${u}"` : ''}>${pic}
+  const lab = `<span class="pill" aria-hidden="true">${esc(x.title)}${y ? ` <i dir="ltr">${y}</i>` : ''}</span>`;
+  return `<li style="--i:${Math.min(i, 12)}"><${tag} class="it${u ? '' : ' off'}"${u ? ` href="${u}" aria-label="${esc(x.title)}"` : ''}>${pic.replace(/<\/span>$/, lab + '</span>')}
     <span class="yr" dir="ltr">${y || ''}</span><b class="tt">${esc(x.title)}</b><span class="kd">${esc(k)}</span>
     ${x.desc ? `<span class="ds">${esc(x.desc)}</span>` : ''}${u ? '' : `<small class="soon">${esc(w('soon'))}</small>`}
     <i class="ar" aria-hidden="true">${u ? (AR ? '↖' : '↗') : ''}</i></${tag}></li>`; };
@@ -79,9 +82,42 @@ const render = () => {
   /* a cover whose small copy is missing falls back to the full picture, then to the title */
   $$('img', G).forEach((im) => im.addEventListener('error', () => { if (im.dataset.full && im.src.indexOf(im.dataset.full) < 0) { im.src = im.dataset.full; return; }
     const s = im.parentElement; s.classList.add('none'); s.innerHTML = `<b>${esc(im.closest('li').querySelector('.tt').textContent)}</b>`; }, { once: false }));
+  $$('img', G).forEach((im) => { if (!im.complete) im.addEventListener('load', jSoon, { once: true }); });
+  justify();
   G.classList.remove('in'); void G.offsetWidth; G.classList.add('in');
   const q = new URLSearchParams(); if (kind) q.set('k', kind); if (view === 'list') q.set('v', 'list');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
+/* the grid as justified rows, the way the Work page lays it out: every row runs the full width, its pictures share one height and keep their own proportions
+   (under 640px each picture takes the whole width at its own shape) */
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const justify = () => { const items = $$('li', G);
+  if (view !== 'grid') { items.forEach((li) => { li.style.width = li.style.height = ''; }); return; }
+  const cs = getComputedStyle(G), Wd = G.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  if (Wd < 50) return;
+  const Gp = innerWidth < 760 ? 8 : 12, T = Math.max(210, Math.min(340, innerWidth * .21));
+  const ratio = (li) => { const im = li.querySelector('img'); return im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.4; };
+  const put = (li, w2, h) => { li.style.width = w2 + 'px'; li.style.height = h + 'px'; };
+  if (innerWidth < 640) { items.forEach((li) => put(li, Math.floor(Wd), Math.round(Wd / ratio(li)))); return; }
+  let row = [], sum = 0;
+  const closeRow = (last) => { if (!row.length) return; const gaps = Gp * (row.length - 1);
+    let h = (Wd - gaps) / sum; if (last && h > T * 1.25) h = T;
+    h = Math.round(h); let used = 0;
+    row.forEach(([li, r2], n) => { const w2 = n === row.length - 1 && !(last && h === T) ? Math.floor(Wd - gaps - used) : Math.floor(r2 * h); used += w2; put(li, w2, h); });
+    row = []; sum = 0; };
+  items.forEach((li) => { const r2 = ratio(li); row.push([li, r2]); sum += r2; if (sum * T + Gp * (row.length - 1) >= Wd) closeRow(false); });
+  closeRow(true); };
+let jRaf = 0; const jSoon = () => { if (!jRaf) jRaf = requestAnimationFrame(() => { jRaf = 0; justify(); }); };
+addEventListener('resize', jSoon);
+/* the lean toward the pointer, like the Work page's cards */
+const TL = new Map(); let tRaf = 0;
+const tick = () => { let busy = false;
+  TL.forEach((v, a) => { v.x += (v.tx - v.x) * .14; v.y += (v.ty - v.y) * .14; a.style.setProperty('--rx', v.x.toFixed(2) + 'deg'); a.style.setProperty('--ry', v.y.toFixed(2) + 'deg'); a.style.setProperty('--px', v.y.toFixed(2)); a.style.setProperty('--py', (-v.x).toFixed(2));
+    if (Math.abs(v.tx - v.x) + Math.abs(v.ty - v.y) > .02) busy = true; else if (!v.tx && !v.ty) { ['--rx', '--ry', '--px', '--py'].forEach((k) => a.style.removeProperty(k)); TL.delete(a); } });
+  tRaf = busy ? requestAnimationFrame(tick) : 0; };
+G.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || view !== 'grid' || CALM) return; const a = e.target.closest('a.it'); if (!a) return;
+  const b = a.getBoundingClientRect(), v = TL.get(a) || { x: 0, y: 0, tx: 0, ty: 0 };
+  v.ty = ((e.clientX - b.left) / b.width - .5) * 14; v.tx = ((e.clientY - b.top) / b.height - .5) * -14; TL.set(a, v); if (!tRaf) tRaf = requestAnimationFrame(tick); });
+G.addEventListener('pointerout', (e) => { const a = e.target.closest('a.it'); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return; const v = TL.get(a); if (v) { v.tx = 0; v.ty = 0; } if (!tRaf) tRaf = requestAnimationFrame(tick); });
 F.addEventListener('click', (e) => { const b = e.target.closest('[data-k7]'); if (!b) return; kind = b.dataset.k7; render(); });
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.view; try { sessionStorage.setItem('a7-view', view); } catch (e) {} render(); }));
 render();

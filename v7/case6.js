@@ -9,7 +9,7 @@ const AR = !!$('meta[name=page-lang]'); if (AR) { root.lang = 'ar'; root.dir = '
 const L = AR ? 1 : 0, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = {
   work: ['Work', 'الأعمال'], about: ['About', 'نبذة'], details: ['Project details', 'تفاصيل المشروع'], index: ['Index', 'المحتويات'],
-  overview: ['Overview', 'نظرة عامة'], gallery: ['Gallery', 'الصور'], top: ['Back to top', 'العودة إلى الأعلى'], back: ['Back to all work', 'العودة إلى كل الأعمال'],
+  overview: ['Overview', 'نظرة عامة'], gallery: ['Gallery', 'الصور'], top: ['Back to top', 'العودة إلى الأعلى'], copy: ['© 2026 Eslam ElShamy', '© 2026 إسلام الشامي'], back: ['Back to all work', 'العودة إلى كل الأعمال'],
   close: ['Back to all work', 'العودة إلى كل الأعمال'], prev: ['Previous project', 'المشروع السابق'], next: ['Next project', 'المشروع التالي'],
   view: ['View full image', 'عرض الصورة كاملة'], viewOf: ['View full image: ', 'عرض الصورة كاملة: '], lang: ['اقرأ بالعربية', 'Read in English'],
   theme: ['Switch light or dark', 'التبديل بين الفاتح والداكن'], closeV: ['Close', 'إغلاق'], glance: ['At a glance', 'باختصار'], impact: ['Outcomes', 'النتائج'], dec: ['Decision', 'قرار'], nextP: ['Next project', 'المشروع التالي'],
@@ -25,6 +25,7 @@ const plain = (s) => t(s).replace(/\*/g, '');
 const pre = AR ? 'ar/' : '';
 
 $$('[data-w]').forEach((el) => { el.textContent = w(el.dataset.w); });
+{ const pm = $('.pg-made'); if (pm && AR) pm.innerHTML = 'صُمّم وبُني بـ 🤍 في <a href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>'; }
 $$('[data-wl]').forEach((el) => { el.setAttribute('aria-label', w(el.dataset.wl)); });
 $('#close').setAttribute('aria-label', w('close')); { const rl = $('#rvLink'); if (rl) { rl.href = pre + 'index.html?view=recruiter'; rl.setAttribute('aria-label', AR ? 'عرض سريع' : 'Recruiter view'); rl.title = rl.getAttribute('aria-label'); } } $('#close').href = pre + 'index.html#work';
 $$('.tabs a').forEach((a, i) => { a.href = pre + 'index.html#' + (i ? 'about' : 'work'); });
@@ -35,20 +36,22 @@ $('#lbX').setAttribute('aria-label', w('closeV')); $('#lbP').setAttribute('aria-
 let twin = (AR ? '' : 'ar/') + 'work/';   /* this project's page in the other language, set by render() */
 
 /* interface preferences: the home page's panel (theme, corners, tint, sound), the same saved choices; cc-boot.js applied them before paint */
-const PREF = { theme: root.dataset.theme === 'light' ? 'light' : 'dark', style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
+const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
+const MQ = matchMedia('(prefers-color-scheme: light)'), isLight = () => (PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light');
 const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]');
 let caseAcc = '';
 const accent = () => { if (PREF.tint || !caseAcc) root.style.removeProperty('--acc'); else root.style.setProperty('--acc', caseAcc); };   /* a chosen tint wins over the project's own colour */
 const applyPref = (save) => {
-  if (PREF.theme === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-  if (tcm) tcm.content = PREF.theme === 'light' ? '#ffffff' : '#000';
+  if (isLight()) root.dataset.theme = 'light'; else delete root.dataset.theme;
+  if (tcm) tcm.content = isLight() ? '#ffffff' : '#000';
   if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
   if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
   accent();
-  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String(PREF[g.dataset.k] === b.dataset.v))));
+  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
   const own = PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint); $('#tintPick').parentElement.toggleAttribute('aria-pressed', !!own); if (own) $('#tintPick').parentElement.setAttribute('aria-pressed', 'true');
-  if (save) try { localStorage.setItem('k-theme', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
   PREF[k] = b.dataset.v; applyPref(true); if (k === 'sound' && PREF.sound === 'on') snd(1320, .06, .05); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(true); });

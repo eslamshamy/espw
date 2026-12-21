@@ -44,8 +44,8 @@ const CH = [
     d: ['Design and sales consultant at Chughtaiz Entreprise in Lahore.', 'مستشار تصميم ومبيعات في Chughtaiz Entreprise بلاهور.'] },
   { geo: () => rialto(), place: ['Italy', 'إيطاليا'], yr: '2024', lm: ['Rialto Bridge, Venice', 'جسر ريالتو، البندقية'],
     d: ['After a year as art director at Space Studio in Manama, a traineeship at the Venice studio of Zaha Hadid Architects.', 'بعد عام مديرًا فنيًا في Space Studio بالمنامة، تدريب في استوديو البندقية لدى زها حديد للعمارة.'] },
-  { geo: () => bauhaus(), place: ['Germany', 'ألمانيا'], yr: '2026', lm: ['Bauhaus Dessau', 'باوهاوس ديساو'],
-    d: ['A Master of Integrated Design at Bauhaus Dessau, research with the Materiability Research Group, and multimedia design at Compredict in Darmstadt.', 'ماجستير التصميم المتكامل في باوهاوس ديساو، وبحث مع مجموعة Materiability البحثية، وتصميم وسائط متعددة في Compredict بدارمشتات.'] },
+  { geo: () => bauhaus(), place: ['Germany', 'ألمانيا'], yr: '2026', lm: ['Anhalt University', 'جامعة أنهالت'],
+    d: ['A Master of Integrated Design at Anhalt University, research with the Materiability Research Group, and multimedia design at Compredict in Darmstadt.', 'ماجستير التصميم المتكامل في جامعة أنهالت، وبحث مع مجموعة Materiability البحثية، وتصميم وسائط متعددة في Compredict بدارمشتات.'] },
   { geo: () => dome(), place: ['England', 'إنجلترا'], yr: '2026', lm: ['Real Ideas Market Hall, Plymouth', 'قاعة سوق ريل آيدياز، بليموث'],
     d: ['Immersive media in the Market Hall, Europe’s largest 360 dome of its kind.', 'وسائط غامرة في قاعة السوق، أكبر قبة 360 من نوعها في أوروبا.'] }];
 const ROOMS = [{ id: 'intro' }, ...CH.map((c, i) => Object.assign({ id: 'c' + i }, c)), { id: 'phil', geo: () => gyro() }, { id: 'end' }];
@@ -294,7 +294,7 @@ if (!Array.isArray(HAND) || !HAND.length || calm) HAND = null;
 let handCv = null;
 if (HAND) { document.getElementById('boot').style.display = 'none'; handCv = document.createElement('canvas'); handCv.className = 'hand'; handCv.setAttribute('aria-hidden', 'true');
   const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1), g = handCv.getContext('2d'); handCv.width = w * d; handCv.height = h * d; g.scale(d, d);
-  g.fillStyle = `rgb(${INK.join(',')})`; for (const q of HAND) g.fillRect(q[0] * w - 1, q[1] * h - 1, 2, 2); cv.after(handCv); }
+  g.fillStyle = `rgb(${INK.join(',')})`; for (const q of HAND) g.fillRect(q[0] * w - .7, q[1] * h - .7, 1.4, 1.4); cv.after(handCv); }
 
 /* ---------------- camera, pointer, scroll */
 const P = { x: 0, y: 0, on: 0, ton: 0 }, cam = { f: 0, z: 17, x: 0, tx: 0 };
@@ -343,7 +343,7 @@ let exCv = null;
 function exitDots(p) { const k = sm(Math.min(1, Math.max(0, (p - .45) / .55))); if (!k || !DOTS.length) return;
   if (!exCv) { exCv = document.createElement('canvas'); exCv.setAttribute('aria-hidden', 'true'); exCv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:2147482000;pointer-events:none';
     const d = Math.min(2, devicePixelRatio || 1); exCv.width = innerWidth * d; exCv.height = innerHeight * d; exCv.getContext('2d').scale(d, d); document.body.append(exCv); }
-  const g = exCv.getContext('2d'), w = innerWidth, h = innerHeight, ds = w < 760 ? 1.6 : 2.2; g.clearRect(0, 0, w, h); g.globalAlpha = k; g.fillStyle = 'rgb(230,237,255)';
+  const g = exCv.getContext('2d'), w = innerWidth, h = innerHeight, ds = w < 760 ? 1.1 : 1.4; g.clearRect(0, 0, w, h); g.globalAlpha = k; g.fillStyle = 'rgb(230,237,255)';
   for (const q of DOTS) g.fillRect(q[0] * w - ds / 2, q[1] * h - ds / 2, ds, ds); }
 function handOver() { try { sessionStorage.setItem('fromScan', '1'); sessionStorage.setItem('scanDots', JSON.stringify(DOTS.map(q => [+q[0].toFixed(4), +q[1].toFixed(4)]))); } catch (e) {} }
 function leave(href) { if (exitGo) return; handOver(); document.body.style.setProperty('--exit', EXIT.bg.join(' ')); document.body.classList.add('leaving'); exitGo = { t: performance.now(), href, from: exS }; tone(); }
@@ -429,7 +429,7 @@ function draw(now) { requestAnimationFrame(draw); const dt = Math.min(.05, (now 
   if (hum) { hum.gain.value = lerp(hum.gain.value, soundOn ? .05 + Math.min(.25, vel * .12) + hold * .08 : 0, .08); flt.frequency.value = lerp(flt.frequency.value, 220 + Math.min(1400, vel * 900) + hold * 900, .08); }
   gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniform1f(U.uCamZ, z); gl.uniform1f(U.uT, calm ? 0 : now / 1000); gl.uniform1f(U.uScatter, calm ? 0 : 1); gl.uniform1f(U.uDrift, calm ? 0 : .35);
-  gl.uniform1f(U.uMirror, MIR); gl.uniform1f(U.uSize, 1.9); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uIntro, intro); gl.uniform1f(U.uCut, cut); gl.uniform1f(U.uCutDir, MIR);
+  gl.uniform1f(U.uMirror, MIR); gl.uniform1f(U.uSize, 1.4); gl.uniform1f(U.uDpr, dpr); gl.uniform1f(U.uIntro, intro); gl.uniform1f(U.uCut, cut); gl.uniform1f(U.uCutDir, MIR);
   gl.uniform1f(U.uAspect, asp); gl.uniform1f(U.uRes, tall ? 22 : 14);   /* the phone's camera stands further back, so its rooms settle from further away */ gl.uniform1f(U.uShade, .5); gl.uniform1f(U.uLaser, P.on); gl.uniform2f(U.uMouse, P.x, P.y);
   gl.uniform3f(U.uInk, ...INK.map(v => v / 255)); gl.uniform3f(U.uExitInk, ...(inE ? INK : EXIT.ink).map(v => v / 255));
   let wipe = 9; if (US.on) { const p = Math.min(1, (now - US.t) / 1100); wipe = lerp(0, 2.25, sm(p)); if (p >= 1) { US.on = false; US.a = US.b; wipe = 9; } }

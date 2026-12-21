@@ -11,29 +11,24 @@
   const css = D.createElement('style'); css.textContent = `
 html.kc-on, html.kc-on * { cursor: none !important; }
 #kc, #kc-xy, #kc-xh i { position: fixed; top: 0; left: 0; pointer-events: none; }
-#kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: color-mix(in srgb, var(--acc, #1034a6) 76%, #fff); }
-:root[data-theme=light] #kc { --kc: var(--acc, #1034a6); }
+#kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: var(--tint, #1034a6); }
 #kc.on { opacity: 1; }
 html.kc-on .curb { display: none !important; }   /* one cursor: the card's own Open disc (home5.js) steps aside */
-:root[data-theme=light] #kc span { background: #111; color: #fff; }
-#kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: #fff; color: #04060d;
+#kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--kc); color: #fff;
   -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
   font: 500 .625rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-indent: -99px;
   transition: width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), background .3s; }
-#kc.link span { width: 30px; height: 30px; background: rgba(255,255,255,.3); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
-:root[data-theme=light] #kc.link span { background: rgba(17,17,17,.14); box-shadow: inset 0 0 0 1px rgba(17,17,17,.4); }
+#kc.link span { width: 30px; height: 30px; background: color-mix(in srgb, var(--kc) 32%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 #kc.tag span { width: 78px; height: 78px; text-indent: 0; }
 #kc.down span { width: 10px; height: 10px; }
 #kc.fly span { width: 16px; height: 16px; }
 [lang=ar] #kc span { font-family: 'Readex Pro', sans-serif; font-size: .75rem; letter-spacing: 0; }
 /* it follows the interface settings: the sheet (dark: white, light: near-black), the tint (when one is picked, the dot takes it), the corners (square keeps it square, glass frosts it) */
-:root[data-tint] #kc span { background: var(--kc); color: #fff; }
-:root[data-tint] #kc.link span { background: color-mix(in srgb, var(--kc) 32%, transparent); box-shadow: inset 0 0 0 1px var(--kc); }
 :root[data-style=square] #kc span { border-radius: 0; } :root[data-style=square] #kc.tag span { border-radius: 2px; }
 :root[data-style=square] #kc.fly span { transform: translate(-50%, -50%) rotate(45deg); }
-:root[data-style=glass] #kc span { -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), inset 0 0 0 1px rgba(255,255,255,.25), 0 8px 24px -10px rgba(0,0,0,.5); }
+:root[data-style=glass] #kc span { -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6); box-shadow: 0 8px 24px -10px rgba(0,0,0,.5); }
 :root[data-style=glass] #kc:not(.tag) span { background: color-mix(in srgb, var(--kc) 55%, rgba(255,255,255,.25)); }
-:root[data-style=glass][data-theme=light] #kc span { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255,255,255,.7), 0 8px 24px -10px rgba(0,0,0,.25); }
+:root[data-style=glass][data-theme=light] #kc span { box-shadow: 0 8px 24px -10px rgba(0,0,0,.25); }
 #kc-xh, #kc-xy { display: none !important; }
 #kc-xh i { z-index: 2147482990; background: color-mix(in srgb, var(--fg, #fff) 9%, transparent); opacity: 0; transition: opacity .3s; }
 #kc-xh.on i { opacity: 1; }

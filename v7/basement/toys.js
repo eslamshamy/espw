@@ -512,7 +512,7 @@ const rpg = { x: 40, tx: 40, dir: 1, step: 0, mov: false, pend: null, dlg: null,
   HS: [
     { id: 'door', x0: 6, x1: 52, y0: 46, y1: 132, sx: 30, ti: ['Say hello', 'قل مرحباً'], tx: () => [L2('The door is always open.\nWrite to me:', 'الباب مفتوح دائماً.\nراسلني على:'), HIDE()], act: ['Write me', 'راسلني'] },
     { id: 'win', x0: 56, x1: 136, y0: 22, y1: 98, sx: 98, ti: ['The view', 'المنظر'], tx: () => [L2('Based in Germany.\nLanguages: Arabic, English, Deutsch.', 'أقيم في ألمانيا.\nاللغات: العربية والإنجليزية والألمانية.')] },
-    { id: 'post', x0: 142, x1: 170, y0: 34, y1: 94, sx: 156, ti: ['Bauhaus Dessau', 'باوهاوس ديساو'], tx: () => [L2('Master’s degree from Anhalt University at Bauhaus Dessau.\nThe poster is Bauhaus-ish. Obviously.', 'ماجستير من جامعة أنهالت في باوهاوس ديساو.\nالملصق باوهاوسي الطابع، طبعاً.')] },
+    { id: 'post', x0: 142, x1: 170, y0: 34, y1: 94, sx: 156, ti: ['Anhalt University', 'جامعة أنهالت'], tx: () => [L2('Master’s degree from Anhalt University.\nThe poster is Bauhaus-ish. Obviously.', 'ماجستير من جامعة أنهالت.\nالملصق باوهاوسي الطابع، طبعاً.')] },
     { id: 'road', x0: 176, x1: 246, y0: 34, y1: 104, sx: 210, ms: 'road' },
     { id: 'chair', x0: 278, x1: 306, y0: 125, y1: 160, sx: 292, ti: ['Desk chair', 'كرسي المكتب'], sit: { x: 292, y: 160, sy: 143, k: 'chair', back: 1, patch: [279, 131, 26, 30] } },
     { id: 'sign', x0: 252, x1: 352, y0: 24, y1: 52, sx: 302, ti: ['LOCAI', 'LOCAI'], tx: () => [L2('Co-founder of LOCAI, the Lab of Creative/Critical AI.\nHuman-AI co-design, done in the open.', 'شريك مؤسس في LOCAI، مختبر الذكاء الاصطناعي الإبداعي/النقدي.\nتصميم مشترك بين الإنسان والذكاء الاصطناعي، في العلن.')] },

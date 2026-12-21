@@ -44,8 +44,8 @@
   const clk = sec && sec.querySelector('.clk');
   if (clk) { const f = new Intl.DateTimeFormat(AR ? 'ar-EG-u-nu-latn' : 'en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Berlin' });
     const tick = () => { clk.textContent = f.format(new Date()); }; tick(); setInterval(tick, 1000); }
-  const made = sec && sec.querySelector('[data-i18n-html]'); if (made && T(made.dataset.i18nHtml)) made.innerHTML = T(made.dataset.i18nHtml);   /* our own string, with its one link */
-  const top = sec && sec.querySelector('.c-top'); if (top) top.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  const made = D.querySelector('.c-foot [data-i18n-html]'); if (made && T(made.dataset.i18nHtml)) made.innerHTML = T(made.dataset.i18nHtml);   /* our own string, with its one link */
+  const top = D.querySelector('.c-foot .c-top'); if (top) top.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   /* the top bar's Say hello: from About it switches to the work page first, then glides down and puts you in the first field */
   const hi = D.getElementById('hiBtn');
   if (hi && sec) hi.addEventListener('click', (e) => { e.preventDefault(); const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -54,7 +54,10 @@
     if (D.body.dataset.v !== 'work') { const t = D.querySelector('.top .tabs a[data-tab="work"]'); if (t) t.click(); setTimeout(go, 400); } else go(); });
   /* the greeting rises word by word when the section comes into view */
   const h = sec && sec.querySelector('.c-head');
-  if (h) { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
+  if (h) { h.innerHTML = h.textContent.trim().split(/\s+/).map((w, i) => `${i === 2 ? '<br>' : i ? ' ' : ''}<span class="w" style="--i:${i}">${w}</span>`).join('');   /* two lines: the first two words, then the rest */
     new IntersectionObserver((en, o) => { if (en[0].isIntersecting) { sec.classList.add('in'); o.disconnect(); } }, { threshold: .25 }).observe(sec); }
-  if (sec) new IntersectionObserver((en) => D.body.classList.toggle('atc', en[0].isIntersecting), { rootMargin: '0px 0px -30% 0px' }).observe(sec);
+  /* at the contact section or the footer (which every view has) the floating back-to-top and the shelf controls step aside */
+  if (sec) { let inC = false, inF = false; const set = () => D.body.classList.toggle('atc', inC || inF);
+    new IntersectionObserver((en) => { inC = en[0].isIntersecting; set(); }, { rootMargin: '0px 0px -30% 0px' }).observe(sec);
+    const ft = D.querySelector('.c-foot'); if (ft) new IntersectionObserver((en) => { inF = en[0].isIntersecting; set(); }).observe(ft); }
 })();
