@@ -16,9 +16,7 @@
   const tabName = (k) => { const a = $(`#tabs a[data-tab=${k}] span`); return (a && a.textContent.trim()) || L.labels[k]; };
   const NAMES = () => ({ work: tabName('work'), about: L.labels.about, blog: tabName('blog') });
 
-  /* a word whose letters roll up one after another when it is touched (Arabic stays whole: its letters join) */
-  const roll = (t) => AR ? `<span class="rl-w"><i data-c="${t}">${t}</i></span>`
-    : `<span class="rl" aria-hidden="true">${[...t].map((c, i) => c === ' ' ? '<span class="rl-s"> </span>' : `<span class="rl-c" style="--i:${i}"><i data-c="${c}">${c}</i></span>`).join('')}</span><span class="vh-sr">${t}</span>`;
+  const roll = (t) => t;   /* plain text */
 
   const ico = {
     search: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.4"/><path d="m12.6 12.6 4.4 4.4"/></svg>',
@@ -96,8 +94,6 @@
   /* the label and the highlighted page follow the page being shown, and the sidebar turns the label into Close */
   new MutationObserver(() => { cur(); label(); }).observe(body, { attributes: true, attributeFilter: ['data-v', 'class'] });
   addEventListener('resize', () => { if (!matchMedia('(max-width: 760px)').matches && open()) set(false); });
-  /* a quick roll on tap, for fingers that cannot hover */
-  el.addEventListener('pointerdown', (e) => { const t = e.target.closest('.mn-it, .mn-tg'); if (!t || e.pointerType === 'mouse') return; t.classList.add('rolled'); setTimeout(() => t.classList.remove('rolled'), 700); });
 
   drawList(); label();
   /* the header's labels are drawn by home5.js and the language may switch in place: redraw when they change */

@@ -57,16 +57,6 @@ let rTilt = 5;
 const deckNow = () => { const h = window.__kHit && shelf.dataset.mode === 'ring' ? window.__kHit : null;
   const sub = list.map((_, i) => i).filter((i) => !h || h(i)); M = sub.length || 1;
   const k = sub.length && sub.length < 12 ? Math.ceil(12 / sub.length) : 1; return sub.length ? Array.from({ length: sub.length * k }, (_, n) => sub[n % sub.length]) : list.map((_, i) => i); };
-/* phone: a ladder under the ring, after quynh.moe: the field on the left, the project and its year on the right, the neighbours above and below
-   fading out. It follows whichever card is at the front; tapping the middle row opens that project. */
-const ladEl = document.createElement('div'); ladEl.className = 'lad'; ladEl.id = 'lad'; ring.after(ladEl);
-const lad = (f) => { if (!built || !N) return;
-  const row = (k) => { const p = list[deck[(((f + k) % N) + N) % N]]; if (!p) return '';
-    const ym = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = ym ? ym[0] : '', c = (p.cats && CATS[p.cats[0]] ? CATS[p.cats[0]][AR ? 'ar' : 'en'] : '');
-    const inner = `<span class="ws-c">${esc(c)}</span><i class="ld-tk" aria-hidden="true"></i><span class="ws-t">${esc(X(p).title)}${y ? ` <em dir="ltr">${esc(y)}</em>` : ''}</span>`;
-    return k === 0 ? `<a class="ld-row ld-cur" style="--k:0" href="${href(p)}">${inner}</a>` : `<div class="ld-row" style="--k:${k}">${inner}</div>`; };
-  ladEl.innerHTML = [-2, -1, 0, 1, 2].map(row).join('');
-  ladEl.classList.remove('ld-on'); void ladEl.offsetWidth; ladEl.classList.add('ld-on'); };
 const buildRing = () => { if (built) return; built = true;
   deck = deckNow(); N = deck.length; STEP = 360 / N;
   cam.innerHTML = deck.map((i) => { const p = list[i]; const ym = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = ym ? ym[0] : '';
@@ -80,7 +70,7 @@ const draw = () => { cam.style.transform = `translateZ(${R}px) translateY(${R * 
   $$('a', cam).forEach((a, i) => { const e = mod(rot - DIR * i * STEP + 180, 360) - 180, ae = Math.abs(e);
     a.style.visibility = ae < 86 ? 'visible' : 'hidden'; a.style.opacity = ae < 66 ? 1 : Math.max(0, 1 - (ae - 66) / 20);   /* solid across the front of the wheel; only the far sides fade */ a.tabIndex = ae < STEP * 2.5 && !a.classList.contains('off') ? 0 : -1; });
   const f = mod(Math.round(DIR * rot / STEP), N);
-  if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; lad(f); } };
+  if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
 const tick = (t) => { const dt = Math.min(50, t - (last || t)); last = t;
   if (body.classList.contains('morph')) { raf = requestAnimationFrame(tick); return; }
   if (!hold && !rdrag && !CALM && !document.hidden) tgt += DIR * dt * .0045;
