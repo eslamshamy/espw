@@ -31,11 +31,11 @@ const I18N = {
     marquee: ['Product design', 'UX research', 'Design systems', 'Prototyping in code', 'Human-AI co-design'],
     workK: 'Featured', workH: '<em>Work</em>', workHint: 'Scroll, drag or use ← →',
     cFor: 'Context', cYear: 'Year', cSheet: 'Country', curOpen: 'Open', curCopy: 'Copy', curDrag: 'Drag',
-    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vPick: 'Choose a voice', vSand: 'Every voice leaves its own figure in the sand, worked out from the words. Tap the sand for the next one.', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
+    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vWind: 'Let the wind bring the next voice', vDune: 'Every long word raises a dune. Tap the sand and the wind brings the next voice.', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
     /* from the recommendations on linkedin.com/in/eslamshamy: shortened, every word theirs. [quote, name, title] */
     voices: [
-      ['He showed an outstanding eye for design right from the start… He always delivered on time.', 'Stefan Hassels', 'Chief Product Officer'],
-      ['What impressed me the most is how fast he works without sacrificing design quality.', 'Ksenia Gecse', 'UI/UX Manager'],
+      ['He showed an outstanding eye for design right from the start… He always delivered on time.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
+      ['What impressed me the most is how fast he works without sacrificing design quality.', 'Ksenia Gecse', 'UI/UX Manager, Compredict GmbH', 'https://compredict.ai'],
     ],
     aboutH: 'About', abIndex: '(Profile)', abCV: 'CV', abMore: 'Experience, research and talks', tipAbout: 'Double click: the about page',
     story: ['I\u2019m an interdisciplinary designer and researcher.', 'I studied for my Master\u2019s at Anhalt University.', 'Over five years of design practice, including Zaha Hadid Architects and the Materiability Research Group.',
@@ -104,10 +104,10 @@ const I18N = {
     marquee: ['تصميم المنتجات', 'أبحاث تجربة المستخدم', 'أنظمة التصميم', 'النماذج الأولية بالكود', 'التصميم التشاركي مع الذكاء الاصطناعي'],
     workK: 'مميّز', workH: '<em>أعمال</em>', workHint: 'مرّر أو اسحب أو استخدم ← →',
     cFor: 'السياق', cYear: 'السنة', cSheet: 'البلد', curOpen: 'افتح', curCopy: 'انسخ', curDrag: 'اسحب',
-    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vPick: 'اختر صوتًا', vSand: 'كل صوت يترك شكله الخاص في الرمل، محسوبًا من كلماته. المس الرمل للصوت التالي.', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
+    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vWind: 'دع الريح تأتي بالصوت التالي', vDune: 'كل كلمة طويلة ترفع كثيبًا. المس الرمل لتأتي الريح بالصوت التالي.', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
     voices: [
-      ['أظهر منذ البداية حسًا تصميميًا استثنائيًا… وكان يسلّم دائمًا في الموعد.', 'Stefan Hassels', 'Chief Product Officer'],
-      ['أكثر ما أثار إعجابي هو سرعته في العمل من دون التضحية بجودة التصميم.', 'Ksenia Gecse', 'UI/UX Manager'],
+      ['أظهر منذ البداية حسًا تصميميًا استثنائيًا… وكان يسلّم دائمًا في الموعد.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
+      ['أكثر ما أثار إعجابي هو سرعته في العمل من دون التضحية بجودة التصميم.', 'Ksenia Gecse', 'UI/UX Manager, Compredict GmbH', 'https://compredict.ai'],
     ],
     aboutH: 'نبذة', abIndex: '(الملف الشخصي)', abCV: 'حمّل السيرة الذاتية', abMore: 'الخبرة والأبحاث والمحاضرات', tipAbout: 'نقرتان: صفحة النبذة',
     story: ['أنا مصمم وباحث متعدد التخصصات.', 'درست الماجستير في جامعة أنهالت.', 'أكثر من خمس سنوات من الممارسة التصميمية، منها العمل في زها حديد للعمارة ومجموعة Materiability البحثية.',

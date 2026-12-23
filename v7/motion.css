@@ -22,12 +22,17 @@
 /* inside a page (ring, grid, list, categories): each picture travels to its new place and shape */
 ::view-transition-old(.kcard), ::view-transition-new(.kcard) { height: 100%; object-fit: cover; }
 html.vtm::view-transition-new(root) { animation-delay: 0s; }
+/* the other language, through a letter of it (motion.js moves the outlines). The colour behind is the thin line round the letter */
+html.klang::view-transition { background: var(--acc); }
+html.klang::view-transition-group(root) { animation: none; }
+html.klang::view-transition-old(root), html.klang::view-transition-new(root) { animation: klHold 1.5s linear both; mix-blend-mode: normal; } html.klang::view-transition-new(root) { clip-path: circle(0); }
+html.klang .cv-c.on { view-transition-name: none; } @keyframes klHold { from, to { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .rise { opacity: 1; translate: none; } .rise.in { transition: none; } .lnm > span { transform: none; } }
 @media print { .rise { opacity: 1; translate: none; } .lnm > span { transform: none; } }
 
 /* the fall into the void, from any word in particles (letters.js) */
 /* while the dots are away the text they belong to is not drawn: they are the text (sandveil.js) */
-.k-form :is(.dotcv, .dotfly, .arc-dots), [data-kform] { opacity: 0 !important; }
+.k-form :is(.dotcv, .dotfly, .sandcv, .arc-dots), [data-kform] { opacity: 0 !important; }
 .voidveil { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
   background: radial-gradient(circle var(--r, 120vmax) at var(--x) var(--y), transparent 0, rgba(4, 11, 31, .55) 45%, rgb(4, 11, 31) 100%); }

@@ -852,14 +852,17 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
   ACT.throw = { d: .5, f: (k, p) => { p.rz = side * (.14 * bell(k / .4) - .16 * bell((k - .3) / .6)); p.y = .1 * bell(k); p.lL = -side * .3 * bell(k); p.lR = side * .3 * bell(k); p.mouth = .7 * bell(k); p.smile = .6 * bell(k); p.brow = .5 * bell(k); } };
 
   /* ---------- the destroy game holds the reins (smash.js) ---------- */
-  let ctl = null;
+  let ctl = null, pulled = null;
+  ACT.whirl = { d: 3.4, f: (k, p) => { const u = sm(clamp(k * 6, 0, 1)), t = k * 34; p.lL = u * .55 * Math.sin(t); p.lR = u * .55 * Math.sin(t + 2.2); p.rz = u * .16 * Math.sin(t * .7); p.aLz += u * (.55 + .3 * Math.sin(t * .8)); p.aRz -= u * (.55 + .3 * Math.sin(t * .8 + 1.4)); p.aLx += u * .4 * Math.sin(t * .9); p.aRx -= u * .4 * Math.sin(t * .9); p.y = .12 * u * Math.sin(t * .5); p.mouth = u; p.brow = .9 * u; } };
   const RIG = { on: () => ready && !away && !leaving && !pop && !failed,
     take: () => { ctl = { x: 0, y: 0, run: false, to: null }; setPanel(false); atHome = false; travel = null; seekGo = null; sleeping = false; hovering = false; if (el.contains(D.activeElement)) D.activeElement.blur(); },
-    free: () => { ctl = null; hold(null); action = null; lastActive = time; setTimeout(() => { if (!away && !travel && !dragging && !ctl) reset(); }, 700); },
+    free: () => { ctl = null; if (pulled) { pulled = null; el.style.zIndex = ''; } hold(null); action = null; lastActive = time; setTimeout(() => { if (!away && !travel && !dragging && !ctl) reset(); }, 700); },
     move: (x, y, run) => { if (ctl) { ctl.x = x; ctl.y = y; ctl.run = run; if (x || y) { ctl.to = null; aimAt = null; } } }, go: (x, y) => { if (ctl) ctl.to = [x, y]; }, halt: () => { if (ctl) { ctl.x = ctl.y = 0; ctl.to = null; } },
     hold, aim: (x, y, f) => { aimAt = x == null ? null : [x, y]; firing = !!f; }, face: (s) => { side = s; }, load: (o) => { if (toy) toy.full = o ? 1 : 0; },
     /* where the thing in his hand hits or fires from, on the screen */
     tip: () => { const u = CH / 3.4; if (!toy || !toy.g) return { x: pos.x, y: pos.y - 1.5 * u }; const v = toy.g.localToWorld(new THREE.Vector3(toy.tip[0], toy.tip[1], 0)); const f = camera.position.z / (camera.position.z - v.z); return { x: pos.x + v.x * f * u, y: pos.y - (1.45 + (v.y - 1.45) * f) * u }; },
+    /* the vortex has him: where his feet are, how small he has become, how far he has turned */
+    pull: (x, y, s, r) => { pos.x = pos.tx = x; pos.y = pos.ty = y; pulled = [s, r]; hush(); el.style.zIndex = '2147483601'; },
     act: (n) => { if (n === 'punch' || n === 'slash') rear = !rear; play(n); }, say, at: () => ({ x: pos.x, y: pos.y, u: CH / 3.4 }),
     foot: (x, y, dy = 1.5) => { const b = bounds(); return { x: clamp(x, b.x0, b.x1), y: clamp(y + dy * CH / 3.4, b.y0, b.y1) }; } };   /* where he stands to strike a spot */
   function ctlMove(dt) { lastActive = time; const b = bounds(); let vx = ctl.x, vy = ctl.y, sp = (ctl.run ? 760 : 460) * dt, d = Math.hypot(vx, vy);
@@ -957,7 +960,7 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
     r.browL.position.y = r.browR.position.y = .15 + C.brow * .04;
     r.mouth.scale.set(1 + C.mouth * .2, 1 + C.mouth * 1.4, 1); r.M.blush.opacity = C.blush * .7;
     // DOM
-    el.style.transform = `translate3d(${(pos.x - CW / 2).toFixed(1)}px, ${(pos.y - CH * 3.15 / 3.4 + popY).toFixed(1)}px, 0)${popS !== 1 ? ` scale(${popS.toFixed(3)})` : ''}`;   /* feet on pos */
+    el.style.transform = `translate3d(${(pos.x - CW / 2).toFixed(1)}px, ${(pos.y - CH * 3.15 / 3.4 + popY).toFixed(1)}px, 0)${popS !== 1 ? ` scale(${popS.toFixed(3)})` : ''}${pulled ? ` rotate(${pulled[1].toFixed(3)}rad) scale(${pulled[0].toFixed(3)})` : ''}`;   /* feet on pos */
     el.classList.toggle('low', headScreen().y < 80);
     el.classList.toggle('show-btns', !away && !dragging && (hovering || focusInside || time < showBtnsUntil));
     btnHome.hidden = Math.hypot(pos.x - home.x, pos.y - home.y) < 30;

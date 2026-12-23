@@ -3,12 +3,13 @@
    down, he keeps going after the pointer. Everything on the screen is a piece with one to three hits in it. A piece is never taken out of
    the page: it is only hidden (data-smashed) while copies of it, cut into shards, fall. He has seven things to do it with (WP below; the objects themselves are
    in guide.js, TOYS): the buttons at the bottom or the keys 1 to 7 change them. When nothing is left the screen itself
-   gives way, and then it all puts itself back together. Esc or the Stop button ends it at any time. */
+   gives way, and then it all puts itself back together. Through every part that has fallen out the sand under the screen runs out over it; once four parts
+   are gone the rest gives way as well, and he is swallowed by the vortex that leads into the void. Esc or the Stop button ends it at any time. */
 (function () {
   'use strict';
   const D = document, root = D.documentElement, body = D.body, AR = root.lang === 'ar', CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T = AR ? { keys: 'الأسهم أو WASD للمشي · المسافة للضرب · أو انقر أي مكان · 1 إلى 7 لتغيير السلاح · Esc للإيقاف', touch: 'انقر أي شيء لأكسره، أو اضغط مطولاً واسحب', done: (s) => `دُمّرت الشاشة في ${s} ثانية. ها هي تعيد بناء نفسها.`, left: 'المدمَّر', go: ['هيا!', 'أخيراً!'], hit: ['بوم!', 'طاخ!', 'أوبس', 'هذا لي أصلاً'], half: 'نصف الطريق!', last: 'قطعة أخيرة!', pick: 'اختر السلاح', w: { gloves: ['قفازات الملاكمة', 'لكمات سريعة عن قرب'], hammer: ['المطرقة', 'بطيئة وثقيلة، وبضع ضربات في نقطة واحدة تكسر الزجاج'], flame: ['قاذف اللهب', 'اضغط مطولاً لتحرق، وأبقها على نقطة واحدة فتحترق الشاشة حتى تنثقب'], bomb: ['القنابل', 'ارمها حيث تشير، وبضع قنابل في نقطة واحدة تكسر الزجاج'], laser: ['الليزر', 'اضغط مطولاً واسحب لتقطع، وأغلق الشكل فيسقط'], mg: ['الرشاش', 'اضغط مطولاً لوابل من الطلقات'], saber: ['سيف الليزر', 'ضربات سريعة، وحيث تتقاطع تسقط القطع'] } }
-    : { keys: 'Arrows or WASD walk · Space strikes · or click anywhere · 1 to 7 change the weapon · Esc stops', touch: 'Tap anything to break it, or hold and drag', done: (s) => `Screen destroyed in ${s} seconds. It is putting itself back together.`, left: 'Destroyed', go: ['Let’s go!', 'Finally!'], hit: ['Boom!', 'Smash!', 'Oops', 'I made that, you know'], half: 'Halfway there!', last: 'One piece left!', pick: 'Choose a weapon', w: { gloves: ['Boxing gloves', 'quick punches, close up'], hammer: ['Hammer', 'slow and heavy; a few blows on one spot break the glass'], flame: ['Flamethrower', 'hold to burn; keep it on one spot and it burns right through'], bomb: ['Bombs', 'thrown wherever you point; a few on one spot break the glass'], laser: ['Laser', 'hold and drag to cut; close the shape and it falls out'], mg: ['Machine gun', 'hold to spray, it is not very precise'], saber: ['Laser sword', 'quick slashes; where they cross, pieces fall out'] } };
+  const T = AR ? { keys: 'الأسهم أو WASD للمشي · المسافة للضرب · أو انقر أي مكان · 1 إلى 7 لتغيير السلاح · Esc للإيقاف', touch: 'انقر أي شيء لأكسره، أو اضغط مطولاً واسحب', done: (s) => `دُمّرت الشاشة في ${s} ثانية. ها هي تعيد بناء نفسها.`, left: 'المدمَّر', go: ['هيا!', 'أخيراً!'], hit: ['بوم!', 'طاخ!', 'أوبس', 'هذا لي أصلاً'], half: 'نصف الطريق!', last: 'قطعة أخيرة!', glass: 'الزجاج', near: 'جزء آخر وينهار كل شيء!', gone: 'يا للهول!', pick: 'اختر السلاح', w: { gloves: ['قفازات الملاكمة', 'لكمات سريعة عن قرب'], hammer: ['المطرقة', 'بطيئة وثقيلة، وبضع ضربات في نقطة واحدة تكسر الزجاج'], flame: ['قاذف اللهب', 'اضغط مطولاً لتحرق، وأبقها على نقطة واحدة فتحترق الشاشة حتى تنثقب'], bomb: ['القنابل', 'ارمها حيث تشير، وبضع قنابل في نقطة واحدة تكسر الزجاج'], laser: ['الليزر', 'اضغط مطولاً واسحب لتقطع، وأغلق الشكل فيسقط'], mg: ['الرشاش', 'اضغط مطولاً لوابل من الطلقات'], saber: ['سيف الليزر', 'ضربات سريعة، وحيث تتقاطع تسقط القطع'] } }
+    : { keys: 'Arrows or WASD walk · Space strikes · or click anywhere · 1 to 7 change the weapon · Esc stops', touch: 'Tap anything to break it, or hold and drag', done: (s) => `Screen destroyed in ${s} seconds. It is putting itself back together.`, left: 'Destroyed', go: ['Let’s go!', 'Finally!'], hit: ['Boom!', 'Smash!', 'Oops', 'I made that, you know'], half: 'Halfway there!', last: 'One piece left!', glass: 'Glass', near: 'One more part and it all goes!', gone: 'Whoa!', pick: 'Choose a weapon', w: { gloves: ['Boxing gloves', 'quick punches, close up'], hammer: ['Hammer', 'slow and heavy; a few blows on one spot break the glass'], flame: ['Flamethrower', 'hold to burn; keep it on one spot and it burns right through'], bomb: ['Bombs', 'thrown wherever you point; a few on one spot break the glass'], laser: ['Laser', 'hold and drag to cut; close the shape and it falls out'], mg: ['Machine gun', 'hold to spray, it is not very precise'], saber: ['Laser sword', 'quick slashes; where they cross, pieces fall out'] } };
   const snd = (...a) => window.KS && KS.tone(...a), rnd = (a, b) => a + Math.random() * (b - a), pick = (l) => l[(Math.random() * l.length) | 0];
   const css = (n) => getComputedStyle(root).getPropertyValue(n).trim();
   const gust = (...a) => window.KS && KS.gust(...a);
@@ -33,7 +34,7 @@
   const NAMES = Object.keys(WP);
 
   /* ---------- the pieces: whatever is drawn in the window, taken as whole things (a button, a line, a card), never as big boxes ---------- */
-  const SKIP = '.kg, .kg-panel, .kg-launch, .pref, .sb, .ghint, .gstop, .smw, .smcv, .smbox, .gcv, .dustcv, .dotcv, .arc-dots, .dotfly, .curb, .totop, .play, .pmsg, .vh, .vh-sr, .skip, [hidden], script, style, #kc, #kc-xh, #kc-xy, .top-bd', WHOLE = /^(A|BUTTON|IMG|SVG|INPUT|LABEL|LI|FIGURE|VIDEO)$/i;
+  const SKIP = '.kg, .kg-panel, .kg-launch, .pref, .sb, .ghint, .gstop, .smw, .smcv, .smbox, .gcv, .dustcv, .dotcv, .arc-dots, .dotfly, .sandcv, .curb, .totop, .play, .pmsg, .vh, .vh-sr, .skip, [hidden], script, style, #kc, #kc-xh, #kc-xy, .top-bd', WHOLE = /^(A|BUTTON|IMG|SVG|INPUT|LABEL|LI|FIGURE|VIDEO)$/i;
   const paints = (el) => { if (/^(img|svg|canvas|video)$/i.test(el.tagName)) return true; const s = getComputedStyle(el); return s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || s.boxShadow !== 'none' || parseFloat(s.borderTopWidth) > 0; };
   const words = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
   /* v: the part of the window its parents let it show in */
@@ -108,7 +109,8 @@
   const vis = (r) => { const left = Math.max(0, r.left), top = Math.max(0, r.top), right = Math.min(innerWidth, r.right), bottom = Math.min(innerHeight, r.bottom); return { left, top, right, bottom, width: right - left, height: bottom - top }; };
   /* gone: hidden, with whatever else draws it (the titles made of dots are a canvas of their own) */
   const gone = (p) => { p.el.setAttribute('data-smashed', ''); if (p.back) for (const q of G.ps) if (!q.dead && p.el.contains(q.el)) { q.dead = true; }   /* what still stood on it goes with it */
-    if (p.el.matches('h1.dotted, h2.dotted, h3.dotted, .c-head.dotted, .vo-h')) { const c = D.querySelector('.arc-dots, .dotfly'); if (c) { c.setAttribute('data-smashed', ''); G.also.push(c); } } };
+    if (p.el.matches('h1.dotted, h2.dotted, h3.dotted, .c-head.dotted, .vo-h')) { const c = D.querySelector('.arc-dots, .dotfly'); if (c) { c.setAttribute('data-smashed', ''); G.also.push(c); } }
+    if (p.el.matches('.vo-plate')) { const c = D.querySelector('.sandcv'); if (c) { c.setAttribute('data-smashed', ''); G.also.push(c); } } };
   const near = (r, x, y) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
   function blow(x, y, k = 1, dmg = 1, far = 0) { if (!G || G.end) return; const R = reach() * k, W = G.w; G.rings.push({ x, y, t: 0, R: R * 1.5, k: W, a: rnd(0, 6) }); mark(W, x, y, R); if (W !== 'gloves') quake(x, y, W === 'bomb' ? 15 : 9); snd(80, .2, .1, 'sine'); snd(190, .07, .05, 'square');
     if (navigator.vibrate) try { navigator.vibrate(18 * dmg); } catch (e) {}
@@ -120,7 +122,7 @@
   /* after anything broke: what he says about it, and the end once nothing is left */
   function tally(n, x, y) { if (!G || G.end) return; const left = G.ps.filter((p) => !p.dead).length; if (n && Math.random() < .28 && left > 1) G.rig.say(pick(T.hit), 800);
     if (!G.half && left <= G.ps.length / 2) { G.half = 1; G.rig.say(T.half, 1300); } if (left === 1 && !G.one) { G.one = 1; G.rig.say(T.last, 1300); }
-    if (!left) finale(x, y); }
+    if (!left) { strain(); if (!G.doom) finale(x, y); } }
   function kill(p, x, y) { p.dead = true; const r = vis(p.el.getBoundingClientRect());
     if (p.ci >= 0) { const d = r.left + r.width / 2 - x; __kDOTS.burst(p.ci, Math.sign(d || 1) * rnd(4, 14), rnd(-22, -4)); gone(p); return; }
     shatter(p, x, y); gone(p);
@@ -206,6 +208,29 @@
     if (grow || G.t - h.hot < 1.2) { const v = pick(h.p); if (Math.random() < dt * 40) puff(v[0], v[1], rnd(-12, 12), rnd(-70, -20), rnd(5, 11), rnd(.3, .6), 'fire', .8); if (Math.random() < dt * 14) puff(v[0], v[1], rnd(-20, 20), rnd(-60, -20), rnd(10, 18), rnd(.8, 1.4), 'smoke', 1.6); }
     if (grow && G.t > (h.due || 0)) { h.due = G.t + .2; wallIn(h.p); const l = under(h.p, 7); for (const p of l) if (!p.dead) ash(p, p.el.getBoundingClientRect()); if (l.length) tally(l.length, h.x, h.y); } }
 
+  /* ---------- the sand runs out: over the lower edge of every hole it trickles down the front of the screen and piles up at its foot. What has come to
+     rest is drawn once into a sheet of its own (G.bed), so only the grains that still move cost anything. G.pile: how high it lies, per 2 px ---------- */
+  const COL = 2, FEW = innerWidth < 760, MOVE = FEW ? 1500 : 3600, SHADE = () => (root.dataset.theme === 'light' ? ['#0d1a38', '#24365f', '#4f6189', '#a87b16'] : ['#f0f4ff', '#c9d2ea', '#8d98b8', '#f3cf7a']);
+  const grain = (x, y, vx, vy) => { if (G.run.length < MOVE) G.run.push({ x, y, vx, vy, t: 0, c: Math.random() < .07 ? 3 : Math.random() * 3 | 0, s: rnd(.9, 1.7), m: rnd(.55, 1) }); };
+  const open = (x, y) => { const i = x / CELL | 0, j = y / CELL | 0; return i >= 0 && j >= 0 && i < G.gw && j < G.gh && G.grid[j * G.gw + i] === 2; };
+  /* the lower edge of a hole at x, looked for downwards from its middle; null where the hole goes on past the screen */
+  const lip = (h, x) => { let y = h.y; if (!open(x, y)) return null; while (open(x, y)) y += CELL; return y < innerHeight - 4 ? y : null; };
+  function leak(h, dt) { const w = (h.burn ? h.R * h.k : h.R) * .8; if (h.burn && h.k < .5) return; if (!h.jets) { h.jets = Array.from({ length: w > 90 ? 4 : 3 }, () => ({ o: rnd(-.85, .85), w: rnd(.02, .12), f: rnd(.5, 1) })); h.since = 0;
+      for (let i = 0, n = Math.min(700, w * 5) * (FEW ? .5 : 1); i < n; i++) { const a = rnd(0, 6.283), q = Math.sqrt(Math.random()) * w, v = rnd(40, 420); grain(h.x + Math.cos(a) * q, h.y + Math.sin(a) * q, Math.cos(a) * v, Math.sin(a) * v - rnd(0, 160)); } }   /* the first of it bursts out */
+    h.since += dt; h.owe = (h.owe || 0) + dt * (FEW ? .5 : 1) * w * (1 + 5 * Math.exp(-h.since / 5)); while (h.owe >= 1) { h.owe--; const j = pick(h.jets); if (Math.random() > j.f) continue; const x = h.x + w * (j.o + j.w * Math.sin(h.since * 1.3 + j.o * 9) + (Math.random() + Math.random() - 1) * (Math.random() < .2 ? .5 : .07)), y = lip(h, x); if (y != null) grain(x, y - rnd(0, 14), rnd(-14, 14), rnd(10, 60)); } }
+  function rest(p) { const P = G.pile, n = P.length; let i = Math.max(0, Math.min(n - 1, p.x / COL | 0)); for (let k = 0; k < 60; k++) { const a = i ? P[i - 1] : 1e9, b = i < n - 1 ? P[i + 1] : 1e9, m = Math.min(a, b); if (P[i] - m < 1.5) break; i += a < b || (a === b && Math.random() < .5) ? -1 : 1; }
+    if (P[i] > innerHeight * .2) return; P[i] += .85; const d = G.bed; d.globalAlpha = p.m; d.fillStyle = G.shade[p.c]; d.fillRect(i * COL + rnd(-.6, 1.2), innerHeight - P[i] - rnd(0, 1), p.s, p.s); }
+  function paintSand(c, dt) { c.globalAlpha = 1; c.drawImage(G.bed.canvas, 0, 0, innerWidth, innerHeight); for (const h of G.holes) leak(h, dt); const H = innerHeight, P = G.pile, drag = Math.exp(-dt * 2.6), S = [[], [], [], []];
+    G.run = G.run.filter((p) => { p.t += dt; p.vy += 1100 * p.m * dt; p.vx = p.vx * drag + rnd(-26, 26) * dt * 8; p.vy *= drag; p.x += p.vx * dt; p.y += p.vy * dt; if (p.x < 0 || p.x > innerWidth) return false; if (p.t > .35 && open(p.x, p.y)) return false;   /* it runs into the next hole, and is gone */
+      if (p.y >= H - P[Math.min(P.length - 1, p.x / COL | 0)] - 1) { rest(p); return false; } S[p.c].push(p); return true; });
+    S.forEach((l, i) => { c.fillStyle = G.shade[i]; for (const p of l) { c.globalAlpha = p.m; c.fillRect(p.x, p.y, p.s, p.s + Math.min(3, p.vy * .005)); } }); c.globalAlpha = 1; }
+
+  /* ---------- four parts gone, and the rest cannot hold. Small cut-outs do not count ---------- */
+  const PARTS = 4, toVoid = () => window.KFly && !/(^|\/)void(\.html)?$/.test(location.pathname);
+  const area = (p) => { let a = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) a += (p[j][0] - p[i][0]) * (p[j][1] + p[i][1]); return Math.abs(a) / 2; };
+  const parts = () => G.holes.filter((h) => (h.burn ? h.k > .85 : h.big != null ? h.big : (h.big = area(h.p) > reach() * reach() * 2.4))).length;
+  function strain() { if (!toVoid()) return; const n = parts(); if (n === G.parts) return; G.parts = n; if (n === PARTS - 1) G.rig.say(T.near, 2200); if (n >= PARTS && !G.doom) { const h = G.holes[G.holes.length - 1]; G.doom = { t: G.t + .75, x: h.x, y: h.y }; G.rig.say(T.gone, 1500); snd(48, .9, .14, 'sine'); } }
+
   /* ---------- cuts right through the glass. Every cut is also drawn into a coarse grid, G.grid (cells of 5 px: 1 cut, 2 no glass left). What cannot be
      reached from the edge of the screen any more has been cut out, however many strokes that took, and falls as one piece with all that is on it ---------- */
   const CELL = 5;
@@ -290,16 +315,42 @@
     b.addEventListener('click', (e) => { const q = e.target.closest('[data-w]'); if (q) { choose(q.dataset.w); q.blur(); } }); body.append(b); return b; }
 
   /* ---------- the end: nothing is left to break but the screen. It cracks from the last blow, falls, and comes back ---------- */
-  function finale(x, y) { const W = innerWidth, H = innerHeight, cell = W < 760 ? 74 : 104, nx = Math.ceil(W / cell), ny = Math.ceil(H / cell), V = [], far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
+  function finale(x, y, into) { const W = innerWidth, H = innerHeight, cell = W < 760 ? 74 : 104, nx = Math.ceil(W / cell), ny = Math.ceil(H / cell), V = [], far = Math.hypot(Math.max(x, W - x), Math.max(y, H - y));
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V.push([i && i < nx ? (i + rnd(-.36, .36)) * W / nx : i / nx * W, j && j < ny ? (j + rnd(-.36, .36)) * H / ny : j / ny * H]);
     const at = (i, j) => V[j * (nx + 1) + i], P = [];
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]; for (const s of (i + j) % 2 ? [[q[0], q[1], q[2]], [q[0], q[2], q[3]]] : [[q[0], q[1], q[3]], [q[1], q[2], q[3]]]) {
       const cx = (s[0][0] + s[1][0] + s[2][0]) / 3, cy = (s[0][1] + s[1][1] + s[2][1]) / 3, d = Math.hypot(cx - x, cy - y) / far; P.push({ miss: G.holes.some((h) => inside(h.p, cx, cy)), s: s.map((v) => [v[0] - cx, v[1] - cy]), cx, cy, d, dl: .55 + d * .75 + rnd(0, .18), vx: (cx - x) / far * rnd(60, 190), va: rnd(-2.6, 2.6), sh: rnd(0, .1) }); } }
     G.end = { t: 0, P, stars: Array.from({ length: 170 }, () => [rnd(0, W), rnd(0, H), rnd(.6, 1.8), rnd(.2, .9)]) }; G.rip.push({ x, y, t: -.5 }); G.goal = null; G.fire = null; G.rig.halt(); G.rig.aim(null); G.rig.hold(null); G.bar.classList.add('out');
+    if (into) { swallow(); return; }
     const secs = Math.max(1, Math.round(G.t)), g = G; snd(60, .9, .12, 'sine'); for (let i = 0; i < 9; i++) setTimeout(() => G === g && snd(rnd(900, 3800), .1, .03, 'triangle'), 60 + i * 80);
     setTimeout(() => { if (G !== g) return; G.rig.act('celebrate'); body.classList.add('smnight'); }, 1500);
     setTimeout(() => G === g && KDust.hint(T.done(secs), { y: innerHeight * (G.rig.at().y > innerHeight * .6 ? .2 : .72), hold: 4400 }), 2500);   /* once the pieces have fallen past it */
     setTimeout(() => { if (G === g) { G.end.back = G.end.t; snd(200, .5, .05); body.classList.remove('smnight'); } }, 6900); setTimeout(() => { if (G === g) stop(); }, 8300); }
+  /* or: four parts were gone. The rest cracks and is drawn into a whirl in the middle of the screen with all the sand there is, and he with it. That whirl is the
+     vortex the void opens from: sandveil.js takes the grains over where they are, and goes there */
+  const GO = 1.7;
+  function swallow() { const e = G.end, W = innerWidth, H = innerHeight, n = FEW ? 3400 : 6400, P = G.pile, a = G.rig.at(), had = []; e.into = true; e.him = { x: a.x, y: a.y - 1.5 * a.u, u: a.u }; for (const p of e.P) { p.dl = .3 + p.d * .55 + rnd(0, .15); p.R = Math.hypot(p.cx - W / 2, p.cy - H / 2); p.A = Math.atan2(p.cy - H / 2, p.cx - W / 2); }
+    for (const p of G.run) had.push([p.x, p.y]); for (let i = 0; i < P.length; i++) for (let y = 2; y < P[i]; y += 6) had.push([i * COL, H - y]);
+    e.G = Array.from({ length: n }, (_, i) => { const q = i % 2 && had.length ? pick(had) : [rnd(0, W), rnd(0, H)]; return { x: q[0], y: q[1], dl: i % 2 ? rnd(.05, .5) : rnd(.3, 1.1), v: rnd(.7, 1.3), s: rnd(.9, 1.6), a: rnd(.45, .95), c: Math.random() < .07 ? 3 : Math.random() * 3 | 0, on: i % 2 }; });
+    /* what is still on the screen comes off it in one piece each, and goes the same way */
+    for (const q of G.ps.filter((v) => !v.dead && v.ci < 0).slice(0, 26)) { const r = q.el.getBoundingClientRect(), v = vis(r), w = v.right - v.left, h = v.bottom - v.top; q.dead = true; if (w < 3 || h < 3) { gone(q); continue; } const x0 = v.left - r.left, y0 = v.top - r.top; shard(freeze(q.el), r, [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]], x0 + w / 2, y0 + h / 2, 0, 0, rnd(-50, 50)); const s = G.sh[G.sh.length - 1]; s.cx = v.left + w / 2; s.cy = v.top + h / 2; s.dl = .3 + Math.hypot(s.cx - W / 2, s.cy - H / 2) / Math.hypot(W, H) * .7 + rnd(0, .12); gone(q); }
+    for (const q of G.ps) if (!q.dead) { q.dead = true; if (q.ci >= 0) __kDOTS.burst(q.ci, rnd(-6, 6), rnd(-10, 2)); gone(q); }
+    const g = G; gust(200, 1500, .16, 2.6); snd(52, 1.6, .14, 'sine'); for (let i = 0; i < 9; i++) setTimeout(() => G === g && snd(rnd(900, 3800), .1, .03, 'triangle'), 60 + i * 70); G.rig.act('whirl'); }
+  const ease = (t) => (t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t));
+  function paintInto(c, e, dt) { e.t += dt; const W = innerWidth, H = innerHeight, mx = W / 2, my = H / 2, rad = KFly.rad(), bg = G.bg0 || (G.bg0 = getComputedStyle(body).backgroundColor || '#000'), ln = G.fg;
+    c.fillStyle = '#02040b'; c.fillRect(0, 0, W, H); if (e.t < GO + .9) { sand(c, dt); c.globalAlpha = ease((e.t - .5) / 1.6); c.fillStyle = '#02040b'; c.fillRect(0, 0, W, H); }
+    for (const p of e.P) { const u = Math.min(1, Math.max(0, e.t - p.dl) / 1.35); if (u >= 1 || p.miss) continue; const k = u * u * (1.6 - .6 * u), r = p.R * (1 - k), w = p.A - 2.6 * k * k - .5 * k, x = mx + Math.cos(w) * r, y = my + Math.sin(w) * r * (1 - .5 * k), z = 1 - .9 * k;
+      c.globalAlpha = 1; c.save(); c.translate(x, y); c.rotate(p.va * u * 1.6); c.scale(z, z); c.beginPath(); p.s.forEach((v, i) => c[i ? 'lineTo' : 'moveTo'](v[0], v[1])); c.closePath(); c.fillStyle = bg; c.fill(); if (!u) { c.strokeStyle = bg; c.lineWidth = 1; c.stroke(); } else { c.globalAlpha = p.sh + .1 * k; c.fillStyle = ln; c.fill(); }
+      const ck = Math.min(1, Math.max(0, e.t / .4 - p.d)); if (ck > 0) { c.globalAlpha = ck * .45; c.strokeStyle = ln; c.lineWidth = 1; c.stroke(); } c.restore(); }
+    if (e.t < .4) { c.globalAlpha = 1 - e.t / .4; c.drawImage(G.bed.canvas, 0, 0, W, H); }
+    /* the grains: round the middle and inwards, slower the closer they are, so that a disc is left */
+    if (!e.gone) { const S = SAND4; for (let i = 0; i < 4; i++) { c.fillStyle = S[i]; for (const p of e.G) { if (p.c !== i) continue; const q = e.t - p.dl; if (q > 0) { const dx = p.x - mx, dy = (p.y - my) / .62, r = Math.hypot(dx, dy) || 1, pull = Math.min(1, q) * dt * p.v, vr = -(r - rad * p.v * .8) * 1.9, vt = -(260 + 60000 / (r + 90)), f = 1 / r; p.x += (dx * f * vr - dy * f * vt) * pull; p.y += (dy * f * vr + dx * f * vt) * pull * .62; }
+        const al = p.on ? Math.min(1, e.t * 6) : ease(q * 2); if (al < .03) continue; c.globalAlpha = p.a * al; c.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); } } c.globalAlpha = 1; }
+    /* he is torn off his feet, goes round and round, and is gone */
+    const b = e.him, u = Math.min(1, Math.max(0, e.t - .95) / 2.05), k = ease(u) * .35 + u * u * .65, R = Math.hypot(b.x - mx, b.y - my) + 1, w = Math.atan2(b.y - my, b.x - mx) - 9.5 * k, lift = Math.sin(Math.min(1, u * 3) * Math.PI) * 30, r = (Math.max(R, Math.min(W, H) * .3) * Math.min(1, u * 5) + R * (1 - Math.min(1, u * 5))) * Math.pow(1 - k, .9), s = Math.pow(1 - u, .75), spin = -11 * k, h = 1.5 * b.u * s;
+    if (u > 0) { const x = mx + Math.cos(w) * r, y = my + Math.sin(w) * r * (1 - .4 * k) - lift; G.rig.pull(x - Math.sin(spin) * h, y + Math.cos(spin) * h, s, spin); }
+    if (e.t > GO && !e.gone) { e.gone = true; if (navigator.vibrate) try { navigator.vibrate([20, 40, 90]); } catch (x) {} KFly.go(AR ? 'ar/void.html' : 'void.html', e.G.map((p) => [p.x, p.y]), true); } }
+  const SAND4 = ['#f0f4ff', '#c9d2ea', '#8d98b8', '#f3cf7a'];
   const BACK = 1.25;
   function paintEnd(c, e, dt) { e.t += dt; const W = innerWidth, H = innerHeight, bk = e.back != null ? Math.min(1, (e.t - e.back) / BACK) : 0, bg = getComputedStyle(body).backgroundColor || '#000', ln = css('--fg') || '#fff';
     c.fillStyle = '#02040b'; c.fillRect(0, 0, W, H); if (!sand(c, dt)) for (const s of ((c.fillStyle = '#e6edff'), e.stars)) { c.globalAlpha = s[3] * (.7 + .3 * Math.sin(e.t * 2 + s[0])); c.fillRect(s[0], s[1], s[2], s[2]); } c.globalAlpha = 1;
@@ -321,17 +372,19 @@
           const f = G.rig.foot(tx, q.y, dy), d = Math.hypot(f.x - a.x, f.y - a.y); if (d > 7) { if (Math.abs(f.x - a.x) > 4) G.dir = Math.sign(f.x - a.x); G.rig.go(f.x, f.y); if (w.off) G.rig.aim(null); } else { if (w.off) G.dir = G.side; if (strike(q.x, q.y) && !G.held) G.goal = null; } } }
       if (G.k.hit) { if (w.flow) fire = seek(w.range); else strike(); }
       G.fire = fire; if (fire) { G.rig.aim(fire.x, fire.y, true); (G.w === 'flame' ? flame : G.w === 'mg' ? shoot : laser)(fire, dt); } else { if (w.flow) G.rig.aim(null); if (G.lz) G.lz.go = false; if (G.path.length) endCut(); }
-      if (!G.end) burning(dt); if (G.end) G.fire = null; }
-    G.sh = G.sh.filter((s) => { s.vy += .52 * k; s.x += s.vx * k; s.y += s.vy * k; s.a += s.va * k; if (s.my + s.y > innerHeight - 8 && s.vy > 0 && !s.n) { s.n = 1; s.vy *= -.32; s.vx *= .6; s.va *= .5; } if (s.n) s.l -= .035 * k;
+      if (!G.end) burning(dt); if (!G.end) strain(); if (!G.end && G.doom && G.t > G.doom.t) finale(G.doom.x, G.doom.y, true); if (G.end) G.fire = null; }
+    G.sh = G.sh.filter((s) => { if (G.end && G.end.into && s.dl != null) { const mx = innerWidth / 2, my = innerHeight / 2, u = Math.min(1, Math.max(0, G.end.t - s.dl) / 1.35), q = u * u * (1.6 - .6 * u), r = Math.hypot(s.cx - mx, s.cy - my) * (1 - q), a = Math.atan2(s.cy - my, s.cx - mx) - 2.6 * q * q - .5 * q; if (u >= 1) { s.b.remove(); return false; }
+        s.b.style.transform = `translate(${(mx + Math.cos(a) * r - s.cx).toFixed(1)}px, ${(my + Math.sin(a) * r * (1 - .5 * q) - s.cy).toFixed(1)}px) rotate(${(s.va * u * 1.6).toFixed(1)}deg) scale(${(1 - .9 * q).toFixed(3)})`; return true; }
+      s.vy += .52 * k; s.x += s.vx * k; s.y += s.vy * k; s.a += s.va * k; if (s.my + s.y > innerHeight - 8 && s.vy > 0 && !s.n) { s.n = 1; s.vy *= -.32; s.vx *= .6; s.va *= .5; } if (s.n) s.l -= .035 * k;
       if (s.l <= 0 || s.my + s.y > innerHeight + 200) { s.b.remove(); return false; } s.b.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) rotate(${s.a.toFixed(1)}deg)`; if (s.n) s.b.style.opacity = s.l.toFixed(2); return true; });
     c.clearRect(0, 0, innerWidth, innerHeight);
-    if (G.end) paintEnd(c, G.end, dt);
-    else { paintDamage(c, dt); paintGlass(c, dt); paintBeam(c, dt); paintSwish(c, dt); paintShots(c, dt); fly(c, dt); } paintFx(c, dt);
+    if (G.end) { if (G.end.into) paintInto(c, G.end, dt); else { paintEnd(c, G.end, dt); if (G.end.t < .6) { c.globalAlpha = 1 - G.end.t / .6; c.drawImage(G.bed.canvas, 0, 0, innerWidth, innerHeight); c.globalAlpha = 1; } } }
+    else { paintDamage(c, dt); paintGlass(c, dt); paintSand(c, dt); paintBeam(c, dt); paintSwish(c, dt); paintShots(c, dt); fly(c, dt); } paintFx(c, dt);
     if (G.flash) { const q = G.flash; q.t += dt / .3; if (q.t >= 1) G.flash = null; else { const r = c.createRadialGradient(q.x, q.y, 0, q.x, q.y, q.R); r.addColorStop(0, `rgba(255,240,200,${(.85 * (1 - q.t)).toFixed(3)})`); r.addColorStop(1, 'rgba(255,170,60,0)'); c.fillStyle = r; c.fillRect(q.x - q.R, q.y - q.R, q.R * 2, q.R * 2); } }
     G.rings = G.rings.filter((r) => { r.t += dt / .38; if (r.t >= 1) return false; const e = 1 - Math.pow(1 - r.t, 3), l = 1 - r.t; c.lineCap = 'round'; c.globalAlpha = l * .85; c.strokeStyle = r.k === 'gloves' ? fg : r.k === 'bomb' ? '#ffe2b0' : G.acc;
       if (r.k === 'gloves') { c.lineWidth = 3.5 * l + .5; for (let i = 0; i < 10; i++) { const a = r.a + i / 10 * 6.283, z = r.R * (.55 + .55 * e), q = z + r.R * (i % 2 ? .3 : .16) * l; line(c, [[r.x + Math.cos(a) * z, r.y + Math.sin(a) * z], [r.x + Math.cos(a) * q, r.y + Math.sin(a) * q]]); } return true; }   /* a punch: the lines a comic draws round it */
       for (const k of r.k === 'bomb' ? [1.9] : r.k === 'hammer' ? [1, 1.7] : [1]) { c.lineWidth = (r.k === 'bomb' ? 16 : 3) * l + .5; c.beginPath(); c.arc(r.x, r.y, r.R * k * e, 0, 6.284); c.stroke(); } return true; }); c.globalAlpha = 1;
-    if (!G.end) { const n = G.ps.filter((p) => p.dead).length; c.globalAlpha = .75; c.fillStyle = fg; c.font = '500 12px ui-monospace, monospace'; c.direction = AR ? 'rtl' : 'ltr'; c.textAlign = AR ? 'right' : 'left'; c.fillText(`${T.left} ${n} / ${G.ps.length}`, AR ? innerWidth - 20 : 20, innerHeight - (innerWidth < 761 ? 76 : 18)); c.globalAlpha = 1; }
+    if (!G.end) { const n = G.ps.filter((p) => p.dead).length; c.globalAlpha = .75; c.fillStyle = fg; c.font = '500 12px ui-monospace, monospace'; c.direction = AR ? 'rtl' : 'ltr'; c.textAlign = AR ? 'right' : 'left'; const tx = `${T.left} ${n} / ${G.ps.length}${G.parts ? `  ·  ${T.glass} ${Math.min(PARTS, G.parts)} / ${PARTS}` : ''}`, X = AR ? innerWidth - 20 : 20, Y = innerHeight - (innerWidth < 761 ? 76 : 18); c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = ground(); c.strokeText(tx, X, Y); c.fillText(tx, X, Y); c.globalAlpha = 1; }
     raf = requestAnimationFrame(frame); }
 
   /* ---------- start and stop ---------- */
@@ -342,13 +395,14 @@
     if (!ps.length) { bar.remove(); return false; } aside.forEach((e) => e.setAttribute('data-smaside', ''));
     const cv = D.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1), box = D.createElement('div'); cv.className = 'smcv'; box.className = 'smbox'; cv.setAttribute('aria-hidden', 'true'); box.setAttribute('aria-hidden', 'true'); cv.width = innerWidth * k; cv.height = innerHeight * k; const cx = cv.getContext('2d'), dm = D.createElement('canvas').getContext('2d'); dm.canvas.width = cv.width; dm.canvas.height = cv.height; dm.scale(k, k); cx.scale(k, k); body.append(cv, box);
     KDust.resized(true); body.classList.add('smashing'); rig.take();
-    const a = css('--acc') || '#6a6a6e'; G = { rig, ps, cv, cx, box, bar, aside, w: 'hammer', fx: [], bombs: [], scar: [], shots: [], brass: [], spots: [], holes: [], also: [], fire: null, sh: [], rings: [], glow: [], chars: [], rip: [], sand: null, path: [], swish: [], dm, gw: Math.ceil(innerWidth / CELL), gh: Math.ceil(innerHeight / CELL), grid: new Uint8Array(Math.ceil(innerWidth / CELL) * Math.ceil(innerHeight / CELL)), k: { l: 0, r: 0, u: 0, d: 0, run: false, hit: 0 }, goal: null, held: false, dir: AR ? 1 : -1, t: 0, cool: 0, last: performance.now(), end: null, fg: css('--fg') || '#fff', acc: window.KLT ? KLT.inks()[1] : a };
+    const a = css('--acc') || '#6a6a6e'; G = { rig, ps, cv, cx, box, bar, aside, w: 'hammer', fx: [], bombs: [], scar: [], shots: [], brass: [], spots: [], holes: [], also: [], fire: null, sh: [], rings: [], glow: [], chars: [], rip: [], run: [], pile: new Float32Array(Math.ceil(innerWidth / COL)), bed: null, shade: SHADE(), parts: 0, doom: null, sand: null, path: [], swish: [], dm, gw: Math.ceil(innerWidth / CELL), gh: Math.ceil(innerHeight / CELL), grid: new Uint8Array(Math.ceil(innerWidth / CELL) * Math.ceil(innerHeight / CELL)), k: { l: 0, r: 0, u: 0, d: 0, run: false, hit: 0 }, goal: null, held: false, dir: AR ? 1 : -1, t: 0, cool: 0, last: performance.now(), end: null, fg: css('--fg') || '#fff', acc: window.KLT ? KLT.inks()[1] : a };
+    G.bed = D.createElement('canvas').getContext('2d'); G.bed.canvas.width = cv.width; G.bed.canvas.height = cv.height; G.bed.scale(k, k);
     if (window.KS) KS.quiet(true);   /* the page's own sounds rest: only the game is heard */
     let w0 = null; try { w0 = localStorage.getItem('k-weapon'); } catch (e) {} choose(WP[w0] ? w0 : 'hammer', true);
     rig.say(pick(T.go), 1200); KDust.hint(matchMedia('(pointer: coarse)').matches ? T.touch : T.keys, { y: innerHeight * .57, hold: 5200 }); snd(330, .1, .05); setTimeout(() => snd(494, .16, .05), 110);
     const g0 = G; getSand().then((ok) => { if (ok && G === g0 && !G.sand) { const g = KSand.make(); if (g) { G.sand = { g, t: rnd(0, 60), x: 0, y: 0, n: 0 }; g.draw(0, []); } } });
     raf = requestAnimationFrame(frame); return true; }
-  function stop() { if (!G) return; const g = G; G = null; cancelAnimationFrame(raf); body.classList.remove('smashing', 'smnight'); KDust.hint(''); g.rig.free(); g.bar.classList.add('out'); setTimeout(() => g.bar.remove(), 400); if (window.KS) setTimeout(() => !G && KS.quiet(false), 300);
+  function stop() { if (!G) return; if (G.end && G.end.gone && !D.hidden && KFly.on) return; const g = G;   /* already on the way into the void */ G = null; cancelAnimationFrame(raf); body.classList.remove('smashing', 'smnight'); KDust.hint(''); g.rig.free(); g.bar.classList.add('out'); setTimeout(() => g.bar.remove(), 400); if (window.KS) setTimeout(() => !G && KS.quiet(false), 300);
     g.ps.forEach((p) => { if (p.an) p.an.cancel(); }); g.also.forEach((c) => c.removeAttribute('data-smashed')); g.aside.forEach((e) => e.removeAttribute('data-smaside')); if (window.__kDOTS) __kDOTS.home();
     /* what is still falling fades, and the pieces come back one after another */
     g.sh.forEach((s) => { s.b.style.transition = 'opacity .35s'; s.b.style.opacity = '0'; });
@@ -370,6 +424,7 @@
   const up = () => { if (G) G.held = false; }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true);
   for (const n of ['click', 'dblclick', 'auxclick', 'contextmenu', 'mousedown', 'mouseup', 'dragstart', 'submit']) addEventListener(n, (e) => { if (mine(e)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   for (const n of ['wheel', 'touchmove']) addEventListener(n, (e) => { if (G) { e.preventDefault(); e.stopImmediatePropagation(); } }, { passive: false, capture: true });
+  addEventListener('pageshow', (e) => { if (e.persisted && G) { if (G.end) G.end.gone = false; stop(); } });
   addEventListener('resize', () => { if (G && KDust.resized()) stop(); });
 
   window.KSmash = { start, stop, on: () => !!G, ok: !CALM, _g: () => G };

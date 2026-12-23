@@ -1,9 +1,8 @@
-/* Kind words: the testimonials, just before the contact section. Each voice leaves its own figure in the sand: a plate of fine grains
-   that shakes while the words arrive and settles into a pattern worked out from those very words (the figures Ernst Chladni, born in
-   Wittenberg just up the river from Dessau, drew with sand on a sounding plate). The same figure, small, stands for the person in the row
-   below, in place of a portrait. A pointer stirs the sand and it finds its way back; a tap on it brings the next voice.
+/* Kind words: the testimonials, just before the contact section, over a landscape of sand. Every longer word of the quote raises a dune, the longer the word the higher, in the order they
+   are read. The wind blows over it all the time and takes grains off the crests; a tap brings a gust that carries the dunes over into the next voice. The dune
+   under the pointer shows which word it is.
    The heading is one of the site's dotted headings (dotfly.js draws it with the name's dots on the way to the contact heading).
-   Strings: I18N.en/ar.voices in i18n.js, each [quote, name, role]. While every quote is still a placeholder the section stays out
+   Strings: I18N.en/ar.voices in i18n.js, each [quote, name, role, website]: a click on the quote opens the company's website. While every quote is still a placeholder the section stays out
    of the live site (it shows on localhost, or with ?voices in the address, so it can be seen and styled before the real quotes are in). */
 (() => {
 const D = document, root = D.documentElement, AR = root.lang === 'ar', CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -19,65 +18,36 @@ const split = (t, c) => String(t).trim().split(/\s+/).map((w, i) => `<span class
 const q1 = AR ? '«' : '\u201C', q2 = AR ? '»' : '\u201D', many = voices.length > 1;
 sec.innerHTML = `<div class="vo-grid">
   <h2 class="c-head vo-h" id="h-voices">${split(String(L.vH || 'Kind words').replace(/<[^>]+>/g, ''), 'w')}</h2>
-  <div class="vo-plate"${many ? ' data-tap' : ''}><canvas aria-hidden="true"></canvas></div>
-  <div class="vo-say"><div class="vo-qs">${voices.map(([q, n, r], i) => `<figure class="vo-q" id="vo-q${i}"${many ? ` role="tabpanel" aria-labelledby="vo-t${i}"` : ''}><blockquote><p>${split(q1 + String(q).trim() + q2, 'vw')}</p></blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}</span></figcaption></figure>`).join('')}</div>
-    ${many ? `<div class="vo-seals" role="tablist" aria-label="${esc(L.vPick || 'Choose a voice')}">${voices.map(([, n, r], i) => `<button type="button" role="tab" id="vo-t${i}" aria-controls="vo-q${i}" aria-label="${esc(n)}, ${esc(r)}"><canvas aria-hidden="true"></canvas></button>`).join('')}</div>` : ''}
-    <p class="vo-note">${esc(L.vSand || '')}</p></div>
+  <div class="vo-say"><div class="vo-qs" aria-live="polite">${voices.map(([q, n, r, u]) => `<figure class="vo-q">${u ? `<a class="vo-l" href="${esc(u)}" target="_blank" rel="noopener">` : ''}<blockquote><p>${split(q1 + String(q).trim() + q2, 'vw')}</p></blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}${u ? '<i aria-hidden="true">↗</i>' : ''}</span></figcaption>${u ? '</a>' : ''}</figure>`).join('')}</div>
+    ${many ? `<p class="vo-note">${esc(L.vDune || '')}</p>` : ''}</div>
+  ${many ? `<button type="button" class="vo-plate" aria-label="${esc(L.vWind || 'The next voice')}">` : '<div class="vo-plate">'}${many ? '</button>' : '</div>'}
 </div>`;
 contact.before(sec);
-const plate = sec.querySelector('.vo-plate'), cv = plate.firstElementChild, g = cv.getContext('2d'), figs = [...sec.querySelectorAll('.vo-q')], seals = [...sec.querySelectorAll('.vo-seals button')];
+const plate = sec.querySelector('.vo-plate'), figs = [...sec.querySelectorAll('.vo-q')];
 
-/* ---------- a figure from words: they choose which two waves cross on the plate, and how strongly a third one bends them ---------- */
-const PAIRS = [[1, 2], [2, 3], [1, 3], [3, 4], [1, 4], [2, 5], [3, 5], [4, 5], [2, 4], [1, 5]], S = 280, used = new Set();
-const hash = (t) => { let h = 2166136261; for (const c of t) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } h ^= h >>> 15; h = Math.imul(h, 2246822507); return (h ^ (h >>> 13)) >>> 0; };
-const FD = voices.map(([q]) => { const h = hash(q); let a = h % PAIRS.length; while (used.has(a) && used.size < PAIRS.length) a = (a + 1) % PAIRS.length; used.add(a); return { a: PAIRS[a], s: h >>> 8 & 1 ? 1 : -1, b: PAIRS[(a + 3 + (h >>> 10) % 5) % PAIRS.length], k: .18 + (h >>> 14 & 15) / 15 * .34 }; });
-/* for every place on the plate: how much it moves there, and the way to the nearest still line */
-const field = (d) => { if (d.f) return d; const F = d.f = new Float32Array(S * S), X = d.x = new Float32Array(S * S), Y = d.y = new Float32Array(S * S), T = {}; const tb = (n) => T[n] || (T[n] = [Float32Array.from({ length: S }, (_, i) => Math.cos(n * Math.PI * ((i + .5) / S * 2 - 1))), Float32Array.from({ length: S }, (_, i) => -n * Math.PI * Math.sin(n * Math.PI * ((i + .5) / S * 2 - 1)))]);
-  const W = [[...d.a, 1], [...d.b, d.k]].map(([n, m, k]) => [tb(n), tb(m), k]);
-  for (let j = 0, p = 0; j < S; j++) for (let i = 0; i < S; i++, p++) { let f = 0, x = 0, y = 0; for (const [N, M, k] of W) { f += k * (N[0][i] * M[0][j] + d.s * M[0][i] * N[0][j]); x += k * (N[1][i] * M[0][j] + d.s * M[1][i] * N[0][j]); y += k * (N[0][i] * M[1][j] + d.s * M[0][i] * N[1][j]); }
-    const q = x * x + y * y + 1.2; let u = -f * x / q, v = -f * y / q; const l = Math.hypot(u, v); if (l > .09) { u *= .09 / l; v *= .09 / l; } F[p] = Math.min(1.4, Math.abs(f)); X[p] = u; Y[p] = v; } return d; };
-const at = (x, y) => { const i = (x + 1) / 2 * S | 0, j = (y + 1) / 2 * S | 0; return (j < 0 ? 0 : j >= S ? S - 1 : j) * S + (i < 0 ? 0 : i >= S ? S - 1 : i); };
+/* ---------- the land: x runs from 0 to 1 across the screen, z from 0 at the skyline to 1 at the viewer's feet ---------- */
+const PH = Math.min(innerWidth, screen.width || 9999) < 760, LUT = 2048, DIR = AR ? -1 : 1;
+/* a skyline for each voice: long to windward, short and steep to leeward, like a dune in cross-section */
+const LAND = [null, ...voices].map((v, q) => { const S = new Float32Array(LUT), W = new Int16Array(LUT).fill(-1); if (!v) { for (let i = 0; i < LUT; i++) S[i] = .1 + .05 * Math.sin(i / LUT * 9); return { S, W, ph: 0 }; }
+  const ws = String(v[0]).trim().split(/\s+/).map((w, id) => ({ id, l: w.replace(/[^\p{L}]/gu, '').length })), most = PH ? 5 : 8, min = [...ws].sort((a, b) => b.l - a.l)[Math.min(most, ws.length) - 1].l, long = ws.filter((w) => w.l >= min).slice(0, most + 1), n = long.length, big = Math.max(...long.map((w) => w.l));
+  const P = long.map((w, k) => { const u = .04 + (k + .6) / n * .92; return { id: w.id, u: AR ? 1 - u : u, h: .16 + .72 * Math.pow(w.l / big, 1.4), a: 1.2 / n, b: .62 / n }; });
+  for (let i = 0; i < LUT; i++) { const x = i / LUT; let s = 0, top = 0; P.forEach((p) => { const d = (x - p.u) * DIR, t = d < 0 ? Math.max(0, 1 + d / (p.a * 1.5)) : Math.max(0, 1 - d / p.b), y = p.h * (d < 0 ? t * t * (1.6 - .6 * t) : t * (1.35 - .35 * t)); s += y * y * y; if (y > top) { top = y; W[i] = p.id; } }); S[i] = Math.cbrt(s); }
+  return { S, W, ph: q * 2.1 }; });
+const sky = (L, x) => { const u = Math.max(0, Math.min(LUT - 1.01, x * LUT)), i = u | 0; return L.S[i] + (L.S[i + 1] - L.S[i]) * (u - i); };
+/* the crest of a dune is not straight: it winds towards the viewer, and gets lower on the way */
+const wind = (L, x, z) => x + .055 * Math.sin(z * 4.2 + L.ph) * z + .03 * Math.sin(z * 9 + x * 7 + L.ph) * z;
+const rise = (L, x, z) => sky(L, wind(L, x, z)) * Math.exp(-z * z * 5.5) * .5 + .05 * (1 - z) * Math.sin(x * 5 + z * 6 + L.ph);
+/* where a grain lies, and how much light falls there */
+const o2 = [0, 0]; const lie = (L, x, z) => { const h = rise(L, x, z), e = .0035, s = (rise(L, x + e, z) - rise(L, x - e, z)) / (2 * e) * DIR, r = Math.sin((wind(L, x, z) * 150 - h * 46) + z * 34); o2[0] = .56 + .44 * Math.pow(z, 1.15) - h; o2[1] = Math.max(0, Math.min(1, .5 + s * .2 + r * .09 * (.4 + z))); return o2; };
 
-/* ---------- the grains ---------- */
-const N = Math.min(innerWidth, screen.width || 9999) < 760 ? 17000 : 40000, PX = new Float32Array(N), PY = PX.slice(), VX = PX.slice(), VY = PX.slice(), OX = PX.slice(), OY = PX.slice(), RN = new Float32Array(N), R = 4096, RND = Float32Array.from({ length: R }, () => (Math.random() + Math.random() + Math.random()) / 1.5 - 1);
-for (let i = 0; i < N; i++) { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * .97, w = Math.random() < .1 ? .05 : .0115; PX[i] = Math.cos(a) * r; PY[i] = Math.sin(a) * r; RN[i] = Math.random(); OX[i] = RND[i % R] * w; OY[i] = RND[(i * 7 + 13) % R] * w; }
-let W = 0, dpr = 1, img = null, buf = null, now = -1, cur = null, raf = 0, last = 0, say = 0, said = 0, still = 0, started = false, seen = true, ink = [0, 0]; const M = { x: 9, y: 9, vx: 0, vy: 0, on: 0 };
-const pack = (v, f) => { const p = D.createElement('i'); p.style.cssText = `display:none;color:${v}`; sec.append(p); const m = getComputedStyle(p).color.match(/[\d.]+/g); p.remove(); return m ? m.slice(0, 3).map(Number) : f; };
-const tint = () => { ink = ['var(--fg)', 'var(--acc)'].map((v) => { const [r, h, b] = pack(v, [200, 200, 200]); return (b << 16 | h << 8 | r) >>> 0; }); };
-const size = () => { const w = plate.clientWidth; if (!w) return; dpr = Math.min(2, devicePixelRatio || 1); const q = Math.min(1160, Math.round(w * dpr)); if (q === W) return; W = q; cv.width = cv.height = q; img = g.createImageData(q, q); buf = new Uint32Array(img.data.buffer); };
-const draw = () => { if (!W) return; buf.fill(0); const h = W / 2, fat = W / plate.clientWidth > 1.4; for (let i = 0; i < N; i++) { const x = PX[i] + OX[i], y = PY[i] + OY[i]; if (x * x + y * y > .985) continue; const X = (x * h + h) | 0, Y = (y * h + h) | 0, r = RN[i], c = (ink[r > .8 ? 1 : 0] | ((110 + 145 * ((r * 7) % 1)) << 24)) >>> 0, p = Y * W + X; buf[p] = c; if (fat && r * 13 % 1 > .45) { buf[p + 1] = c; buf[p + W] = c; buf[p + W + 1] = c; } } g.putImageData(img, 0, 0); };
-let rk = 0;
-const step = (dt) => { const sh = say > 0 ? say : 0, home = 1 - Math.exp(-dt * (sh > .25 ? 1.6 : 5.2)), amp = sh * .55 * Math.sqrt(dt), drag = Math.exp(-dt * 5.5), { x: X, y: Y, f: F } = cur, stir = M.on > .02; rk = Math.random() * R | 0;
-  for (let i = 0; i < N; i++) { let x = PX[i], y = PY[i]; const p = at(x, y); let u = X[p] * home * 1.6, v = Y[p] * home * 1.6; if (amp) { const k = amp * (.12 + F[p] * .5); u += RND[(i * 3 + rk) % R] * k; v += RND[(i * 5 + rk * 3 + 7) % R] * k; }
-    if (stir) { const dx = x - M.x, dy = y - M.y, d = dx * dx + dy * dy; if (d < .05) { const k = (1 - d / .05) * M.on; VX[i] += (M.vx * .5 + dx * 2.2) * k * dt * 9; VY[i] += (M.vy * .5 + dy * 2.2) * k * dt * 9; } }
-    if (VX[i] || VY[i]) { u += VX[i] * dt; v += VY[i] * dt; VX[i] *= drag; VY[i] *= drag; if (Math.abs(VX[i]) + Math.abs(VY[i]) < .002) VX[i] = VY[i] = 0; }
-    x += u; y += v; const r = x * x + y * y; if (r > .94) { const k = .969 / Math.sqrt(r); x *= k; y *= k; } PX[i] = x; PY[i] = y; } };
-/* the plate sounds while the words come, a small beat for each; then it is quiet, the sand lies still and nothing is drawn any more */
-const tick = (t) => { raf = 0; if (!seen) { last = 0; return; } const dt = Math.min(.04, (t - (last || t - 16)) / 1000); last = t; if (said > 0) { said -= dt; say = said > 0 ? Math.min(1, said * 2.4) * (.62 + .38 * Math.sin(t * .0285)) : 0; }
-  step(dt); draw(); M.on *= Math.exp(-dt * 4); M.vx *= Math.exp(-dt * 6); M.vy *= Math.exp(-dt * 6); still = said > 0 || M.on > .02 ? 0 : still + dt; if (still < 2.6) raf = requestAnimationFrame(tick); else last = 0; };
-const wake = () => { still = 0; if (!raf && started && seen && !CALM) { last = 0; raf = requestAnimationFrame(tick); } };
-
-const show = (i, by) => { if (i === now) return; now = i; cur = field(FD[i]); figs.forEach((f, k) => { f.classList.toggle('on', k === i); f.toggleAttribute('inert', k !== i); }); seals.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-  if (by && window.KS) KS.play('note', i * 2 + 1); if (!started) return; if (CALM) { for (let k = 0; k < 90; k++) step(.05); draw(); return; } said = .55 + figs[i].querySelectorAll('.vw').length * .045; wake(); };
-
-/* ---------- the small figures, one for each person ---------- */
-const seal = (b, i) => { const c = b.firstElementChild, w = 96, x = c.getContext('2d'), d = field(FD[i]), im = (c.width = c.height = w, x.createImageData(w, w)), u = new Uint32Array(im.data.buffer); let s = 7 + i * 91; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 2600; k++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * .95; let px = Math.cos(a) * r, py = Math.sin(a) * r; for (let n = 0; n < 9; n++) { const p = at(px, py); px += d.x[p] * .9; py += d.y[p] * .9; } if (px * px + py * py > .94) continue; const p = ((py * w / 2 + w / 2) | 0) * w + ((px * w / 2 + w / 2) | 0); u[p] = (ink[0] | (Math.min(255, (u[p] >>> 24) + 120) << 24)) >>> 0; } x.putImageData(im, 0, 0); };
-
-const paint = () => { tint(); seals.forEach(seal); if (started) draw(); };
-size(); paint(); show(0);
-new MutationObserver(() => setTimeout(() => { paint(); }, 60)).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-style', 'style', 'class'] });
-new ResizeObserver(() => { size(); if (started) { draw(); } }).observe(plate);
-new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; D.body.classList.toggle('atv', seen && e[e.length - 1].intersectionRatio > .3); if (seen && still < 2.6) wake(); }, { threshold: [0, .3, .35] }).observe(plate);
-
-seals.forEach((b, i) => { b.addEventListener('click', () => show(i, true)); b.addEventListener('keydown', (e) => { const n = seals.length, d = { ArrowRight: AR ? -1 : 1, ArrowLeft: AR ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[e.key], k = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : d ? (i + d + n) % n : -1; if (k < 0) return; e.preventDefault(); e.stopPropagation(); seals[k].focus(); show(k, true); }); });
-let dn = null; const where = (e) => { const r = plate.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1]; };
-plate.addEventListener('pointerdown', (e) => { dn = [e.clientX, e.clientY]; });
-plate.addEventListener('pointermove', (e) => { const [x, y] = where(e); if (M.x < 5) { M.vx += ((x - M.x) * 14 - M.vx) * .4; M.vy += ((y - M.y) * 14 - M.vy) * .4; } M.x = x; M.y = y; M.on = Math.min(1, M.on + .3); wake(); });
-plate.addEventListener('pointerleave', () => { M.x = M.y = 9; M.on = 0; });
-if (many) plate.addEventListener('click', (e) => { if (dn && Math.hypot(e.clientX - dn[0], e.clientY - dn[1]) > 8) return; const [x, y] = where(e); if (x * x + y * y > 1) return; show((now + 1) % voices.length, true); });
-
-/* the heading rises when it comes into view; the sand starts to move, and the first voice with it, when the plate does */
-KM.see(sec.querySelector('.vo-h'), (n) => sec.querySelector('.vo-h').classList.add('in'), .12);
-KM.see(plate, () => { if (started) return; started = true; size(); sec.classList.add('live'); const i = now; now = -1; show(i); }, .3);
+/* ---------- the voices. The grains themselves are sand.js: it asks for the land with lie(), and is told when the next voice comes ---------- */
+let now = -1, at = 1, started = false; const VO = window.KVoices = { plate, lie: (x, z) => lie(LAND[at], x, z), change: null };
+const show = (i, by) => { if (i === now) return; now = i; at = i + 1; point(-1); figs.forEach((f, k) => { f.classList.toggle('on', k === i); f.toggleAttribute('inert', k !== i); }); if (!by) return; if (window.KS) KS.play('focus', 1); if (VO.change) VO.change(); };
+/* the dune under the pointer, and its word */
+let hit = -1; const point = (k) => { if (k === hit) return; hit = k; sec.querySelectorAll('.vw.hit').forEach((e) => e.classList.remove('hit')); const w = k >= 0 && now >= 0 && figs[now].querySelectorAll('.vw')[k]; if (w) w.classList.add('hit'); };
+plate.addEventListener('pointermove', (e) => { const r = plate.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, L = LAND[at]; let z = 0; while (z < 1 && .56 + .44 * Math.pow(z, 1.15) - rise(L, x, z) < y) z += .04; point(z > 0 && z < .55 ? L.W[Math.max(0, Math.min(LUT - 1, wind(L, x, z) * LUT | 0))] : -1); });
+plate.addEventListener('pointerleave', () => point(-1)); if (many) plate.addEventListener('click', () => { if (started) show((now + 1) % voices.length, true); });
+new IntersectionObserver((e) => D.body.classList.toggle('atv', e[e.length - 1].isIntersecting && e[e.length - 1].intersectionRatio > .3), { threshold: [0, .3, .35] }).observe(plate);
+KM.see(sec.querySelector('.vo-h'), () => sec.querySelector('.vo-h').classList.add('in'), .12);
+KM.see(sec.querySelector('.vo-say'), () => { if (started) return; started = true; sec.classList.add('live'); show(0); }, .3);
 })();

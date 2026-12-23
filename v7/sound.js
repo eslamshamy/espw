@@ -2,6 +2,7 @@
    files. It is off until the visitor switches it on, with the toggle in the settings, and the choice is kept (k-sound).
    The voice is a small wooden mallet in A flat, played softly in a small room: a note when the pointer moves onto
    a project card (buttons and particles stay silent until pressed), a knock on a press, two notes up or down when moving between pages, and a breath of air that follows the scroll.
+   Under all of it, very quietly, there is music: four soft chords that take turns, and now and then a single note of the mallet.
    KS.play(name, x) - tap, note, click, open, close, nav, focus, swap, on, off   KS.tone(...) - the games' plain beeps */
 (() => {
 'use strict';
@@ -43,6 +44,19 @@ const VOICES = {
   on: (t) => { mallet(415.3, t, .03, .8); mallet(622.25, t + .1, .028, 1.1); },
   off: (t) => { mallet(622.25, t, .024, .5); mallet(415.3, t + .1, .026, .6); }
 };
+/* ---------- the music: chords that swell and fade into each other over a quarter of a minute, almost below hearing. Which chord it is follows the clock, so it goes
+   on where it was on the next page ---------- */
+const CHORDS = [[103.83, 207.65, 311.13, 523.25], [87.31, 174.61, 311.13, 415.3], [69.3, 207.65, 277.18, 349.23], [77.78, 155.56, 349.23, 466.16]], BAR = 15;
+const LOUD = [.0062, .0052, .0036, .0022]; let mus = null, musT = 0, musN = 0;
+const chord = (c, t, first) => c.forEach((f, i) => { const g = ac.createGain(), p = ac.createStereoPanner ? ac.createStereoPanner() : null, up = first ? 3.5 : 6; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(LOUD[i], t + up); g.gain.setValueAtTime(LOUD[i], t + BAR - 2); g.gain.linearRampToValueAtTime(0, t + BAR + 6);
+  if (p) { p.pan.value = [0, -.35, .4, -.15][i]; g.connect(p).connect(mus.in); } else g.connect(mus.in); for (const [d, w] of [[-2.2, 1], [2.6, .45]]) { const o = ac.createOscillator(), a = ac.createGain(); o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = d * (1 + i * .5); a.gain.value = w; o.connect(a).connect(g); o.start(t); o.stop(t + BAR + 6.1); } });
+const music = () => { if (!on || !build() || ac.state !== 'running' || mus) return; const vol = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = .1; vol.gain.value = hushed ? 0 : 1; lp.connect(vol); vol.connect(room); mus = { in: lp, vol };
+  const bar = (first) => { chord(CHORDS[Math.floor(Date.now() / 1000 / BAR) % CHORDS.length], ac.currentTime + .05, first); musT = setTimeout(() => ac.state === 'running' ? bar(false) : (musT = setTimeout(() => bar(false), 1000)), BAR * 1000); }; bar(true);
+  const note = () => { musN = setTimeout(() => { if (ac.state === 'running' && !hushed) mallet(SCALE[Math.random() * SCALE.length | 0] * (Math.random() < .3 ? 2 : 1), ac.currentTime + .02, .0035, 2.4); note(); }, 5000 + Math.random() * 8000); }; note(); };
+const still = () => { clearTimeout(musT); clearTimeout(musN); const m = mus; mus = null; if (!m) return; m.vol.gain.setTargetAtTime(0, ac.currentTime, .3); setTimeout(() => m.vol.disconnect(), 2500); };
+/* a browser lets a page be heard only after a press in it (or in the page before) */
+const begin = () => { if (!on || !build()) return; if (ac.state === 'running') music(); else ac.resume().then(music).catch(() => {}); };
+for (const n of ['pointerup', 'keydown']) D.addEventListener(n, () => { if (on && !mus) begin(); }, { passive: true });
 const last = {}, GAP = { tap: 45, note: 45, click: 40, open: 250, close: 250, nav: 400, focus: 500, swap: 120 };
 let hushed = false;   /* the destroy game (smash.js) hushes the page: only the game itself is heard */
 const play = (n, x, force) => { if (hushed || (!on && !force) || !VOICES[n] || !build()) return; const now = performance.now(); if (now - (last[n] || -1e4) < (GAP[n] || 0)) return;
@@ -52,8 +66,8 @@ const tone = (f = 1800, d = .03, g = .03, type = 'sine') => { if (!on || !build(
   const t = ac.currentTime, o = ac.createOscillator(), v = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .7, t + d);
   v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(out); o.start(t); o.stop(t + d + .02); };
 
-const set = (v) => { if (v === on) return; on = v; paint(); if (v) { if (!build()) return; ac.resume().catch(() => {}); out.gain.setTargetAtTime(1, ac.currentTime, .02); play('on'); }
-  else if (ac) { play('off', 0, true); setTimeout(() => { if (!on) { out.gain.setTargetAtTime(0, ac.currentTime, .08); } }, 700); } };
+const set = (v) => { if (v === on) return; on = v; paint(); if (v) { if (!build()) return; ac.resume().catch(() => {}); out.gain.setTargetAtTime(1, ac.currentTime, .02); play('on'); begin(); }
+  else if (ac) { still(); play('off', 0, true); setTimeout(() => { if (!on) { out.gain.setTargetAtTime(0, ac.currentTime, .08); } }, 700); } };
 
 /* ---------- the toggle in the settings, and the same one in the phone's drawer; the settings' one carries the value its next press sets ---------- */
 function paint() { D.querySelectorAll('#pref [data-k=sound] [role=switch], #sbSnd').forEach((b) => { b.setAttribute('aria-checked', String(on)); if (b.dataset.v) b.dataset.v = on ? 'off' : 'on'; }); }
@@ -83,5 +97,6 @@ D.addEventListener('visibilitychange', () => { if (ac && on) (D.hidden ? ac.susp
 
 /* a gust for the games: fire, a blast */
 const gust = (f0, f1, g, d) => { if (!on || !build()) return; if (ac.state !== 'running') ac.resume().catch(() => {}); breath(f0, f1, ac.currentTime + .005, g, d); };
-window.KS = { play, tone, gust, quiet: (o) => { hushed = o; }, set, get on() { return on; }, get ctx() { return ac; } };
+if (on) begin();
+window.KS = { play, tone, gust, quiet: (o) => { hushed = o; if (mus) mus.vol.gain.setTargetAtTime(o ? 0 : 1, ac.currentTime, .4); }, set, get on() { return on; }, get ctx() { return ac; } };
 })();

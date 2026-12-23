@@ -54,8 +54,7 @@ html.vtf::view-transition-group(.kwr) { --kw: var(--kwr); } html.vtf::view-trans
 
 /* on a phone the home header has no room for these: look, language and sound are in the sidebar there */
 .sb-ph { display: none; }
-@media (max-width: 600px) { .win .top #prefBtn { display: none; } .sb-ph { display: block; } }
-@media (max-width: 423px) { .win .top #nfBtn { display: none; } }
+@media (max-width: 759px) { .sb-ph { display: block; } }
 .sb .sb-ph h4 { margin-top: 26px; }
 
 /* the heart in the footer takes the picked tint. An emoji cannot be coloured, so the same heart is drawn over it (the emoji stays for reading machines) */
@@ -84,3 +83,14 @@ html.vtf::view-transition-group(.kwr) { --kw: var(--kwr); } html.vtf::view-trans
 .tgl-l[data-lang=ar]:not(.go) > span:nth-of-type(1), .tgl-l[data-lang=ar].go > span:nth-of-type(2), .tgl-l[data-lang=en]:not(.go) > span:nth-of-type(2), .tgl-l[data-lang=en].go > span:nth-of-type(1) { color: #121212; opacity: 1; }
 #sbSnd { align-items: center; }
 @media (prefers-reduced-motion: reduce) { .tgl, .tgl > i, .tgl-l > span { transition: none; } }
+
+/* ---------- a phone, quiet: reading down there is only the page; the first pull up brings the header and the buttons back (motion.js sets .quiet) ---------- */
+@media (max-width: 759px) {
+  .top { transition: inset var(--t3) var(--e), background var(--t1), transform .5s cubic-bezier(.2, .8, .2, 1); } .quiet .top { transform: translateY(-115%); }
+  .top-bd { transition: opacity .4s; } .quiet .top-bd { opacity: 0; }
+  .totop, .kg-launch.on, .arc-bar, .ctl, .archv { transition: opacity .35s, transform .5s cubic-bezier(.2, .8, .2, 1), visibility .35s; }
+  .quiet :is(.totop, .kg-launch), .quiet:not(.atend) :is(.ctl, .archv) { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
+  /* the home header: the drawer, the pages, me. What else was up there is in the drawer */
+  .win .top { grid-template-columns: 44px 1fr 44px; padding: 14px 12px; } .win .top .tl { display: contents; } .win .top .tr { display: none; }
+  .win .top #sbBtn { grid-column: 1; grid-row: 1; width: 44px; height: 44px; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; transform: none !important; } .win .top .tabs { grid-column: 2; grid-row: 1; } .win .top .av { grid-column: 3; grid-row: 1; justify-self: end; }
+}

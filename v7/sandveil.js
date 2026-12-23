@@ -2,7 +2,8 @@
    the void opens from that same vortex, whose sand flies out into "Welcome to the void" (void.js). Leaving is the same thing backwards: the sand is drawn
    back into the vortex, the page you came from opens under it, and the dots fly out and write the text you entered from.
    The vortex is one formula, here and in the void's shader, and one clock goes from page to page in sessionStorage, so the change of page is not seen.
-   Loaded in the head, before anything is painted. KFly.go(href, dots): fly to href, from these dots ([x, y] on screen) if there are any.
+   Loaded in the head, before anything is painted. KFly.go(href, dots): fly to href, from these dots ([x, y] on screen) if there are any; sandy: they are the void's sand already, not the
+   letters of the page.
    Without canvas, or with reduced motion, links are plain links. */
 (() => {
 const D = document, R = D.documentElement, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, isVoid = (p) => /(^|\/)void(\.html)?$/.test(p), VOID = isVoid(location.pathname);
@@ -49,7 +50,7 @@ const fgInk = () => (getComputedStyle(D.body || R).color.match(/[\d.]+/g) || SAN
 const from = () => { try { return JSON.parse(sessionStorage.getItem('k-from') || 'null'); } catch (e) { return null; } };
 
 /* ---------- leaving this page */
-function go(href, pts) { if (busy) return; let to = new URL(href, D.baseURI); if (CALM || !make()) { location.href = to.href; return; } busy = true; dispatchEvent(new CustomEvent('k-fly'));
+function go(href, pts, sandy) { if (busy) return; let to = new URL(href, D.baseURI); if (CALM || !make()) { location.href = to.href; return; } busy = true; dispatchEvent(new CustomEvent('k-fly'));
   const leave = () => { try { sessionStorage.setItem('k-fly', JSON.stringify([+clock.toFixed(3), Date.now()])); } catch (e) {} location.href = to.href; };
   cv.style.pointerEvents = 'auto'; deal(COUNT());
   if (VOID) {   /* out: the void's own sand is drawn into the vortex first (void.js), then these dots stand in for it. The home page means: back to the text you entered from */
@@ -59,7 +60,7 @@ function go(href, pts) { if (busy) return; let to = new URL(href, D.baseURI); if
   const i = near(), el = i >= 0 ? D.querySelector(WORDS[i]) : null; if (!pts || !pts.length) pts = el ? points(el) : [[px, py]];
   try { sessionStorage.setItem('k-from', JSON.stringify({ u: location.href, i, y: Math.round(scrollY) })); } catch (e) {}
   const w = innerWidth / 2, h = innerHeight / 2, st = pts.length / dots.length; dots.forEach((p, j) => { const q = pts[Math.floor(j * st) % pts.length]; p.x = q[0] - w; p.y = q[1] - h; p.a = st < 1 ? Math.max(.45, st) : .95; });
-  const c0 = fgInk(); show = 1; hide(el); act = { e: 0, ms: IN, step: (e) => { bg = ez(cl((e - .08) / .7)); ink = c0.map((v, j) => v + (SAND[j] - v) * cl(bg * 1.6)); return 1 - e; }, done: leave }; run(); }
+  const c0 = sandy ? SAND : fgInk(); show = 1; hide(el); act = { e: 0, ms: IN, step: (e) => { bg = ez(cl((e - .08) / .7)); ink = c0.map((v, j) => v + (SAND[j] - v) * cl(bg * 1.6)); return 1 - e; }, done: leave }; run(); }
 
 /* the void is ready: its own sand stands in the same vortex, so these dots only have to fade */
 function release() { if (!under || !busy || !VOID) return; const b0 = bg; act = { e: 0, ms: 520, step: (e) => { show = 1 - e; bg = b0 * (1 - e); return 0; }, done: () => { clear(); setTimeout(() => R.classList.remove('k-under'), 1500); } }; }

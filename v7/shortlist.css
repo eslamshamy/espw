@@ -13,7 +13,7 @@
 .sv-r { opacity: .5; transform: none; top: 50%; inset-inline-end: 34px; width: 32px; height: 32px; margin-top: -16px; background: none; color: var(--dim); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .wl-r:hover .sv-r, .sv-r:focus-visible, .sv-r[aria-pressed=true] { opacity: 1; transform: none; }
 .sv-r:hover { color: var(--fg); background: var(--s1); } .sv-r[aria-pressed=true] { background: none; color: var(--acc); }
-@media (max-width: 700px) { .sv-r { top: 14px; margin-top: 0; inset-inline-end: 0; opacity: 1; transform: none; } }
+@media (max-width: 760px) { .wl-r { padding-inline-end: 44px; } .sv-r { top: 14px; margin-top: 0; inset-inline-end: 0; opacity: 1; transform: none; } }
 
 /* sidebar block */
 .sb .sl { margin-bottom: 4px; }

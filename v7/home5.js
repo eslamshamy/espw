@@ -59,21 +59,24 @@ const ring = $('#ring'), cam = $('#ringCam'), spacer = $('.hero-sp');
 const REEL = { imet: ['imet-4', 'imet-3', 'imet-8'], bahrain: ['bahrain-pavilion-11', 'bahrain-pavilion-9'], bauhausifier: ['bauhausifier-3', 'bauhausifier-5'], biomorphic: ['biomorphic-shell-6', 'biomorphic-shell-3', 'biomorphic-shell-2'],
   pottery: ['parametric-pottery-3', 'parametric-pottery-6'], holodeck: ['holodeck-dessau-4', 'holodeck-dessau-2'], desscover: ['desscover-3', 'desscover-4'], eons: ['eons-1', 'eons-6'], fineline: ['fine-line-5', 'fine-line-3'] };
 const SPX = .8;   /* page scrolled for one pixel of row */
-let deck = [], N = 0, cw = 900, ch = 560, GAP = 14, PAD = 40, RW = 1440, travel = 0, pos = 0, tgt = 0, vel = 0, col = false, built = false, raf = 0, last = 0, hold = false, front = 0, rdrag = null;
+let CH = [], CY = [], deck = [], N = 0, cw = 900, ch = 560, GAP = 14, PAD = 40, RW = 1440, travel = 0, pos = 0, tgt = 0, vel = 0, col = false, built = false, raf = 0, last = 0, hold = false, front = 0, rdrag = null;
 const deckNow = () => { const h = window.__kHit && shelf.dataset.mode === 'ring' ? window.__kHit : null, all = list.map((_, i) => i), sub = all.filter((i) => !h || h(i)); return sub.length ? sub : all; };
 const buildRing = () => { if (built) return; built = true; deck = deckNow(); N = deck.length; const big = innerWidth >= 760;
   cam.innerHTML = deck.map((i, n) => { const p = list[i], m = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = m ? m[0] : '', src = (f) => (big ? f : small(f)), more = (REEL[p.slug] || []).map((f) => `img/${f}.webp`).filter((f) => f !== p.img);
-    return `<a href="${href(p)}" data-i="${i}" data-slug="${p.slug}" aria-label="${esc(X(p).title)}${y ? ', ' + esc(y) : ''}"><span class="rc"><span class="rp"><img class="on" src="${src(p.img)}" alt="" decoding="async"${n > 2 ? ' loading="lazy"' : ''} draggable="false">${more.map((f) => `<img data-src="${src(f)}" alt="" decoding="async" draggable="false">`).join('')}</span>
+    return `<a${big || !(REEL[p.slug] || []).length ? '' : ' class="tall"'} href="${href(p)}" data-i="${i}" data-slug="${p.slug}" aria-label="${esc(X(p).title)}${y ? ', ' + esc(y) : ''}"><span class="rc"><span class="rp"><img class="on" src="${src(p.img)}" alt="" decoding="async"${n > 2 ? ' loading="lazy"' : ''} draggable="false">${more.map((f) => `<img data-src="${src(f)}" alt="" decoding="async" draggable="false">`).join('')}</span>
       <span class="pill" aria-hidden="true">${esc(X(p).title)}${y ? ` <i dir="ltr">${esc(y)}</i>` : ''}</span></span><span class="cd" aria-hidden="true">${esc(X(p).desc || '')}</span></a>`; }).join('');
-  if (window.__ksv) window.__ksv(); sizeRing(); };   /* the shortlist stars, as on the grid (shortlist.js) */
+  if (window.__ksv) window.__ksv(); sizeRing(); near(); };   /* the shortlist stars, as on the grid (shortlist.js) */
+/* on a phone a card is out of focus until it has come well into the window */
+const nearO = CALM ? null : new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('near'); nearO.unobserve(e.target); } }), { rootMargin: '0px 0px -20% 0px' }), near = () => { if (nearO) [...cam.children].forEach((a) => nearO.observe(a)); };
 const rowOn = () => shelf.dataset.mode === 'ring' && !col && !CALM;   /* pinned, and moved by the scroll */
 const sizeRing = () => { if (!built) return; const W = innerWidth, H = innerHeight, st = $('#stage').getBoundingClientRect(), mo = ring.style.transform; ring.style.transform = 'none'; const rb = ring.getBoundingClientRect(); ring.style.transform = mo;
   col = W < 760; RW = ring.clientWidth || W; PAD = parseFloat(getComputedStyle($('.head')).paddingLeft) || 40;
-  if (col) { cw = RW - PAD * 2; ch = Math.round(cw * 1.02); GAP = 84; travel = 0; }
+  /* a phone's column: photographs stand tall, a drawing, a logo or an interface lies in its own shape, so nothing of it is cut away */
+  if (col) { cw = RW - PAD * 2; GAP = 132; travel = 0; let y = 0; CH = [...cam.children].map((a) => Math.round(a.classList.contains('tall') ? Math.min(cw * 1.25, H * .68) : cw / 1.5)); ch = CH[0] || cw; CY = CH.map((h) => { const c = y + h / 2 - ch / 2; y += h + GAP; return c; }); CY.end = y; }
   else { const top = rb.width ? rb.top - st.top : 230; ch = Math.round(Math.min(Math.max(250, H - top - 154), RW * .5)); cw = Math.round(Math.min(ch * 1.62, RW * .78)); GAP = 14; travel = Math.max(0, PAD * 2 + N * cw + (N - 1) * GAP - RW); }
-  ring.style.setProperty('--cw', cw + 'px'); ring.style.setProperty('--ch', ch + 'px'); ring.style.setProperty('--rh', (col ? N * (ch + GAP) - 10 : ch) + 'px');
+  ring.style.setProperty('--cw', cw + 'px'); ring.style.setProperty('--ch', ch + 'px'); ring.style.setProperty('--rh', (col ? CY.end - 40 : ch) + 'px'); [...cam.children].forEach((a, i) => (col ? a.style.setProperty('--ch', CH[i] + 'px') : a.style.removeProperty('--ch')));
   spacer.style.height = rowOn() ? `calc(90svh + ${Math.round(travel * SPX)}px)` : ''; draw(); };
-const rowX = (n) => DIR * (PAD + cw / 2 + n * (cw + GAP) - RW / 2 - pos), rowY = (n) => n * (ch + GAP);
+const rowX = (n) => DIR * (PAD + cw / 2 + n * (cw + GAP) - RW / 2 - pos), rowY = (n) => CY[n] || 0;
 const rowPos = (n) => Math.min(travel, Math.max(0, PAD + cw / 2 + n * (cw + GAP) - RW / 2));   /* where the row stands with card n in the middle */
 const draw = () => { if (!built || CALM) return; if (body.classList.contains('morph')) { hFrame(true); return; }
   $$('a', cam).forEach((a, i) => { a.style.transform = col ? `translate3d(0, ${rowY(i)}px, 0)` : `translate3d(${rowX(i)}px, 0, 0)`; a.style.opacity = ''; a.style.visibility = ''; a.tabIndex = 0; });
@@ -139,7 +142,7 @@ const hLayout = () => { if (!FX) return; buildRing(); const had = body.classList
   ring.style.transform = ''; sizeRing(); const H = innerHeight, md = shelf.dataset.mode;
   const sb = $('#stage').getBoundingClientRect(), rb = ring.getBoundingClientRect();
   let top = 0; for (let el = hero; el; el = el.offsetParent) top += el.offsetTop;
-  const h0 = col ? ch : H * .455, y0 = H * (col ? .63 : .53);
+  const h0 = col ? ch : H * .455, y0 = H * (col ? .76 : .53);
   HL0 = { top, span: heroSp.offsetHeight - (rowOn() ? Math.round(travel * SPX) : 0), ox: rb.left + rb.width / 2, oy: rb.top + ch / 2 - sb.top, s0: h0 / ch, hy: y0 + h0 / 2 };
   const c0x = rb.left + rb.width / 2, c0y = rb.top + ch / 2;
   HL0.tg = md === 'ring' ? null : list.map((_, i) => {
@@ -332,7 +335,7 @@ go(location.hash.slice(1) || 'work');
 const switchLang = () => { const p = location.pathname, h = location.hash;
   const to = AR ? p.replace(/\/ar\//, '/') : p.replace(/\/([^/]*)$/, '/ar/$1');
   try { localStorage.setItem('lang', AR ? 'en' : 'ar'); } catch (e) {}
-  if (window.LSW) LSW.nav(!AR, to + h); else location.href = to + h; };
+  location.href = to + h; };   /* motion.js opens the other language through one of its letters */
 const top = $('.top'), tt = $('#totop');
 /* a hint under each header button */
 { const tip = document.createElement('div'); tip.className = 'top-tip'; tip.setAttribute('aria-hidden', 'true'); document.body.append(tip);
@@ -347,7 +350,7 @@ const top = $('.top'), tt = $('#totop');
   document.addEventListener('focusin', (e) => { const el = e.target.closest(SEL); if (el && e.target.matches(':focus-visible')) show(el); });
   document.addEventListener('focusout', hide); document.addEventListener('click', hide); addEventListener('scroll', hide, { passive: true }); addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); }); }
 /* the archive link sits under the view switcher: where the link comes to rest at the end of the work, the switcher goes up with it instead of being run over */
-{ const ar = $('.archv'), ct = $('#ctl'); let up = 0; const ride = () => { const r = body.dataset.v === 'work' ? ar.getBoundingClientRect() : null, n = r && r.height ? Math.max(0, Math.round(innerHeight - 22 - r.bottom)) : 0; if (n !== up) { up = n; ct.style.translate = n ? `0 ${-n}px` : ''; } }; addEventListener('scroll', ride, { passive: true }); addEventListener('resize', ride); }
+{ const ar = $('.archv'), ct = $('#ctl'); let up = 0; const ride = () => { const r = body.dataset.v === 'work' ? ar.getBoundingClientRect() : null, n = r && r.height ? Math.max(0, Math.round(innerHeight - 22 - r.bottom)) : 0; body.classList.toggle('atend', n > 0); if (n !== up) { up = n; ct.style.translate = n ? `0 ${-n}px` : ''; } }; addEventListener('scroll', ride, { passive: true }); addEventListener('resize', ride); }
 addEventListener('scroll', () => { top.classList.toggle('sc', scrollY > 10); tt.classList.toggle('on', scrollY > innerHeight); }, { passive: true });
 dispatchEvent(new Event('scroll'));   /* a page reloaded part-way down starts with the right blur */
 tt.addEventListener('click', () => scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }));
@@ -611,24 +614,25 @@ addEventListener('keydown', (e) => {
 /* ---------- the dot layer (v2's intro physics, carried through v6) ----------
    The greeting is drawn as dots sampled from its own letters (the real text stays in the page, transparent, for reading
    machines and selection). The pointer scatters them, a held press swirls them, the game bursts a letter's dots and they
-   settle as dust on the floor, then flow home. Scrolling carries each dot in a straight line to its place on a faint halo
-   that turns with the wheel; a fast spin throws sparks. Disturbed dots take the tint until they are home. */
+   settle as dust on the floor, then flow home. Scrolling pours them down into the sand the projects stand in (sand.js). Disturbed dots take the tint until they are home. */
 const DOTS = (() => { if (CALM) return null;
   const stage = $('#stage'), cv = document.createElement('canvas'), cx = cv.getContext('2d');
   cv.className = 'dotcv'; cv.setAttribute('aria-hidden', 'true'); stage.prepend(cv);
   const LT = window.KLT, DOT = LT.DOT;   /* the look and the feel of the dots are shared with every other word in particles (letters.js) */
-  let P = [], SP = [], WV = [], wink = null, W = 0, H = 0, dpr = 1, s = 3, c0 = { x: 0, y: 0 }, lw = 600, first = true, raf = 0, vis = true, fr = 0;
+  let P = [], WV = [], wink = null, W = 0, H = 0, dpr = 1, s = 3, c0 = { x: 0, y: 0 }, first = true, raf = 0, vis = true, fr = 0;
   let fg = '#fff', acc = '#6a6a6e', mx = -1e4, my = -1e4, mg = 0, mgT = 0, lastTick = 0, hold0 = 0, gone = false;
-  /* a dot's place on the line: they keep their order, and the line rises a little where the row stands */
-  const prog = () => (travel ? pos / travel : 0), spot = (p) => { const x = (p.u - .5) * lw, h = DIR * (prog() - .5) * lw, q = (x - h) / 30; return [c0.x + x, c0.y + p.j * .2 - (col ? 0 : (5 + Math.min(16, Math.abs(vel) * .35)) * Math.exp(-q * q) * (.35 + p.k * .65))]; };
-  const lit = (p) => (((p.u - .5) * DIR <= prog() - .5 ? .92 : .26) * (.6 + p.k * .4));
+  /* where the row of projects stands, for the sand under it (sand.js): the ground's place in the window and how far the row has gone. A dot of the name lands on that ground */
+  const floor = () => { const sr = stage.getBoundingClientRect(); return { x: sr.left, top: sr.top, w: RW, yc: sr.top + (HL0 ? HL0.oy + ch / 2 : 600), bot: sr.top + innerHeight, pos, travel, vel, S: cw + GAP, pad: PAD, gap: GAP, rise: Math.min(52, ch * .1), e: hE, on: !!HL0 && !col && shelf.dataset.mode === 'ring',
+    btn: ['.archv', '.ctl', '.totop'].map((q) => $(q)).filter(Boolean).map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 2, r.height / 2 + 2]) }; };
+  let FL = null; const spot = (p) => { const q = window.KSand && FL && FL.on ? KSand.ground(FL, p.u, p.z) : [FL ? FL.x + p.u * W : 0, FL ? FL.bot : 0, 0]; p.l = q[2]; return [q[0] - (FL ? FL.x : 0), q[1] - (FL ? FL.top : 0)]; };
+  const lit = (p) => { const l = p.l === undefined ? .5 : p.l; return (root.dataset.theme === 'light' ? .25 + .7 * (1 - l) : .15 + .8 * l) * (.5 + p.k * .5); };
   const colours = () => { [fg, acc] = LT.inks(); };
   const build = () => {
     if (!HL0 || body.dataset.v !== 'work') return;
     const sr = stage.getBoundingClientRect(), ph = innerWidth < 760; s = LT.grid();
     W = stage.offsetWidth; H = Math.min(stage.offsetHeight, innerHeight); dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    c0 = { x: HL0.ox - sr.left, y: col ? stage.offsetHeight - 60 : HL0.oy + ch / 2 + 17 }; lw = Math.max(120, RW - PAD * 2);
+    c0 = { x: HL0.ox - sr.left, y: col ? stage.offsetHeight - 60 : HL0.oy + ch / 2 + 17 };
     /* measure the letters where they rest (no scroll lift, no entrance) */
     const tf = heroTx.style.transform; heroTx.style.transform = 'none';
     const chs = $$('.ch', h1), hr = h1.getBoundingClientRect(), pad = 20;
@@ -643,7 +647,7 @@ const DOTS = (() => { if (CALM) return null;
     const old = P; P = [];
     for (const [x, y, a] of LT.sample(ow, oh, s, (o) => ink.forEach((f) => f(o)), Math.min(...info.map((i) => i.t)), Math.max(...info.map((i) => i.b)))) {
       const ci = Math.max(0, info.findIndex((i) => x >= i.l - 1 && x <= i.r + 1 && y >= i.t && y <= i.b)), hx = x + offX, hy = y + offY, dx = hx - c0.x, dy = hy - c0.y;
-      P.push({ hx, hy, a, ci, x: NaN, y: 0, vx: 0, vy: 0, hv: 0, free: false, dl: 0, r0: Math.hypot(dx, dy), a0: Math.atan2(dy, dx), k: Math.random(), j: (Math.random() - .5) * 10 }); }
+      P.push({ hx, hy, a, ci, x: NaN, y: 0, vx: 0, vy: 0, hv: 0, free: false, dl: 0, r0: Math.hypot(dx, dy), a0: Math.atan2(dy, dx), k: Math.random(), z: Math.pow(Math.random(), 2.4) * .7 }); }
     [...P].sort((u, v) => u.hx - v.hx).forEach((q, i, A) => { q.u = (i + .5) / A.length; });
     /* a rebuild (resize, fonts, a view change) keeps every dot where it is now: it only gets a new letter to fly to */
     if (!first && old.length) P.forEach((p, i) => { const o = old[i % old.length]; if (!o || isNaN(o.x)) return; p.x = o.x; p.y = o.y; p.vx = o.vx; p.vy = o.vy; p.dl = o.dl; p.hv = o.hv; });
@@ -665,7 +669,7 @@ const DOTS = (() => { if (CALM) return null;
     if (hold0 || hp) holdVeil(hp);   /* only its own hold: the contact heading's hold (dotfly.js) uses the same veil */
     if (hp >= 1) { gone = true; hold0 = 0; mgT = 0; intoVoid(sr); }
     WV = WV.filter((q) => t - q.t < 1500); if (!WV.length) wink = null;   /* a wave from the picked planet (universe.js): it runs through the letters and lifts them as it passes */
-    const Rr = mz ? mz.r : LT.radius(), floor = innerHeight - sr.top - 18;
+    const Rr = mz ? mz.r : LT.radius(), foot = innerHeight - sr.top - 18; FL = floor();
     let pushed = 0;
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
     const ds = s * DOT;   /* every dot the same size */
@@ -679,23 +683,19 @@ const DOTS = (() => { if (CALM) return null;
           if (p.mz) { tx = p.mz[0]; ty = p.mz[1]; }   /* the maze game has borrowed this dot for a wall (maze.js) */
           if (isNaN(p.x)) { p.x = tx; p.y = ty; }
           if (p.free) { if (p.rest) { p.hv = 1; p.hot = true; } else { p.vy += .32; p.vx *= .985; p.x += p.vx; p.y += p.vy;
-            if (p.y > floor) { p.y = floor - Math.random() * 2; p.vy *= -.28; p.vx *= .7; if (Math.abs(p.vy) < .6) { p.rest = true; p.vx = p.vy = 0; } } p.hv = 1; } }   /* once it has bounced out it lies still */
+            if (p.y > foot) { p.y = foot - Math.random() * 2; p.vy *= -.28; p.vx *= .7; if (Math.abs(p.vy) < .6) { p.rest = true; p.vx = p.vy = 0; } } p.hv = 1; } }   /* once it has bounced out it lies still */
           else if (t < p.dl && p.kn && !mz) { const a = p.kn[1] + t * .005 * (1.6 - p.kn[0] / 11), r = p.kn[0] * (.75 + .25 * Math.sin(t * .006 + p.k)); p.x = W / 2 + Math.cos(a) * r; p.y = innerHeight / 2 + Math.sin(a) * r; p.vx = p.vy = 0; }
           else if (t < p.dl) { p.vx *= .9; p.vy *= .9; p.x += p.vx + Math.sin(t / 500 + p.k * 9) * .12; p.y += p.vy; }
           else { for (const q of WV) { const r = (t - q.t) * .62, dx = p.x - q.x, dy = p.y - q.y, d = Math.hypot(dx, dy) || 1, b = Math.abs(d - r); if (b < 34) { const f = (1 - b / 34) * .95; p.vx += dx / d * f * .5 + (p.k - .5) * f * .9; p.vy += dy / d * f; p.hv = 1; } }
             pushed += LT.push(p, p.x - lx, p.y - ly, Rr, mg, hp); const hv = LT.cool(p);
-            if (e > .001 && !p.hv && mg < .02 && Math.abs(tx - p.x) + Math.abs(ty - p.y) < 40) { p.x = tx; p.y = ty; p.vx = p.vy = 0; }   /* scrolling: exactly where the scroll puts it, no spring, no wobble */
+            if (e > .001 && !p.hv && mg < .02 && (e > .98 || Math.abs(tx - p.x) + Math.abs(ty - p.y) < 40)) { p.x = tx; p.y = ty; p.vx = p.vy = 0; }   /* scrolling: exactly where the scroll puts it, no spring, no wobble */
             else { LT.pull(p, tx - p.x, ty - p.y, e > .001 ? .05 : .075 - .02 * hv, mg); p.x += p.vx; p.y += p.vy; } }
           p.hot = p.hv > .05 && Math.abs(tx - p.x) + Math.abs(ty - p.y) > 2.5; }
         if (!!p.hot !== (pass === 1)) continue;
-        /* draw: full strength as letters; on the line, bright as far as the row has come. No line under the grid, the list or the phone's column */
+        /* draw: full strength as letters; in the ground, as the light falls there. No ground under the grid, the list or the phone's column */
         let al = p.a; if (e > .001) { al = mix(p.a, lit(p), e); if (!ring1 || col) al *= 1 - e; }
         if (t < p.dl) al *= .35 + .65 * Math.min(1, Math.max(0, 1 - (p.dl - t) / 900));
         if (al < .02) continue; cx.globalAlpha = Math.min(1, al); cx.fillRect(p.x - ds / 2, p.y - ds / 2, ds, ds); } }
-    /* sparks off a fast row */
-    if (e > .9 && ring1 && !col && Math.abs(vel) > 26 && SP.length < 140) for (let i = 0; i < 2; i++) SP.push({ x: c0.x + DIR * (prog() - .5) * lw + (Math.random() - .5) * 20, y: c0.y - 4, vx: DIR * vel * .05 + (Math.random() - .5) * 2, vy: -Math.random() * 2.2, l: 1 });
-    if (SP.length) { cx.fillStyle = acc; SP = SP.filter((q) => { q.x += q.vx; q.y += q.vy; q.vy += .05; q.vx *= .97; q.l -= .022; if (q.l <= 0) return false;
-      cx.globalAlpha = q.l * .9; cx.fillRect(q.x - 1.2, q.y - 1.2, 2.4, 2.4); return true; }); }
     if (hp > 0) LT.dial(cx, lx, ly, hp, acc);
     cx.globalAlpha = 1;
     raf = requestAnimationFrame(loop); };
@@ -715,7 +715,8 @@ const DOTS = (() => { if (CALM) return null;
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(build));
   new MutationObserver(colours).observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-tint', 'data-style'] });   /* the dots take a new theme's colour even when this canvas is off screen (dotfly.js draws with it) */
   return { build, colours,
-    halo: () => { const sr = stage.getBoundingClientRect(); return P.map((p) => { const q = spot(p); return [q[0] + sr.left, q[1] + sr.top, col || shelf.dataset.mode !== 'ring' ? .3 : lit(p), p.k]; }); },
+    floor,
+    halo: () => { const sr = stage.getBoundingClientRect(); FL = floor(); return P.map((p) => { const q = spot(p); return [q[0] + sr.left, q[1] + sr.top, col || shelf.dataset.mode !== 'ring' ? .3 : lit(p), p.k]; }); },
     wave: (x, y, c) => { const sr = stage.getBoundingClientRect(); if (hE > .3 || G2.on || WV.length > 3) return; WV.push({ x: x - sr.left, y: y - sr.top, t: performance.now() }); wink = c; colours(); if (!raf && vis) raf = requestAnimationFrame(loop); },
     dot: () => s * DOT, fg: () => fg, acc: () => acc,
     hide: (o) => { cv.style.opacity = o ? '0' : ''; },

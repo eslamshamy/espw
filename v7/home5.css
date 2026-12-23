@@ -222,7 +222,7 @@ body:not(.fx) .ring-cam a { position: relative; left: 0; top: 0; }
 .vh { font: 500 1.375rem/1.3 var(--sans); letter-spacing: -.015em; }
 .vs { margin-top: 4px; font-size: .9375rem; color: var(--mute); }
 .letter { margin-top: 40px; }
-.letter p { font-size: clamp(1.125rem, 1.4vw, 1.3125rem); line-height: 1.6; color: var(--mute); letter-spacing: -.005em; }
+.letter p { font-size: clamp(1.0625rem, 1.26vw, 1.1875rem); line-height: 1.6; color: var(--mute); letter-spacing: -.005em; }
 .letter p + p { margin-top: 1.1em; }
 .letter p:first-child { color: var(--fg); }
 .letter b, .letter a { color: var(--fg); font-weight: 600; }
@@ -722,6 +722,7 @@ body.playing > #kc, body.playing > #kc-xh, body.playing > #kc-xy { opacity: 0 !i
 
 /* the dots' trip from the halo into the contact heading (dotfly.js) */
 .dotfly { position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
+.sandcv { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; } .vo-plate .sandcv { position: absolute; }
 .c-head.dotted { color: transparent; }
 
 .dotcv.wait { opacity: 0 !important; }
@@ -1270,36 +1271,31 @@ body.mazing.storying .hero-tx > p:not(.pmsg) { opacity: 1; visibility: visible; 
 }
 @media (prefers-reduced-motion: reduce) { .gc-fl, .gb, .gc-in, .gc-bk { transition: none; } }
 
-/* Kind words: the testimonials just before the contact section (kindwords.js). The heading is a dotted heading (dotfly.js); beside it a plate of sand draws a figure for each voice */
+/* Kind words: the testimonials just before the contact section (kindwords.js). The heading is a dotted heading like the others; beside it the quote, and under both,
+   across the whole screen, a landscape of sand with a dune for every long word */
 .voices { position: relative; width: min(100% - 2 * var(--pad), 1240px); margin: 0 auto; padding: clamp(80px, 14vh, 160px) 0 0; }
-.vo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(46vw, 580px, 74svh)); grid-template-rows: auto 1fr; column-gap: clamp(32px, 6vw, 96px); row-gap: clamp(28px, 5vh, 52px); }
+.vo-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); column-gap: clamp(32px, 6vw, 96px); }
 html body.home #main .voices .vo-h.c-head, .voices .vo-h.c-head { font-size: clamp(2.5rem, 6.2vw, 5.75rem); line-height: .95; margin: 0; transition: color var(--t2); }
 .vo-h .w, .vo-h.in .w { display: block; width: fit-content; }
 .vo-h.in .w { transform: none; opacity: 1; }
-.vo-plate { grid-column: 2; grid-row: 1 / 3; align-self: center; position: relative; aspect-ratio: 1; border-radius: 50%; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
-.vo-plate[data-tap] { cursor: pointer; }
-.vo-plate::before { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--line); opacity: 0; transform: scale(.94); transition: opacity 1s, transform 1.2s cubic-bezier(.2, .8, .2, 1); }
-.voices.live .vo-plate::before { opacity: 1; transform: none; }
-.vo-plate canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; } .voices.live .vo-plate canvas { opacity: 1; }
-.vo-say { align-self: end; display: grid; gap: clamp(24px, 4vh, 40px); }
-.vo-qs { display: grid; } .vo-q { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transition: opacity .22s, visibility 0s .22s; } .vo-q.on { visibility: visible; opacity: 1; transition: opacity .2s; }
+.vo-plate { grid-column: 1 / -1; position: relative; width: 100vw; height: clamp(300px, 56vh, 560px); margin: -4vh calc(50% - 50vw) 0; padding: 0; border: 0; background: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+button.vo-plate { cursor: pointer; } button.vo-plate:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
+.vo-say { display: grid; gap: 22px; }
+.vo-qs { display: grid; } .vo-q { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transition: opacity .22s, visibility 0s .22s; } .vo-q.on { visibility: visible; opacity: 1; transition: opacity .3s .2s; }
 .vo-q blockquote { margin: 0; } .vo-q p { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.8125rem)/1.42 var(--sans); letter-spacing: -.015em; color: var(--fg); text-wrap: pretty; } [lang=ar] .vo-q p { letter-spacing: 0; line-height: 1.62; }
-.vw { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(.35em); } .voices.live .vo-q.on .vw { opacity: 1; filter: none; transform: none; transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.12s + var(--i) * 45ms); }
+.vw { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(.35em); } .voices.live .vo-q.on .vw { opacity: 1; filter: none; transform: none; transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.2s + var(--i) * 90ms); }
 .vo-q figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 20px; } .vo-q figcaption b { font-weight: 600; font-size: 1rem; } .vo-q figcaption span { font-size: .9375rem; color: var(--mute); }
-.vo-seals { display: flex; flex-wrap: wrap; gap: 10px; margin-inline-start: -5px; }
-.vo-seals button { position: relative; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; opacity: .5; transition: opacity .3s, background-color .3s, transform .3s cubic-bezier(.2, .8, .2, 1); }
-.vo-seals canvas { position: absolute; inset: 5px; width: 48px; height: 48px; }
-.vo-seals button::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--acc); opacity: 0; transform: scale(.86); transition: opacity .3s, transform .4s cubic-bezier(.2, .8, .2, 1); }
-.vo-seals button:hover { opacity: .9; background: var(--s1); } .vo-seals button:active { transform: scale(.95); } .vo-seals button[aria-selected=true] { opacity: 1; } .vo-seals button[aria-selected=true]::after { opacity: 1; transform: none; }
-.vo-seals button:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; opacity: 1; }
+.vo-l { display: block; color: inherit; text-decoration: none; border-radius: calc(12px * var(--rs)); } .vo-l i { display: inline-block; margin-inline-start: .4em; font-style: normal; transition: transform .3s cubic-bezier(.2, .8, .2, 1); } [dir=rtl] .vo-l i { transform: scaleX(-1); }
+.vo-l:focus-visible { outline: 2px solid var(--fg); outline-offset: 8px; } @media (hover: hover) { .vo-l:hover figcaption span { color: var(--fg); } .vo-l:hover i { transform: translate(3px, -3px); } [dir=rtl] .vo-l:hover i { transform: translate(-3px, -3px) scaleX(-1); } }
+.vw.hit { color: color-mix(in srgb, var(--acc) 55%, var(--fg)); }
 .vo-note { margin: 0; max-width: 40ch; font-size: .875rem; line-height: 1.55; color: var(--mute); }
 @media (max-width: 760px) {
-  .vo-grid { grid-template-columns: 1fr; grid-template-rows: none; row-gap: 26px; }
-  .vo-plate { grid-column: 1; grid-row: auto; width: min(100%, 420px, 40svh); justify-self: center; } .vo-say { align-self: auto; gap: 24px; }
+  .vo-grid { grid-template-columns: 1fr; row-gap: 20px; }
+  .vo-plate { height: 300px; margin-top: -12px; }
   html body.home #main .voices .vo-h.c-head, .voices .vo-h.c-head { font-size: clamp(2.25rem, 11vw, 4.5rem); }
   .vo-h .w, .vo-h.in .w { display: inline-block; }
 }
-@media (prefers-reduced-motion: reduce) { .vw, .voices.live .vo-q.on .vw, .vo-plate canvas, .vo-plate::before { opacity: 1; filter: none; transform: none; transition: none; } .vo-h .w { transition: none; transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vw, .voices.live .vo-q.on .vw { opacity: 1; filter: none; transform: none; transition: none; } .vo-h .w { transition: none; transform: none; opacity: 1; } }
 
 /* the contact heading sits on two lines: "Let's create" / "something extraordinary!" */
 .contact .c-head { font-size: clamp(1.75rem, 7.2vw, 6.75rem); line-height: 1.02; }
@@ -1502,3 +1498,25 @@ body.mazing .sd { opacity: 0; visibility: hidden; }
 .opened .hero-tx :is(h1, p, .uv, .sd, .play), .opened .hero-tx .sub-l, .opened .ring { animation: none; }
 @media (min-width: 760px) { .fx .shelf[data-mode=ring] { padding-top: 0; margin-top: 0; } .fx .stage:has(.shelf[data-mode=ring]) .head { margin-bottom: 16px; } }
 @media (max-width: 760px) { body.atv .totop { opacity: 0 !important; pointer-events: none !important; } }
+
+/* ---------- a phone: air, one card at a time, nothing over it ---------- */
+@media (max-width: 759px) {
+  /* the drawer pushes the page aside as it is, instead of squeezing it */
+  body.sb-open { overflow-x: clip; } .sb-open .win { margin-inline-start: 0; inset-inline-start: var(--sbw); width: 100vw; } .win { transition: inset var(--t3) var(--e), border-radius var(--t3) var(--e); }
+  .sb-open .top { inset-inline: var(--sbw) calc(var(--sbw) * -1); top: 0; }
+  /* the hero: the planets over the name, the words under it, a card just showing */
+  .fx.fx .hero-tx { grid-template-rows: auto auto auto; align-content: end; padding-bottom: calc(24svh + 42px); }
+  .fx.fx .hero-tx .uv { grid-row: 1; margin-bottom: 26px; } [dir=rtl] .fx.fx .hero-tx .uv { margin-bottom: 40px; } .fx.fx .hero-tx h1:not(.story) { grid-row: 2; } .fx.fx .hero-tx > p:not(.pmsg) { grid-row: 3; }
+  .fx.fx .hero-tx .play { display: none; }
+  .fx.fx .hero-tx .sd { inset-inline: 0; margin: 0 auto; bottom: 20px; font-size: 0; padding: 12px 18px; } .hero-tx .sd i { width: 12px; height: 12px; } .hero-tx .sd i::before { inset: 0; width: auto; background: none; border: solid var(--fg); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); animation: sdn 2.2s ease-in-out infinite; }
+  /* the cards */
+  .ring-cam a .rc { transition: filter .9s cubic-bezier(.2, .8, .2, 1), opacity .9s; } .fx .ring-cam a:not(.near) .rc { filter: blur(14px); opacity: .5; } .ring-cam .cd { transition: opacity .8s; } .fx .ring-cam a:not(.near) .cd { opacity: 0; }
+  .ring-cam .pill, :root[data-style=glass] .ring-cam .pill { inset-inline: 0; top: calc(100% + 14px); padding: 0; color: var(--fg); justify-content: flex-start; gap: 8px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; opacity: 1; transform: none; translate: none; font-size: .9375rem; font-weight: 500; } .ring-cam .pill i { color: var(--dim); }
+  .ring-cam .cd { inset-inline: 0; top: calc(100% + 38px); font-size: .875rem; line-height: 1.45; }
+  /* one thing floats at a time: the switcher; the way to the archive waits at the end of the list, the way up is in the header and the footer */
+  .top-tip { display: none; }
+  .ctl:not(.bctl) .sq { display: none; } body:not(.atend) .ctl:not(.bctl) { bottom: 25px; } body[data-v=work]:not(.atend) .archv { opacity: 0; visibility: hidden; pointer-events: none; } body[data-v=work] .totop { display: none; }
+  .sb-open :is(.ctl, .archv, .totop, .kg-launch) { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
+}
+@keyframes sdn { 50% { translate: 0 6px; opacity: .5; } }
+@media (max-width: 759px) and (prefers-reduced-motion: reduce) { .hero-tx .sd i::before { animation: none; } }

@@ -98,6 +98,8 @@ const frame = (t) => { raf = 0; t = t || performance.now();
   if (hp >= 1) { hold0 = 0; mgT = 0; DOTS.toVoid(pts); return; }
   if (busy || hold0) raf = requestAnimationFrame(frame); };
 const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
+/* for the rest of the sand (sand.js), which makes the same trip */
+window.KTrip = { head, last: () => sample(head), prog: () => { if (!T.length) two = !!kw && kw.getClientRects().length > 0; return prog(); } };
 
 size();
 addEventListener('scroll', go, { passive: true }); addEventListener('k-fly-off', go);
