@@ -14,18 +14,19 @@
 <link rel="stylesheet" href="stairs.css?v=1">
 <link rel="stylesheet" href="../fonts.css?v=1">
 <link rel="stylesheet" href="toys.css?v=1">
+<link rel="stylesheet" href="race.css?v=1">
 </head>
 <body class="bm-in">
 <a class="bm-up" id="bmUp" href="../#about"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3v-3h3v-3h3V7h3"/><path d="M12 4h4v4"/></svg><span>Upstairs</span></a>
 <div class="scan" aria-hidden="true"></div>
-<section id="playground" class="view playground" aria-label="Playground" data-mode="pocket">
+<section id="playground" class="view playground" aria-label="Basement" data-mode="pocket">
   <canvas id="pk" aria-label="Pocket room. Use the arrow pad or drag to look around; click a glowing object to open it."></canvas>
   <canvas id="pg" aria-label="Isometric studio. Drag to turn it, click a station to explore its work."></canvas>
   <div class="pg-labels" id="pgLabels"></div>
   <div class="pg-head">
-    <h2 class="board-title" data-scramble>Playground</h2>
-    <span class="board-count" id="pgCount">06 stations</span>
-    <div class="pg-mode" role="group" aria-label="Playground mode">
+    <h2 class="board-title" data-scramble>Basement</h2>
+    <span class="board-count" id="pgCount">07 stations</span>
+    <div class="pg-mode" role="group" aria-label="Basement mode">
       <button type="button" data-m="pocket" aria-pressed="true">Pocket</button>
       <button type="button" data-m="studio" aria-pressed="false">Studio</button>
       <button type="button" data-m="toys" aria-pressed="false" aria-haspopup="dialog" aria-controls="toy">Toys</button>
@@ -48,7 +49,7 @@
       <div class="pk-tip"><b>Things that glow open up.</b><span>Click them, or use the arrow pad to walk the room. Click anywhere to start.</span></div>
     </div>
   </div>
-  <div class="pg-hint"><b>Drag</b> to turn the studio <i>·</i> <b>Click</b> a station <i>·</i> <a href="#arcade">Insert coin &rarr;</a></div>
+  <div class="pg-hint"><b>Drag</b> to turn the studio <i>·</i> <b>Click</b> a station <i>·</i> <a href="#arcade">Insert coin &rarr;</a> <i>·</i> <a href="#race">Race on the TV &rarr;</a></div>
   <aside class="pg-panel" id="pgPanel" aria-labelledby="pgT" hidden>
     <header class="pg-bar"><span id="pgCat"></span><button type="button" id="pgX" aria-label="Close station">&times;</button></header>
     <div class="pg-body">
@@ -87,6 +88,30 @@
   <div class="ar-pad" aria-hidden="true">
     <div class="ar-dpad"><button data-k="U">▲</button><button data-k="L">◀</button><button data-k="R">▶</button><button data-k="D">▼</button></div>
     <div class="ar-btns"><button data-k="START">START</button><button data-k="JUMP">P</button><button data-k="HIT">O</button></div>
+  </div>
+</section>
+
+<!-- TELEVISION: Dessau GP. race.js draws the picture; three.js and the models load the first time it is switched on. -->
+<section id="race" class="view race" aria-label="Television: Dessau GP">
+  <div class="ar-head">
+    <h2 class="board-title" data-scramble>Television</h2>
+    <span class="board-count">Dessau GP</span>
+    <a class="bm-back" href="#">&larr; Back to the room</a>
+  </div>
+  <div class="tv">
+    <canvas class="tv-glow" id="rcGlow" aria-hidden="true"></canvas>
+    <div class="tv-ant" aria-hidden="true"><i></i><i></i></div>
+    <div class="tv-set">
+      <div class="tv-face"><canvas id="rc" tabindex="0" aria-label="Dessau GP, a racing game past six landmarks of Dessau. Arrow keys to choose and to drive, Enter to start."></canvas></div>
+      <div class="tv-panel"><b aria-hidden="true"><i></i><i></i><i></i></b><span class="tv-grille" aria-hidden="true"></span>
+        <button type="button" class="tv-snd" id="rcSound" aria-pressed="false">Sound off</button><button type="button" class="tv-pow" id="rcPower" aria-label="Switch the television off and go back to the room"><i></i></button></div>
+    </div>
+    <div class="tv-feet" aria-hidden="true"></div>
+  </div>
+  <div class="ar-keys" id="rcKeys"><span><b>↑</b> drive</span><span><b>← →</b> steer</span><span><b>↓</b> brake</span><span><b>Space</b> drift</span><span><b>Enter</b> start</span><span><b>Esc</b> pause</span><span><b>M</b> sound</span></div>
+  <div class="rc-pad" id="rcPad"><div><button type="button" data-k="L" aria-label="Steer left"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4 6 10l6.5 6"/></svg></button><button type="button" data-k="R" aria-label="Steer right"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4 14 10l-6.5 6"/></svg></button></div>
+    <button type="button" class="rc-pause" id="rcPause">Pause</button><div><button type="button" data-k="B" aria-label="Drift">Drift</button><button type="button" data-k="D" aria-label="Brake">Brake</button></div></div>
+</section>
 
 <div id="about" hidden><div class="rail">
       <p>Eslam ElShamy is an interdisciplinary designer and researcher, and co-founder of LOCAI, the Lab of Creative/Critical AI.</p>
@@ -111,6 +136,7 @@
 <script src="pocket.js?v=1"></script>
 <script src="pocketui.js?v=1"></script>
 <script src="arcade.js?v=1"></script>
+<script src="race.js?v=1"></script>
 <script src="basement.js?v=1"></script>
 <script src="../cursor.js?v=1" defer></script>
 </body>

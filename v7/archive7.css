@@ -1,6 +1,6 @@
 /* v7 archive (work.html): on top of case6.css, so the bar, tokens, preferences and type match the home and project pages */
 .arc { padding: 120px var(--pad) 20px; max-width: 1440px; margin: 0 auto; }
-.arc-hd h1 { margin: 0; font: 500 clamp(2.4rem, 5vw, 4.25rem)/1 var(--sans); letter-spacing: -.035em; color: var(--fg); animation: a7in .7s var(--e) backwards; }
+.arc-hd h1 { margin: 0; font: var(--dw) clamp(2.4rem, 5vw, 4.25rem)/1 var(--display); letter-spacing: -.01em; color: var(--fg); animation: a7in .7s var(--e) backwards; }
 [lang=ar] .arc-hd h1 { letter-spacing: 0; line-height: 1.2; }
 .arc-sub { max-width: 38em; margin: 16px 0 0; color: var(--mute); font-size: clamp(.9375rem, 1.1vw, 1.0625rem); line-height: 1.55; animation: a7in .7s .08s var(--e) backwards; }
 .arc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-top: 34px; animation: a7in .7s .14s var(--e) backwards; }
@@ -93,7 +93,7 @@ a.it:focus-visible { outline: none; } a.it:focus-visible .pic { box-shadow: 0 0 
 
 /* the title is drawn by particles (archivedots.js); the real heading stays, see-through */
 .arc-hd h1.dotted { position: relative; color: transparent; }
-.arc-dots { position: absolute; pointer-events: none; }
+.arc-dots { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 /* room between the categories and the grid */
 .arc-bar { padding-bottom: 0; margin-bottom: 44px; }
 
@@ -104,3 +104,28 @@ a.it:focus-visible { outline: none; } a.it:focus-visible .pic { box-shadow: 0 0 
 
 /* the dotted title is drawn a little wider than its text: that must not widen the page on a phone */
 @media (max-width: 760px) { main { overflow-x: clip; } }
+
+/* ---------- the wall (wall.js): the third view, projects on the inside of an endless sphere, over the whole window. The fields, the name of the project
+   in the middle and the switcher float on it as small panes; the page's own title steps back (the bar still says where you are) ---------- */
+.wall { position: fixed; inset: 0; z-index: 1; overflow: hidden; perspective: 1500px; perspective-origin: 50% 50%; cursor: grab; touch-action: pinch-zoom; -webkit-user-select: none; user-select: none; outline: none; }
+.wall::before, .wall::after { content: ''; position: absolute; z-index: 2; left: 0; right: 0; pointer-events: none; }   /* a little shade behind the bar and the switcher */
+.wall::before { top: 0; height: 150px; background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent), color-mix(in srgb, var(--bg) 55%, transparent) 50%, transparent); }
+.wall::after { bottom: 0; height: 120px; background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 70%, transparent)); }
+.wall[hidden], .wall-cap[hidden] { display: none; }
+.wall.grab { cursor: grabbing; }
+.wall-in { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; }
+.wc { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch); border-radius: calc(6px * var(--rs)); overflow: hidden; background: color-mix(in srgb, var(--s1) 55%, transparent); color: var(--mute); text-decoration: none; will-change: transform; contain: layout paint; }
+.wc canvas, .wc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.wc img:not([src]) { display: none; }
+.wc b { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; font: 500 1.125rem/1.2 var(--sans); }
+.wall-cap, .wall-hint, .walled .arc-f { background: color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 10%, transparent); }
+.wall-cap { position: fixed; z-index: 54; left: 50%; bottom: 74px; transform: translateX(-50%); display: grid; justify-items: center; gap: 4px; width: max-content; max-width: min(92vw, 640px); padding: 11px 20px 12px; border-radius: calc(14px * var(--rs)); color: var(--fg); text-align: center; text-decoration: none; }
+.wall-cap b { font: var(--dw) clamp(1.25rem, 1.8vw, 1.5rem)/1.1 var(--display); } .wall-cap span { font-size: .8125rem; color: color-mix(in srgb, var(--fg) 72%, transparent); }
+.wall-cap > * { animation: a7in .45s var(--e); } a.wall-cap[href]:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.wall-hint { position: absolute; z-index: 3; left: 50%; top: calc(50% - var(--ch) / 2 - 16px); transform: translateX(-50%); margin: 0; padding: 8px 14px; border-radius: var(--pill); font-size: .8125rem; line-height: 1.2; white-space: nowrap; color: var(--fg); pointer-events: none; transition: opacity .8s; } .wall.used .wall-hint { opacity: 0; }
+.wall:focus-visible + .wall-cap { outline: 2px solid var(--acc); outline-offset: 2px; }
+.walled .arc { position: relative; z-index: 3; pointer-events: none; } .walled .arc :is(button, a) { pointer-events: auto; } .walled :is(.arc-g, .arc-ft) { display: none; } .walled body { overflow: hidden; overscroll-behavior: none; }
+.walled .arc-hd h1 { opacity: 0; animation: none; } .walled .arc-dots { visibility: hidden; }
+.walled .arc-f { position: fixed; z-index: 54; top: 66px; left: 50%; transform: translateX(-50%); flex-wrap: nowrap; gap: 0; width: max-content; max-width: calc(100vw - 24px); padding: 0 8px; border-radius: var(--pill); overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; pointer-events: auto; } .walled .arc-f::-webkit-scrollbar { display: none; }
+.walled .arc-f button { flex: none; padding: 11px 10px; color: color-mix(in srgb, var(--fg) 72%, transparent); } .walled .arc-f button:is(:hover, [aria-pressed=true]) { color: var(--fg); } .walled .arc-f button:focus-visible { outline-offset: -4px; }
+@media (prefers-reduced-motion: reduce) { .wall-cap > * { animation: none; } }

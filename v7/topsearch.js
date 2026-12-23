@@ -28,7 +28,7 @@
     add(AR ? 'القبو: الملعب والاستوديو' : 'The basement: rooms, toys and arcade', sec, ['basement', 'playground', 'studio', 'toys', 'games', '3310', 'flat', 'pocket', 'arcade', 'crit night', 'downstairs', 'قبو', 'القبو', 'ملعب', 'استوديو'], go('basement/' + (AR ? '?l=ar' : '')));
     add(AR ? 'الإعدادات' : 'Settings', sec, ['settings', 'preferences', 'theme', 'dark', 'light', 'style', 'glass', 'square', 'rounded', 'tint', 'colour', 'color', 'sound', 'language', 'arabic', 'english', 'الاعدادات', 'المظهر', 'اللغه', 'اللون'], () => { const b = D.getElementById('prefBtn'); if (b) b.click(); });
     if (typeof ALL_PROJECTS !== 'undefined') ALL_PROJECTS.forEach((pj) => { if (!pj.caseId) return; const x = pj[L] || pj.en || {}, en = pj.en || {}, ar = pj.ar || {};
-      const keys = [x.title, en.title, ar.title, pj.slug, pj.caseId.replace(/-/g, ' '), en.kind, ar.kind, ...(pj.country || []), ...(pj.cats || []).flatMap((c) => typeof CATS !== 'undefined' && CATS[c] ? [CATS[c].en, CATS[c].ar] : [])];
+      const keys = [x.title, en.title, ar.title, pj.slug, pj.caseId.replace(/-/g, ' '), en.kind, ar.kind, ...(pj.country || []), ...(pj.cats || []).flatMap((c) => typeof CATS !== 'undefined' && CATS[c] ? [CATS[c].en, CATS[c].ar, ...(CATS[c].find || [])] : [])];
       add(x.title || pj.caseId, (x.kind || (AR ? 'مشروع' : 'Project')).split('·')[0].trim(), keys, go(pre + 'work/' + pj.caseId + '/')); });
     return (INDEX = out); };
   const own = (raw, strict = true) => { const words = norm(raw).split(' ').filter(Boolean); if (!words.length) return [];

@@ -51,11 +51,12 @@ function pagePart() { const btn = $('#svBtn'); if (!btn) return;
 const STAR = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.9l2.2 4.5 5 .7-3.6 3.5.9 5L10 14.2 5.5 16.6l.9-5L2.8 8.1l5-.7z"/></svg>';
 function homePart() { const sbIn = $('#sbIn'); if (!sbIn) return;
   const mk = (cls, t) => { const b = D.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = STAR; b.setAttribute('aria-label', W.add(t)); return b; };
-  $$('#track li').forEach((li) => { const t = ($('.cap b', li) || {}).textContent, p = t && bySlugTitle(t); if (!p) return; const b = mk('sv', t); b.dataset.sv = p.slug; li.append(b); });
-  $$('#wlist .wl-r').forEach((r) => { const t = ($('.wl-t', r) || {}).textContent, p = t && bySlugTitle(t); if (!p) return; const b = D.createElement('span'); b.className = 'sv sv-r'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.dataset.sv = p.slug; b.innerHTML = STAR; b.setAttribute('aria-label', W.add(t)); r.append(b); });
+  const stars = () => { $$('#ringCam a').forEach((a) => { if ($('.sv', a)) return; const p = proj(a.dataset.slug); if (!p) return; const b = D.createElement('span'); b.className = 'sv sv-c'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.dataset.sv = p.slug; b.innerHTML = STAR; b.setAttribute('aria-label', W.add(X(p).title)); $('.rc', a).append(b); });
+  if ($('#track .sv')) return; $$('#track li').forEach((li) => { const t = ($('.cap b', li) || {}).textContent, p = t && bySlugTitle(t); if (!p) return; const b = mk('sv', t); b.dataset.sv = p.slug; li.append(b); });
+  $$('#wlist .wl-r').forEach((r) => { const t = ($('.wl-t', r) || {}).textContent, p = t && bySlugTitle(t); if (!p) return; const b = D.createElement('span'); b.className = 'sv sv-r'; b.setAttribute('role', 'button'); b.tabIndex = 0; b.dataset.sv = p.slug; b.innerHTML = STAR; b.setAttribute('aria-label', W.add(t)); r.append(b); }); }; stars();   /* again when the shelf is dealt anew for another universe */
   const box = D.createElement('div'); box.className = 'sl'; box.id = 'sbShort'; sbIn.prepend(box);
   const badge = D.createElement('i'); badge.className = 'sl-badge'; badge.hidden = true; const sbBtn = $('#sbBtn'); if (sbBtn) sbBtn.append(badge);
-  const paint = () => { const L = items();
+  const paint = () => { const L = items(); stars();
     $$('[data-sv]').forEach((b) => { const s = b.dataset.sv, on = API.has(s), p = proj(s), t = p ? X(p).title : ''; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? W.del(t) : W.add(t)); });
     badge.hidden = !L.length; badge.textContent = L.length;
     box.innerHTML = `<h4>${esc(W.h)}${L.length ? `<small dir="ltr">${L.length}</small>` : ''}</h4>` + (L.length
@@ -66,8 +67,8 @@ function homePart() { const sbIn = $('#sbIn'); if (!sbIn) return;
     const r = e.target.closest('[data-rm]'); if (r) { API.remove(r.dataset.rm); return; }
     const a = e.target.closest('[data-a]'); if (a) API[a.dataset.a](); };
   D.addEventListener('click', (e) => { if (e.target.closest('#sbShort, .sv')) hit(e); }, true);
-  D.addEventListener('keydown', (e) => { const s = e.target.closest && e.target.closest('.sv-r'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); API.toggle(s.dataset.sv); } });
-  addEventListener('k-list', paint); paint();
+  D.addEventListener('keydown', (e) => { const s = e.target.closest && e.target.closest('.sv-r, .sv-c'); if (s && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); API.toggle(s.dataset.sv); } });
+  addEventListener('k-list', paint); window.__ksv = paint; paint();
   try { if (sessionStorage.getItem('k-open-sb')) { sessionStorage.removeItem('k-open-sb'); if (sbBtn && !$('body').classList.contains('sb-open')) sbBtn.click(); } } catch (e) {} }
 
 pagePart(); homePart();

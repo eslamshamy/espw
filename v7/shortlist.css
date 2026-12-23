@@ -48,3 +48,7 @@
 .shelf[data-mode=grid] .track .sv:active { transform: scale(.9); }
 @media (prefers-reduced-motion: reduce) { .shelf[data-mode=grid] .track .sv, .shelf[data-mode=grid] .track li:hover .sv { transform: none; } }
 .shelf[data-mode=grid] .track li { transition: --lz var(--t2) var(--e); }
+/* on a card of the row the star sits at the bottom corner too, and leans with the card it is part of */
+.ring-cam .sv { top: auto; bottom: 12px; inset-inline-end: 12px; cursor: pointer; }
+.ring-cam a:hover .sv, .ring-cam a:focus-visible .sv { opacity: 1; transform: none; }
+.ring-cam .sv::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; }   /* the star moves a little as the card leans: a wider place to press */

@@ -75,8 +75,9 @@ function fill(i) { const p = POSTS[i];
     <h1 id="rdT">${B(p.title)}</h1>
     <div class="rd-tl"><p class="mono">${T('wTldr')}</p><p>${B(p.tldr)}</p></div>
     <div class="rd-body">${body}</div>${refs(p)}
-    <div class="rd-sig"><span class="mono">${T('wSign')}</span><b>${T('wSignName')}</b></div>
+    <div class="rd-sig"><span class="mono">${T('wSign')}</span><span class="sig-w" data-sig="${T('wSignName')}">${T('wSignName')}</span></div>
     <nav class="rd-nav">${pv ? `<a href="${postUrl(pv)}" data-i="${i - 1}"><span class="mono">${rtl() ? 'السابق' : 'Previous'}</span>${B(pv.title)}</a>` : '<span></span>'}${nx ? `<a href="${postUrl(nx)}" data-i="${i + 1}"><span class="mono">${rtl() ? 'التالي' : 'Next'}</span>${B(nx.title)}</a>` : ''}</nav>`;
+  if (window.sigInit) sigInit(sheet);
   tocBuild();
   $$('.rd-nav a', sheet).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const j = +a.dataset.i; go(j); swap(j); }));
   $('#rdShare').addEventListener('click', (e) => { const b = e.currentTarget, u = postUrl(p), done = () => { b.textContent = T('wCopied'); setTimeout(() => { b.textContent = T('wCopyLink'); }, 1600); };

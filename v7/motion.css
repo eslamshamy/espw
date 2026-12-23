@@ -25,3 +25,9 @@ html.vtm::view-transition-new(root) { animation-delay: 0s; }
 
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } .rise { opacity: 1; translate: none; } .rise.in { transition: none; } .lnm > span { transform: none; } }
 @media print { .rise { opacity: 1; translate: none; } .lnm > span { transform: none; } }
+
+/* the fall into the void, from any word in particles (letters.js) */
+/* while the dots are away the text they belong to is not drawn: they are the text (sandveil.js) */
+.k-form :is(.dotcv, .dotfly, .arc-dots), [data-kform] { opacity: 0 !important; }
+.voidveil { position: fixed; inset: 0; z-index: 60; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle var(--r, 120vmax) at var(--x) var(--y), transparent 0, rgba(4, 11, 31, .55) 45%, rgb(4, 11, 31) 100%); }

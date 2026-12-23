@@ -7,9 +7,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/ReadexPro-normal-latin-23b22b.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/Archivo-normal-latin-b42cd5.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/MilanDisplay-black.woff2" as="font" type="font/woff2" crossorigin>
 <script src="lsw.js?v=1"></script>
 <script src="cc-boot.js?v=1"></script>
+<script src="sandveil.js?v=1"></script>
 <title>Eslam ElShamy - Product Designer</title>
 <meta name="description" content="Eslam ElShamy is a product designer at COMPREDICT in Dessau, designing B2B SaaS and AI tools. Trained as an architect, Master’s from Anhalt University.">
 <link rel="expect" href="#vtReady" blocking="render">
@@ -17,6 +18,8 @@
 <link rel="stylesheet" href="fonts.css?v=1">
 <link rel="stylesheet" href="home5.css?v=1">
 <link rel="stylesheet" href="motion.css?v=1">
+<link rel="stylesheet" href="universe.css?v=1">
+<link rel="stylesheet" href="smash.css?v=1">
 <link rel="stylesheet" href="topsearch.css?v=1">
 <link rel="stylesheet" href="bar.css?v=1">
 <link rel="stylesheet" href="shortlist.css?v=1">
@@ -58,7 +61,7 @@
   </nav>
   <div class="tr">
     <button type="button" class="hi-btn rv-btn" id="rvBtn" data-open="recruiter" data-i18n-label="kRV"><span data-i18n="kRV">Recruiter view</span><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="6" width="15" height="10.5" rx="2.2"/><path d="M7 6V4.8A1.6 1.6 0 0 1 8.6 3.2h2.8A1.6 1.6 0 0 1 13 4.8V6M2.5 10.6h15"/></svg></button>
-    <a class="hi-btn cv-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCVdl">Download CV</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.2 9 10 12.8 13.8 9M4 16.2h12"/></svg></a>
+    <a class="hi-btn cv-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCVdl">CV</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.2 9 10 12.8 13.8 9M4 16.2h12"/></svg></a>
     <button type="button" class="sq nf-b" id="nfBtn" aria-haspopup="dialog" aria-expanded="false" aria-label="What’s new"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 13.5V9a4.5 4.5 0 0 1 9 0v4.5l1.2 1.5H4.3z"/><path d="M8.3 16.8a1.8 1.8 0 0 0 3.4 0"/></svg><i class="nf-dot" aria-hidden="true"></i></button>
     <button type="button" class="sq" id="prefBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="pref" data-i18n-label="kPref"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.8" width="12.5" height="5" rx="1.6"/><path d="M15 5.3h1.6a.9.9 0 0 1 .9.9v2.7a.9.9 0 0 1-.9.9H10.2a.9.9 0 0 0-.9.9v1.5"/><rect x="7.9" y="12.2" width="2.8" height="5.3" rx="1"/></svg></button>
   </div>
@@ -80,10 +83,8 @@
   <div class="pseg" data-k="style" role="group"><button type="button" data-v="square"><i class="sw sw-s" aria-hidden="true"></i><span data-i18n="kSquare">Square</span></button><button type="button" data-v="rounded"><i class="sw sw-r" aria-hidden="true"></i><span data-i18n="kRounded">Rounded</span></button><button type="button" data-v="glass"><i class="sw sw-b" aria-hidden="true"></i><span data-i18n="kGlass">Glass</span></button></div>
   <p class="pl" data-i18n="kTint">Tint</p>
   <div class="tints" data-k="tint" role="group"><button type="button" data-v="" class="t0" data-i18n-label="kTintNone"></button><button type="button" data-v="#f0643c" style="--c:#f0643c" aria-label="Orange"></button><button type="button" data-v="#e8467c" style="--c:#e8467c" aria-label="Pink"></button><button type="button" data-v="#8b6cf6" style="--c:#8b6cf6" aria-label="Violet"></button><button type="button" data-v="#1034a6" style="--c:#1034a6" aria-label="Blue"></button><button type="button" data-v="#4caf50" style="--c:#4caf50" aria-label="Green"></button><label class="tplus"><input type="color" id="tintPick" value="#f6c544" data-i18n-label="kTintPick"><span aria-hidden="true">+</span></label></div>
-  <p class="pl" data-i18n="kSound">Sound</p>
-  <div class="pseg" data-k="sound" role="group"><button type="button" data-v="on" data-i18n="kOn">On</button><button type="button" data-v="off" data-i18n="kOff">Off</button></div>
-  <p class="pl" id="langL" data-i18n="kLangL">Language</p>
-  <div class="pseg" role="group" aria-labelledby="langL"><button type="button" data-lang="en" lang="en">English</button><button type="button" data-lang="ar" lang="ar">العربية</button></div>
+  <label class="prow" data-k="sound"><span data-i18n="kSound">Sound</span><button type="button" class="tgl" role="switch" aria-checked="false" data-v="on"><i aria-hidden="true"></i></button></label>
+  <label class="prow"><span data-i18n="kLangL">Language</span><button type="button" class="tgl tgl-l" data-lang="ar" dir="ltr"><i aria-hidden="true"></i><span aria-hidden="true">EN</span><span lang="ar" aria-hidden="true">ع</span></button></label>
 </div>
 
 <main id="views">
@@ -97,9 +98,9 @@
         <div class="hero-tx" id="heroTx">
           <h1 id="h-work"><em data-i18n="gName">Eslam El-Shamy</em></h1>
           <p data-i18n="kHeroSub"></p>
-          <a class="go" href="#shelf" id="goWork"><span data-i18n="gView">Work</span><i aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M10 4v12M5 11l5 5 5-5"/></svg></i></a>
+          <a class="sd" href="#shelf" id="goWork"><span data-i18n="kScroll">Scroll to see the work</span><i aria-hidden="true"></i></a>
           <button type="button" class="play" id="play" aria-pressed="false"><kbd>P</kbd><span data-i18n="kPlay">Play with the site</span></button>
-          <p class="pmsg" id="playMsg" aria-live="polite"></p>
+          <p class="pmsg" id="playMsg"></p>
         </div>
         <div class="wbody" id="wbody">
         <div class="head">
@@ -166,7 +167,7 @@
     </div>
   </section>
   <section class="contact" id="contact" aria-labelledby="h-contact">
-    <h2 class="c-head" id="h-contact" data-i18n="fHead">Let’s create something extraordinary!</h2>
+    <h2 class="c-head" id="h-contact" data-i18n="fHead">Let's create something extraordinary!</h2>
     <div class="c-grid">
       <form class="cf" id="cf" novalidate>
         <div class="cf-2">
@@ -181,7 +182,7 @@
       <div class="c-side">
         <p class="c-or" data-i18n="direct">Or write directly</p>
         <button type="button" class="c-mail" id="cmail" dir="ltr" data-cursor=""><span class="c-addr"></span><small class="c-tip" aria-hidden="true"></small></button>
-        <p class="c-time" dir="ltr"><span class="vh-sr" data-i18n="kTimeL">My local time in Dessau, Germany:</span><span class="ct-b"><time class="clk">00:00:00</time></span><span class="ct-z" aria-hidden="true"><span><i class="ct-tz">CET</i></span><span><i>DES</i></span></span></p>
+        <p class="c-time" dir="ltr"><span class="vh-sr" data-i18n="kTimeL">My local time in Dessau, Germany:</span><span class="ct-b"><time class="clk">00:00:00</time></span><span class="ct-z" aria-hidden="true"><i class="ct-tz">CET</i></span></p>
         <div class="c-row">
           <a class="c-btn" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">LinkedIn <i aria-hidden="true">↗</i></a>
           <a class="c-btn" href="assets/Eslam-ElShamy-CV.pdf" download="Eslam-ElShamy-CV.pdf"><span data-i18n="kCV">CV</span> <i aria-hidden="true">↓</i></a>
@@ -225,6 +226,10 @@
 <script src="projects-data.js?v=1"></script>
 <script src="posts-data.js?v=1"></script>
 <script src="mono.js?v=1"></script>
+<script src="letters.js?v=1"></script>
+<script src="dust.js?v=1"></script>
+<script src="smash.js?v=1"></script>
+<script src="universe.js?v=1"></script>
 <script src="home5.js?v=1"></script>
 <script src="news.js?v=1" defer></script>
 <script src="fit.js?v=1" defer></script>
@@ -238,6 +243,7 @@
 <script src="guide.js?v=1" defer></script>
 <script src="hatch.js?v=1" defer></script>
 <script src="about-more.js?v=1" defer></script>
+<script src="sig.js?v=2" defer></script>
 <script src="blog7.js?v=1" defer></script>
 <script src="arrows.js?v=1" defer></script>
 <script src="kindwords.js?v=1" defer></script>
@@ -247,5 +253,6 @@
 <script src="contact.js?v=1" defer></script>
 <script src="topsearch.js?v=1" defer></script>
 <script src="cursor.js?v=1" defer></script>
+<i id="kend" hidden></i>
 </body>
 </html>

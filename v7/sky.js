@@ -92,7 +92,7 @@
   /* the atmosphere and the weather must show up in time, or the page stays as it is */
   setTimeout(() => { if (!FAIL && !FORCE && mode() !== 'off' && !atmOK) fail('late'); }, 12000);
 
-  function read() { const cs = getComputedStyle(root), a = cs.getPropertyValue('--acc').trim() || '#1034a6'; const m = /^#([0-9a-f]{6})$/i.exec(a);
+  function read() { const cs = getComputedStyle(root), a = cs.getPropertyValue('--acc').trim() || '#6a6a6e'; const m = /^#([0-9a-f]{6})$/i.exec(a);
     return { light: root.dataset.theme === 'light', acc: m ? hx(a) : [16, 52, 166], bg: (cs.getPropertyValue('--win').trim() || '#0b0b0c') }; }
   let C = read();
 

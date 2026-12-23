@@ -1,13 +1,13 @@
-// Pocket: a small six-sided room floating in a void. The arrow pad turns you
-// between six stations; objects that light up open terminal windows.
+// Pocket: a small seven-sided room under a sky of sand. The arrow pad turns you
+// between seven stations; objects that light up open terminal windows.
 // Canvas 2D with a tiny mesh renderer (near-plane clipping, painter's sort),
 // lit by a warm desk lamp, a soft key and the accent strip, with contact
 // shadows, depth fog, a leaning camera and a few toys: the lamp switches,
-// the books wobble, and clicking the void scatters the floating debris.
+// the books wobble, and clicking the sky blows its sand about.
 window.Pocket = (function () {
   const PK = { active: false, onOpen: null, onStation: null };
   const ACC = window.ACCENT;
-  const N = 6, STEP = (Math.PI * 2) / N, AP = 4.7;          // stations, angle step, wall apothem
+  const N = 7, STEP = (Math.PI * 2) / N, AP = 4.7;          // stations, angle step, wall apothem
   const NEAR = 0.08, LENS = 0.7, BACK = 2.1;
   let cv, ctx, W = 0, H = 0, dpr = 1, raf = 0, t0 = performance.now();
   let yaw = 0, tyaw = 0, st = 0;                             // current / target yaw, station index
@@ -16,10 +16,10 @@ window.Pocket = (function () {
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let lastYa = 0, zoom = 0, zoomT = 0, lampOn = true, lampK = 1, lampScr = null, hoverLamp = false;
   let wobT = -10, kickT = -10, prevHover = -1;
-  const lift = [0, 0, 0, 0, 0, 0], rings = [], books = [], shadows = [];
+  const lift = [0, 0, 0, 0, 0, 0, 0], rings = [], books = [], shadows = [];
   const BG = BM.light ? [232, 232, 230] : [8, 9, 11], WARMLT = [1, 0.84, 0.6];
-  // the floating debris: pushed out when the void is clicked, then drifting home
-  function kickAmt(t) { const a = t - kickT; if (a < 0 || a > 7) return 0; return (1 - Math.exp(-a * 5)) * Math.exp(-a * 0.75); }
+  // the sand in the sky: a click blows it away from that place, then it drifts home
+  let kickX = 0, kickY = 0;
 
   const STATIONS = [
     { id: "about", name: "About me", tag: "about me" },
@@ -28,6 +28,7 @@ window.Pocket = (function () {
     { id: "fab", name: "Fabrication", tag: "fab lab" },
     { id: "contact", name: "Contact", tag: "contact" },
     { id: "arcade", name: "Arcade", tag: "insert coin" },
+    { id: "tv", name: "Television", tag: "Dessau GP" },
   ];
   PK.STATIONS = STATIONS;
 
@@ -161,15 +162,21 @@ window.Pocket = (function () {
     put(5, BOX, [0, 1.8, 4.18], [0.37, 0.09, 0.2], { col: ACC, g, glow: true });
     put(5, CYL, [-0.12, 1.11, 3.86], [0.02, 0.05, 0.02], { col: [210, 60, 44], g });
     put(5, CYL, [0.1, 1.1, 3.88], [0.03, 0.012, 0.03], { col: FURN, g });
-    // the void outside: drifting debris and a big wire form
-    for (let i = 0; i < 16; i++) {
-      const a = rnd() * 6.283, r = 8 + rnd() * 6, y = 2.8 + rnd() * 4;
-      const m = [BOX, CYL, CONE, ICO][(rnd() * 4) | 0], s = 0.2 + rnd() * 0.6, sp = (rnd() - 0.5) * 0.6, r0 = [rnd() * 6, rnd() * 6, rnd() * 6];
-      objs.push({ mesh: m, col: rnd() < 0.3 ? ACC : [70, 70, 76], g: -1, float: true,
-        xf: null, anim2: (t) => { const k = kickAmt(t), rr = r + k * (5 + (i % 4) * 1.5), yy = y + k * 2.2 * Math.sin(i * 1.7), spin = k * 4;
-          return (p) => { const q = rot3([p[0] * s, p[1] * s, p[2] * s], [r0[0] + t * sp + spin, r0[1] + t * sp * 0.7 + spin, r0[2]]); const aa = a + t * 0.02; return [Math.sin(aa) * rr + q[0], yy + Math.sin(t * 0.5 + i) * 0.25 + q[1], Math.cos(aa) * rr + q[2]]; }; } });
-    }
-    objs.push({ mesh: ICO, col: ACC, g: -1, wire: true, anim2: (t) => { const k = kickAmt(t), sc = 2.4 * (1 + 0.35 * k); return (p) => { const q = rot3([p[0] * sc, p[1] * sc, p[2] * sc], [t * 0.05 + k * 2, t * 0.08 + k * 3, 0]); return [q[0], 9.5 + q[1], q[2]]; }; } });
+    // 6 TELEVISION: an old set on a low shelf, a console on the floor and a cushion to sit on
+    g = 6;
+    put(6, BOX, [0, 0.28, 4.15], [0.95, 0.28, 0.32], { col: WARM, g });
+    put(6, BOX, [-0.42, 0.28, 3.825], [0.4, 0.2, 0.01], { col: DARK, g, near: 0.45 });
+    put(6, BOX, [0.42, 0.28, 3.825], [0.4, 0.2, 0.01], { col: DARK, g, near: 0.45 });
+    put(6, BOX, [0, 1.02, 4.2], [0.6, 0.45, 0.3], { col: [74, 74, 80], g });
+    put(6, BOX, [0, 1.02, 3.89], [0.62, 0.47, 0.02], { col: [104, 104, 110], g, near: 0.3 });
+    put(6, BOX, [-0.02, 1.07, 3.865], [0.5, 0.36, 0.008], { col: [16, 20, 40], g, near: 0.4, screen: "gp" });
+    put(6, CYL, [0.44, 0.63, 3.86], [0.028, 0.012, 0.028], { col: DARK, g, near: 0.6, rot: [Math.PI / 2, 0, 0] });
+    put(6, BOX, [-0.46, 0.63, 3.86], [0.02, 0.012, 0.01], { col: [220, 60, 44], g, near: 0.6, glow: true });
+    put(6, CYL, [-0.16, 1.7, 4.2], [0.008, 0.27, 0.008], { col: FURN, g, rot: [0, 0, 0.5] });
+    put(6, CYL, [0.16, 1.7, 4.2], [0.008, 0.27, 0.008], { col: FURN, g, rot: [0, 0, -0.5] });
+    put(6, BOX, [0.4, 0.05, 3.4], [0.17, 0.05, 0.13], { col: [150, 148, 142], g });
+    put(6, BOX, [-0.08, 0.03, 3.05], [0.09, 0.025, 0.05], { col: ACC, g, rot: [0, 0.4, 0] });
+    put(6, CYL, [-0.55, 0.08, 3.05], [0.3, 0.08, 0.3], { col: [210, 60, 44], g });
     // bake static geometry
     for (const o of objs) if (o.xf && !o.anim) o.faces = facesOf(o, o.xf);
     // contact shadows: a soft footprint under everything that stands on the floor,
@@ -239,6 +246,21 @@ window.Pocket = (function () {
     return inside;
   };
 
+  // what the television shows until someone sits down: a road at dusk and the name of the game
+  function gpScreen(x, y, w, h, t) {
+    const c = ctx, B = (a, b, p, q, col) => { c.fillStyle = col; c.fillRect(x + a * w, y + b * h, p * w + 0.6, q * h + 0.6); };
+    ["#171c44", "#3b2f63", "#8d4a62", "#e08a54"].forEach((k, i) => B(0, i * 0.13, 1, 0.13, k));
+    c.fillStyle = "#ffdf9a"; c.beginPath(); c.arc(x + w * 0.3, y + h * 0.5, w * 0.06, 0, 7); c.fill();
+    B(0, 0.52, 1, 0.48, "#46552f");
+    const run = calm ? 0 : t * 1.6;
+    for (let i = 0; i < 12; i++) { const a = i / 12, b = (i + 1) / 12, wd = 0.03 + a * a * 0.62 + 0.02, z = Math.floor(1 / (a + 0.12) * 1.4 + run) % 2; const cx = 0.5 + (1 - a) * (1 - a) * 0.12;
+      B(cx - wd / 2 - wd * 0.07, 0.52 + a * 0.48, wd * 1.14, (b - a) * 0.48, z ? "#cf3b2c" : "#eee6d6"); B(cx - wd / 2, 0.52 + a * 0.48, wd, (b - a) * 0.48, "#4a4750"); if (z) B(cx - wd * 0.02, 0.52 + a * 0.48, wd * 0.04, (b - a) * 0.48, "#e8dfcc"); }
+    B(0.41, 0.78, 0.18, 0.08, "#c8372d"); B(0.44, 0.72, 0.12, 0.07, "#26304a"); B(0.42, 0.86, 0.04, 0.04, "#17151c"); B(0.54, 0.86, 0.04, 0.04, "#17151c");
+    c.textAlign = "center"; const f = Math.max(5, Math.min(h * 0.17, w * 0.115)); c.font = `${f.toFixed(0)}px Silkscreen, monospace`; c.fillStyle = "#17131f"; c.fillText("DESSAU GP", x + w / 2 + f * 0.09, y + h * 0.27 + f * 0.09); c.fillStyle = "#f2c230"; c.fillText("DESSAU GP", x + w / 2, y + h * 0.27); c.textAlign = "left";
+    c.fillStyle = "rgba(0,0,0,.26)"; for (let q = y; q < y + h; q += 3) c.fillRect(x, q, w, 1);
+    c.fillStyle = "rgba(255,255,255,.05)"; c.beginPath(); c.moveTo(x, y); c.lineTo(x + w * 0.5, y); c.lineTo(x, y + h * 0.7); c.fill();
+  }
+
   // lamp head (station 0) and the point light it casts
   const LAMP = (() => { const Dd = dir(0), Rr = rgt(0), u = -0.62, w = 4.05; return [Rr[0] * u + Dd[0] * w, 1.16, Rr[2] * u + Dd[2] * w]; })();
   function shade(o, fc, z) {
@@ -254,7 +276,6 @@ window.Pocket = (function () {
     const ab = 0.09 * Math.max(0, p[1] - 0.4) / 2;                 // accent strip bounce, stronger up high
     const br = o.g >= 0 && !o.wall ? 1 + 0.25 * lift[o.g] : 1;
     let fz = Math.min(1, Math.max(0, (z - 3.5) / 12)) * 0.55;
-    if (o.float) fz = Math.max(fz, 0.45);
     const out = [0, 0, 0];
     for (let k = 0; k < 3; k++) {
       let v = col[k] * (amb + key) * br + (col[k] * 0.9 + 46) * li * WARMLT[k] + ACC[k] * ab;
@@ -266,6 +287,13 @@ window.Pocket = (function () {
 
   // ---- the sky upstairs (../skycore.js): worked out once a second, the stars made once
   const STARS = []; { let q = 7; const r = () => ((q = (q * 9301 + 49297) % 233280) / 233280); for (let i = 0; i < 320; i++) STARS.push({ a: r() * 6.2832, y: Math.pow(r(), 1.3), m: 0.25 + r() * 0.75, f: 0.8 + r() * 1.6, p: r() * 6.3, z: r() < 0.08 ? 2.6 : r() < 0.3 ? 1.9 : 1.4, ox: 0, oy: 0, vx: 0, vy: 0 }); }
+  // the sand of the sky: long ribbons that wander round the room, one grain at a time, and a thin loose dust between them.
+  // Each ribbon is a slow wave; a grain keeps its own place across it and its own pace along it.
+  const SAND = [], phone = Math.min(innerWidth, screen.width || 9999) < 760;
+  { let q = 11; const r = () => ((q = (q * 16807) % 2147483647) / 2147483647), g = () => (r() + r() + r()) / 1.5 - 1;
+    const B = [[7.4, 1.5, 2, 0.6, 0.9], [10.8, 2.2, 1, 2.1, 1.3], [14.5, 1.8, 3, 4.4, 1], [18.5, 2.6, 2, 1.2, 1.7]];
+    for (let i = 0, n = phone ? 2200 : 5200; i < n; i++) { const loose = r() < 0.2, b = B[(r() * 4) | 0], w = g(); SAND.push({ a: r() * 6.2832, y: loose ? 4.5 + r() * 18 : b[0], w: loose ? 0 : w * w * w * b[4] * 1.5 + w * 0.3, am: loose ? 0.4 : b[1], k: loose ? 1 : b[2], p: loose ? r() * 6 : b[3], sp: 0.012 + r() * 0.022, m: 0.25 + r() * 0.75, c: r() < 0.16 ? 1 : 0, z: r() < 0.07 ? 2 : r() < 0.4 ? 1.4 : 1, ox: 0, oy: 0, vx: 0, vy: 0 }); } }
+  const DISC = Array.from({ length: 900 }, (_, i) => { const a = i * 2.39996, r = Math.sqrt((i + 0.5) / 900); return [Math.cos(a) * r, Math.sin(a) * r, ((i * 7919) % 100) / 100]; });   // the sun and the moon, a heap of grains each
   const rgbS = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   let skyK = null, skyAt = -1, skyWx = null;
   const KC = window.KSkyCore;
@@ -319,14 +347,16 @@ window.Pocket = (function () {
       c.fillStyle = gr; c.fillRect(nx - rad, nyy - rad, rad * 2, rad * 2);
     }
     // the sun and the moon: azimuth turns them round the room, their height lifts them
-    const body = (o, r, col, glowA) => { if (o.alt < -4) return null; const a = o.az * Math.PI / 180, e = Math.max(-0.02, Math.tan(Math.min(o.alt, 75) * Math.PI / 180)) * 0.3;   // heights squeezed into the band of sky over the walls
+    const body = (o, r, col, glowA, lit) => { if (o.alt < -4) return null; const a = o.az * Math.PI / 180, e = Math.max(-0.02, Math.tan(Math.min(o.alt, 75) * Math.PI / 180)) * 0.3;   // heights squeezed into the band of sky over the walls
       const v = V([Math.sin(a) * 40, 1.6 + e * 40, Math.cos(a) * 40]); if (v[2] <= NEAR) return null; const [x, y] = S(v);
       const g2 = c.createRadialGradient(x, y, 0, x, y, r * 7); g2.addColorStop(0, `rgba(${col},${glowA})`); g2.addColorStop(1, `rgba(${col},0)`);
       c.globalCompositeOperation = "screen"; c.fillStyle = g2; c.fillRect(x - r * 7, y - r * 7, r * 14, r * 14); c.globalCompositeOperation = "source-over";
-      c.fillStyle = `rgb(${col})`; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); return [x, y]; };
+      // the disc is a round heap of grains, looser at the rim; the moon leaves out the part the sun does not reach
+      c.fillStyle = `rgb(${col})`; const R2 = r * 1.5;
+      for (const [u, v2, q] of DISC) { if (lit !== undefined) { const e2 = Math.sqrt(Math.max(0, 1 - v2 * v2)), side = K.S.waxing ? u : -u; if (side < e2 * (1 - 2 * lit)) continue; } const j = 1 + (q > 0.86 ? (q - 0.86) * 2.4 : 0) + (calm ? 0 : Math.sin(t * 0.7 + q * 40) * 0.012); c.globalAlpha = 0.45 + q * 0.55; c.fillRect(x + u * R2 * j, y + v2 * R2 * j, q > 0.5 ? 1.6 : 1.1, q > 0.5 ? 1.6 : 1.1); }
+      c.globalAlpha = 1; };
     body(K.S.sun, Math.min(22, W * 0.022), K.S.sun.alt < 8 ? "255,170,110" : "255,244,220", 0.45);
-    const mp = body(K.S.moon, Math.min(15, W * 0.016), "240,238,226", 0.16 + 0.2 * K.S.lit);
-    if (mp && K.S.lit < 0.97) { const r = Math.min(15, W * 0.016), sh = (K.S.waxing ? -1 : 1) * r * 2 * K.S.lit; c.fillStyle = rgbS(P[0]); c.beginPath(); c.arc(mp[0] + sh, mp[1], r * 1.02, 0, 7); c.fill(); }   // the dark part, cut from the sky's own colour
+    body(K.S.moon, Math.min(15, W * 0.016), "240,238,226", 0.16 + 0.2 * K.S.lit, K.S.lit);
     // stars: each sits on the sky dome and carries a small offset of its own; the pointer pushes it, a spring brings it home
     const starA = K.night, dust = 1 - K.night, pr = px >= 0 ? 110 : 0, inkS = BM.light && K.night < 0.5 ? BM.ink : "240,244,255";
     for (const s of STARS) {
@@ -340,6 +370,21 @@ window.Pocket = (function () {
       if (al < 0.01) continue; const z = s.z * (1 + stir * 0.6);
       c.fillStyle = stir > 0.15 ? `rgba(${ACC},${Math.min(1, al + 0.2).toFixed(3)})` : `rgba(${inkS},${al.toFixed(3)})`; c.fillRect(x - z / 2, y - z / 2, z, z);
     }
+
+    // the ribbons of sand, painted in a few strengths so the canvas changes colour only a handful of times
+    const LV = 5, bins = Array.from({ length: LV * 2 }, () => []), inkA = BM.light && K.night < 0.5 ? 0.62 : 0.8, kick = t - kickT < 0.05 ? 1 : 0;
+    for (const s of SAND) {
+      const a = calm ? s.a : s.a + t * s.sp, y = s.y + s.w + Math.sin(a * s.k + s.p + t * 0.05) * s.am, X = Math.sin(a) * 40 - C[0], Y = 1.62 + y * 0.92 - C[1], Z = Math.cos(a) * 40 - C[2];
+      const vz = X * F[0] + Y * F[1] + Z * F[2]; if (vz <= 1) { s.ox = s.oy = s.vx = s.vy = 0; continue; }
+      const bx = W / 2 + (X * R[0] + Y * R[1] + Z * R[2]) * f / vz, by = H / 2 - (X * U[0] + Y * U[1] + Z * U[2]) * f / vz; if (bx < -30 || bx > W + 30 || by < -30 || by > H * 0.8) continue;
+      let gx = bx + s.ox, gy = by + s.oy;
+      if (!calm) {
+        if (pr) { const dx = gx - px, dy = gy - py, d2 = dx * dx + dy * dy; if (d2 < 12100 && d2 > 1) { const d = Math.sqrt(d2), k = (1 - d / 110) * 1.5 / d; s.vx += dx * k; s.vy += dy * k; } }
+        if (kick) { const dx = gx - kickX, dy = gy - kickY, d = Math.sqrt(dx * dx + dy * dy) || 1, k = 46 * Math.exp(-d / 260) * (0.4 + s.m) / d; s.vx += dx * k; s.vy += dy * k; }
+        s.vx = (s.vx - s.ox * 0.012) * 0.93; s.vy = (s.vy - s.oy * 0.012) * 0.93; s.ox += s.vx; s.oy += s.vy; gx = bx + s.ox; gy = by + s.oy; }
+      const tw = calm ? 1 : 0.75 + 0.25 * Math.sin(t * 1.3 + s.a * 50); bins[s.c * LV + Math.min(LV - 1, (s.m * tw * LV) | 0)].push(gx, gy, s.z);
+    }
+    bins.forEach((b, i) => { if (!b.length) return; const al = ((i % LV) + 1) / LV * inkA; c.fillStyle = i >= LV ? `rgba(${ACC},${al.toFixed(2)})` : `rgba(${inkS},${(al * 0.8).toFixed(2)})`; for (let j = 0; j < b.length; j += 3) c.fillRect(b[j], b[j + 1], b[j + 2], b[j + 2]); });
 
     // floor: hex slab, a soft sheen, a faint grid, contact shadows and the lamp's pool
     const floorPts = [];
@@ -402,16 +447,15 @@ window.Pocket = (function () {
     }
 
     // collect faces
-    const faces = [], groupPts = STATIONS.map(() => []), wires = [];
+    const faces = [], groupPts = STATIONS.map(() => []);
     const push = (o, list) => {
       const dy = o.g >= 0 && !o.wall && !calm ? lift[o.g] * 0.05 : 0;
       for (const fc of list) {
-        if (!o.wire) { const tc = [C[0] - fc.fc[0], C[1] - fc.fc[1], C[2] - fc.fc[2]]; if (fc.n[0] * tc[0] + fc.n[1] * tc[1] + fc.n[2] * tc[2] <= 0) continue; }
+        { const tc = [C[0] - fc.fc[0], C[1] - fc.fc[1], C[2] - fc.fc[2]]; if (fc.n[0] * tc[0] + fc.n[1] * tc[1] + fc.n[2] * tc[2] <= 0) continue; }
         const vv = clip(fc.pts.map((p) => V(dy ? [p[0], p[1] + dy, p[2]] : p)));
         if (vv.length < 3) continue;
         const sp = vv.map(S);
-        if (o.wire) { wires.push(sp); continue; }
-        let z = 0; for (const v of vv) z += v[2]; z /= vv.length;
+        let z = 0; for (const v of vv) z += v[2]; z /= vv.length; z -= o.near || 0;   // near: drawn over the thing it is mounted on, from any side
         faces.push({ sp, z, o, fc, full: vv.length === fc.pts.length && vv.every((v, i) => v[2] !== NEAR) });
         if (o.g >= 0) for (const p of sp) groupPts[o.g].push(p);
       }
@@ -421,20 +465,17 @@ window.Pocket = (function () {
       else if (o.anim) { const d = o.anim(t); push(o, facesOf(o, (p) => { const w = o.xf(p); const a = o.g * STEP, Dd = dir(a), Rr = rgt(a); return [w[0] + Rr[0] * d[0] + Dd[0] * d[2], w[1] + d[1], w[2] + Rr[2] * d[0] + Dd[2] * d[2]]; })); }
       else push(o, o.dyn || o.faces);
     }
-    // the wire form in the sky
-    c.strokeStyle = `rgba(${ACC},.35)`; c.lineWidth = 1;
-    for (const w of wires) { c.beginPath(); w.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.stroke(); }
-
     faces.sort((a, b) => b.z - a.z);
     for (const F2 of faces) {
       const { sp, o, fc } = F2;
       c.beginPath(); sp.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath();
       c.fillStyle = `rgb(${shade(o, fc, F2.z)})`; c.fill();
-      const accentObj = o.glow || (o.col === ACC && !o.float);
+      const accentObj = o.glow || o.col === ACC;
       if (accentObj) { c.shadowColor = `rgba(${ACC},${o.glow ? 1 : 0.8})`; c.shadowBlur = o.glow ? 16 : 9; c.fill(); c.shadowBlur = 0; }
       if (o.screen && fc.front) {
         c.save(); c.clip();
         const xs = sp.map((p) => p[0]), ys = sp.map((p) => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0;
+        if (o.screen === "gp") { gpScreen(x0, y0, w, h, t); c.restore(); continue; }
         c.fillStyle = "#0b120a"; c.fillRect(x0, y0, w, h);
         const sg = c.createRadialGradient(x0 + w / 2, y0 + h / 2, 0, x0 + w / 2, y0 + h / 2, w * 0.7);
         sg.addColorStop(0, `rgba(${ACC},.16)`); sg.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = sg; c.fillRect(x0, y0, w, h);
@@ -464,7 +505,7 @@ window.Pocket = (function () {
           c.restore();
         }
       }
-      if (!o.glow && !o.float) {
+      if (!o.glow) {
         c.strokeStyle = "rgba(0,0,0,.34)"; c.lineWidth = 0.7; c.stroke();
         // bevel: a faint light edge on faces that look up
         if (fc.n[1] > 0.6 && !o.wall) { c.strokeStyle = `rgba(255,244,226,${(0.07 + 0.07 * lampK).toFixed(3)})`; c.lineWidth = 0.9; c.stroke(); }
@@ -605,9 +646,9 @@ window.Pocket = (function () {
         PK.zoom();
         setTimeout(() => { if (PK.onPick) PK.onPick(h); }, calm ? 0 : 240);
       } else {
-        // nothing there: the void answers by scattering its debris
+        // nothing there: the sky answers, its sand blown away from the finger
         rings.push({ x, y, t: performance.now() });
-        if (!calm) kickT = (performance.now() - t0) / 1000;
+        if (!calm) { kickT = (performance.now() - t0) / 1000; kickX = x; kickY = y; }
       }
     });
   };

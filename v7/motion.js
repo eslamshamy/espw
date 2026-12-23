@@ -38,25 +38,40 @@ const swap = (change, pics) => { if (CALM || !D.startViewTransition || D.hidden)
   const t = D.startViewTransition(() => { clear(); change(true); if (pics) name(pics); });
   t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (me !== turn) return; clear(); D.documentElement.classList.remove('vtm'); }); };
 
-/* slide(change, dir): the pages of the site lie side by side in the order of the header; moving between them slides that way, and only the
-   header, the cursor and the guide stay put. Inside the home page it is called by go(); between documents the two events below do it. */
-const R = D.documentElement, AR = R.lang === 'ar'; let trip = 0, cut = null, lost = false;
-const slide = (change, dir) => { if (CALM || !dir || !D.startViewTransition || D.hidden || D.body.classList.contains('sb-open')) { change(); return; }
-  const me = ++trip; R.style.setProperty('--sd', dir * (AR ? -1 : 1)); R.classList.add('vtk', 'vts', 'vtp');
-  const t = cut = D.startViewTransition(change); t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (me === trip) R.classList.remove('vtk', 'vts', 'vtp'); }); };
+/* slide(change, dir): the pages of the site lie side by side in the order of the header, and moving between them flows that way. The sheet
+   stays where it is; the pieces on it (heading, filters, pictures, letter...) stream off one after another and the next page's stream in
+   behind them, all covering the same distance, so it reads as one long swipe. The header, the cursor and the guide stay put. Inside the
+   home page it is called by go(); between documents the two events below do it. held: a piece the caller moves itself (the photo). */
+const R = D.documentElement, AR = R.lang === 'ar'; let trip = 0, cut = null, lost = false, parts = [];
+const FLOWS = window.CSS && CSS.supports('view-transition-class', 'a');
+const PIECES = '.dotcv, .hero-tx, .wbody .head, #cats, #ring, #track > li, #wlist, .archv, .ctl, #v-about .gc, #v-about > :not(.idc), #bStage > *, .kw, .contact .c-head, .contact form, .contact .c-side, .c-foot, .bkf, .dotfly, .arc-hd h1, .arc-dots, .arc-f, .arc-g > li, .wall, .wall-cap';
+const loose = () => { parts.forEach((el) => { el.style.viewTransitionName = ''; el.style.viewTransitionClass = ''; }); parts = []; };
+const flow = (side, dir, held) => { loose(); const seen = [];
+  D.querySelectorAll(PIECES).forEach((el) => { if (held && el.matches(held)) return; const r = el.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.bottom < 1 || r.top > innerHeight - 1 || r.right < 0 || r.left > innerWidth || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    seen.push([el, Math.round(Math.max(0, r.top) / 60) * 1e4 + (dir > 0 ? r.left : innerWidth - r.right)]); });
+  seen.sort((a, b) => a[1] - b[1]).slice(0, 18).forEach(([el], n) => { el.style.viewTransitionName = 'kf' + side + n; el.style.viewTransitionClass = el.matches('.c-foot') ? 'kff' : 'kf' + side + ' kd' + (el.matches('.bkf') ? 0 : Math.min(n, 7)); parts.push(el);
+    /* the cards and the booklets hang over the edge of the screen, so they go that much further, or their corners would be there too early and too late */
+    const w = el.matches('.ring') ? 'kwr' : el.matches('.bkf') ? 'kwb' : ''; if (w) { let o = 0; el.querySelectorAll('.ring-cam a, .bkf-b').forEach((c) => { const r = c.getBoundingClientRect(); if (getComputedStyle(c).visibility !== 'hidden') o = Math.max(o, -r.left, r.right - innerWidth); });
+      el.style.viewTransitionClass += ' ' + w; R.style.setProperty('--' + w, Math.round(Math.min(o, innerWidth * 1.5) + 50) + 'px'); } }); };
+const slide = (change, dir, held) => { if (CALM || !dir || !D.startViewTransition || D.hidden || D.body.classList.contains('sb-open')) { change(); return; }
+  const me = ++trip, sd = dir * (AR ? -1 : 1); R.style.setProperty('--sd', sd); R.classList.add('vtk', 'vts', 'vtp'); R.classList.toggle('vtf', FLOWS); R.classList.toggle('vth', !!held); if (FLOWS) { R.classList.add('flowed'); flow('o', sd); }
+  const t = cut = D.startViewTransition(() => { loose(); change(); if (FLOWS && me === trip) flow('n', sd, held); });
+  t.ready.catch(() => {}); t.finished.catch(() => {}).finally(() => { if (me === trip) { loose(); R.classList.remove('vtk', 'vts', 'vtp', 'vtf', 'vth'); } }); };
 /* a press while the pages are still sliding is not lost: the slide jumps to its end and the press lands on what is under it */
 D.addEventListener('pointerdown', (e) => { lost = false; if (!cut || !R.classList.contains('vtp') || e.target !== R) return; lost = true; cut.skipTransition(); }, true);
 D.addEventListener('click', (e) => { if (!lost || e.target !== R) return; lost = false; const el = D.elementFromPoint(e.clientX, e.clientY), b = el && el.closest('a, button'); if (b) b.click(); }, true);
 /* where a page lies: about, work, blog, archive; a project page is not in the row, its cover grows out of its card instead */
-const spot = () => { const p = location.pathname; if (/\/work(\.html)?$/.test(p)) return 3; if (/\/(index\.html)?$/.test(p) && D.getElementById('views')) return ({ about: 0, blog: 2 })[(D.body && D.body.dataset.v) || location.hash.slice(1).split('/')[0]] ?? 1; return -1; };
+const spot = (u) => { const p = u ? u.pathname : location.pathname, h = (u || location).hash.slice(1).split('/')[0]; if (/\/(basement|void)\//.test(p)) return -1; if (/\/work(\.html)?$/.test(p)) return 3; if (/\/(index\.html)?$/.test(p) && (u || D.getElementById('views'))) return ({ about: 0, blog: 2 })[(!u && D.body && D.body.dataset.v) || h] ?? 1; return -1; };
 const put = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }, get = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
-addEventListener('pageswap', (e) => { put('k-spot', JSON.stringify([spot(), AR, Date.now()])); if (e.viewTransition && !CALM) R.classList.add('vtk'); });
+addEventListener('pageswap', (e) => { put('k-spot', JSON.stringify([spot(), AR, Date.now()])); if (!e.viewTransition || CALM) return; R.classList.add('vtk');
+  const a = spot(), u = e.activation && e.activation.entry && e.activation.entry.url, b = u ? spot(new URL(u)) : -1; if (FLOWS && a >= 0 && b >= 0 && a !== b) flow('o', Math.sign(b - a) * (AR ? -1 : 1)); });
 addEventListener('pagereveal', (e) => { let f = null; try { f = JSON.parse(get('k-spot')); } catch (er) {} try { sessionStorage.removeItem('k-spot'); } catch (er) {}
-  R.classList.remove('vtk', 'vts', 'vtp'); if (!f || Date.now() - f[2] > 8000 || f[1] !== AR) return;
+  loose(); R.classList.remove('vtk', 'vts', 'vtp', 'vtf', 'vth'); if (!f || Date.now() - f[2] > 8000 || f[1] !== AR) return;
   const a = f[0], b = spot(), dir = a >= 0 && b >= 0 ? Math.sign(b - a) : 0;
   if (window.KS) { if (dir) KS.play('nav', dir); else if (a >= 0 && b < 0) KS.play('open'); else if (b >= 0 && a < 0) KS.play('close'); }
-  if (!e.viewTransition || CALM) return; R.classList.add('vtk'); if (dir) { R.style.setProperty('--sd', dir * (AR ? -1 : 1)); R.classList.add('vts'); }
-  e.viewTransition.finished.catch(() => {}).finally(() => R.classList.remove('vtk', 'vts')); });
+  if (!e.viewTransition || CALM) return; R.classList.add('vtk'); if (dir) { R.style.setProperty('--sd', dir * (AR ? -1 : 1)); R.classList.add('vts'); if (FLOWS) { R.classList.add('vtf', 'flowed'); flow('n', dir * (AR ? -1 : 1)); } }
+  e.viewTransition.finished.catch(() => {}).finally(() => { loose(); R.classList.remove('vtk', 'vts', 'vtf'); }); });
 
 window.KM = { see, rise, lines, swap, slide, calm: CALM };
 })();

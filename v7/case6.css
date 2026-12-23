@@ -3,13 +3,14 @@
    that open full size, and "back to top" once you are reading. Same tokens as the home page (home5.css). */
 :root { --bg: #0c0d0f; --win: #101113; --s1: #18191c; --s2: #212226; --fg: #f2f0eb; --mute: #a7a49d; --dim: #908d86; --line: rgba(255, 255, 255, .09);
   --card: #efeeea; --pad: clamp(18px, 5.4vw, 78px);
-  --sans: 'Readex Pro', system-ui, sans-serif; --mono: 'Readex Pro', system-ui, sans-serif; --display: Archivo, 'Readex Pro', system-ui, sans-serif; color-scheme: dark;
-  --rs: 1; --pill: 999px; --acc: #1034a6; }
+  --sans: 'Readex Pro', system-ui, sans-serif; --mono: 'Readex Pro', system-ui, sans-serif; --display: 'Milan Display', 'Readex Pro', system-ui, sans-serif; --dw: 400; color-scheme: dark;
+  --rs: 1; --pill: 999px; --acc: #6a6a6e; }   /* no tint, no colour: a grey that carries white text; a tint replaces it */
 :root[data-style=square] { --rs: .28; --pill: 7px; }
 :root[data-style=glass] { --rs: 1.75; }
 :root[data-tint] { --acc: var(--tint); }
+:root[data-theme=light]:not([data-tint]) { --acc: #4b4b4e; }
 :root[data-theme=light] { --bg: #e7e4dd; --win: #f5f3ef; --s1: #ece9e3; --s2: #e2ded6; --fg: #141416; --mute: #55524c; --dim: #5e5b55; --line: rgba(0, 0, 0, .09); --card: #e4e4e2; color-scheme: light; }
-[lang=ar] { --sans: 'Readex Pro', sans-serif; --display: 'Readex Pro', sans-serif; }
+[lang=ar] { --sans: 'Readex Pro', sans-serif; --display: 'Milan Display', 'Readex Pro', sans-serif; --dw: 400; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; overflow-x: clip; scroll-behavior: smooth; }
@@ -171,7 +172,7 @@ blockquote cite { display: block; margin-top: 10px; font: 400 .75rem/1.5 var(--m
 
 /* ---------- interface preferences: the home page's panel (home5.css), same look ---------- */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.pref { position: fixed; z-index: 90; top: 62px; right: clamp(14px, 1.8vw, 26px); width: 276px; padding: 14px; border-radius: calc(16px * var(--rs)); background: color-mix(in srgb, var(--s1) 94%, transparent);
+.pref { position: fixed; z-index: 2147480000; /* in front of everything but the cursor */ top: 62px; right: clamp(14px, 1.8vw, 26px); width: 276px; padding: 14px; border-radius: calc(16px * var(--rs)); background: color-mix(in srgb, var(--s1) 94%, transparent);
   backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 0 0 1px var(--line), 0 24px 60px -20px rgba(0, 0, 0, .6); animation: pin .35s var(--e); }
 [dir=rtl] .pref { right: auto; left: clamp(14px, 1.8vw, 26px); }
 @keyframes pin { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
@@ -199,12 +200,13 @@ kbd { display: inline-block; min-width: 22px; padding: 3px 6px; border-radius: c
 @media (prefers-reduced-motion: reduce) { .pref { animation: none; } }
 
 /* ---------- Glass (as on the home page): frosted surfaces with a lit top edge, soft colour drifting behind ---------- */
+:root[data-style=glass]:not([data-tint]) { --g2: #8c8c90; --g3: #a4a4a8; }
 :root[data-style=glass] { --glass: rgba(18, 18, 22, .55); --glass-on: rgba(255, 255, 255, .17); --glass-line: rgba(255, 255, 255, .16); --glass-hi: rgba(255, 255, 255, .28); --glass-sh: 0 10px 34px -14px rgba(0, 0, 0, .6); }
 :root[data-style=glass][data-theme=light] { --glass: rgba(255, 255, 255, .3); --glass-on: rgba(255, 255, 255, .66); --glass-line: rgba(255, 255, 255, .7); --glass-hi: rgba(255, 255, 255, 1);
   /* light glass needs its edge drawn on a pale page: a hairline, a soft shade along the bottom and a cool drop shadow, so it reads as see-through glass like the dark one */
   --glass-sh: 0 0 0 .5px rgba(20, 20, 40, .1), inset 0 -1px 1px rgba(20, 20, 40, .06), 0 10px 28px -12px rgba(30, 30, 70, .28); }
 :root[data-style=glass] body::after { content: ''; position: fixed; inset: -10%; z-index: -1; pointer-events: none; filter: blur(60px); opacity: .5;
-  background: radial-gradient(32vw 32vw at 18% 22%, color-mix(in srgb, var(--acc) 55%, transparent), transparent 70%), radial-gradient(28vw 28vw at 82% 68%, color-mix(in srgb, #2fb9a8 40%, transparent), transparent 70%), radial-gradient(22vw 22vw at 60% 10%, color-mix(in srgb, #8b6cf6 30%, transparent), transparent 70%);
+  background: radial-gradient(32vw 32vw at 18% 22%, color-mix(in srgb, var(--acc) 55%, transparent), transparent 70%), radial-gradient(28vw 28vw at 82% 68%, color-mix(in srgb, var(--g2, #2fb9a8) 40%, transparent), transparent 70%), radial-gradient(22vw 22vw at 60% 10%, color-mix(in srgb, var(--g3, #8b6cf6) 30%, transparent), transparent 70%);
   }
 :root[data-style=glass][data-theme=light] body::after { opacity: .6; }
 @keyframes gdrift { to { transform: translate3d(4%, -3%, 0) rotate(8deg); } }
@@ -268,9 +270,9 @@ kbd { display: inline-block; min-width: 22px; padding: 3px 6px; border-radius: c
 /* v7: the contents links get a taller hit area (24px or more) without moving the text */
 .ix nav a { padding-block: 3px; }
 
-/* type: Archivo for the big lines, Readex Pro for the rest, in English and Arabic */
-h1, h2 { font-family: var(--display); font-weight: 600; letter-spacing: -.025em; }
-[lang=ar] h1, [lang=ar] h2 { font-weight: 600; letter-spacing: 0; }
+/* type: Milan Display for the big lines, Readex Pro for the rest, in English and Arabic */
+h1, h2 { font-family: var(--display); font-weight: var(--dw); letter-spacing: -.01em; }
+[lang=ar] h1, [lang=ar] h2 { letter-spacing: 0; } [lang=ar] .hd h1 { line-height: 1.35; font-size: clamp(1.875rem, 3.2vw, 2.5rem); } [lang=ar] .hd .yr { margin: 0; margin-inline-start: 0; } [lang=ar] .hd h1::after { content: '\00a0\00a0'; font-size: .5em; }
 
 /* ---- grain: a fine film grain over the whole page, above the content, never takes a click ---- */
 :root { --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.7 -.6'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); --grain-o: .07; }

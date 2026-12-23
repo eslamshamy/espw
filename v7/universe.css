@@ -1,0 +1,20 @@
+/* the universe picker (universe.js): a small solar system under the greeting; its buttons ride on the planets */
+.uv { position: relative; margin-top: 14px; padding-top: var(--uh, 112px); pointer-events: auto; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; animation: vin .9s .28s var(--e) backwards; transition: opacity var(--t2), visibility var(--t2); }
+.uv.grab, .uv.grab button { cursor: grabbing; }
+.uv canvas { position: absolute; top: 0; left: 0; pointer-events: none; }
+.uv button { position: absolute; top: 0; left: 0; border-radius: 50%; color: var(--mute); will-change: transform; }
+.uv button span { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-size: .75rem; line-height: 1; white-space: nowrap; opacity: 0; transition: color var(--t1); }
+.uv button:is(:hover, :focus-visible) span { color: var(--fg); }
+.uv [data-uv=all] span { left: calc(50% + 13px); top: 50%; transform: translateY(-50%); } [dir=rtl] .uv [data-uv=all] span { left: auto; right: calc(50% + 13px); }
+.hero-tx .uv-l { margin: 6px auto 0; font-size: .8125rem; line-height: 1.3; color: var(--mute); animation: none; pointer-events: none; }
+.uv-l b { display: inline-block; font-weight: 500; color: var(--uc, var(--fg)); }
+body:is(.mazing, .stacking, .smashing) .uv { opacity: 0; visibility: hidden; }
+body.playing .uv { pointer-events: none; }   /* in the brick game the planets are bricks (home5.js) */
+.pseg.uv-p button { padding: 0 4px; font-size: .75rem; }
+.uv ~ .go { margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { .uv { animation: none; cursor: default; } }
+body:not(.playing) .hero-tx p .sub-l:first-child { display: grid; align-content: center; min-height: 3.1em; text-wrap: balance; }   /* a one-line sentence takes the room of two, so the name keeps its place when the universe changes */
+@media (max-width: 760px) { .hero-tx { padding-bottom: 20svh; } }   /* on a phone the taller picker would push the name up under the bar */
+/* short windows: the greeting is centred between the bar and the cards, so the name never slides under the bar */
+@media (max-height: 800px) { .hero-tx { padding-top: 56px; padding-bottom: 16svh; } }
+@media (max-height: 700px) { .hero-tx { padding-top: 62px; padding-bottom: 11svh; } }

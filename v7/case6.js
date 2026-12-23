@@ -39,36 +39,33 @@ let twin = (AR ? '' : 'ar/') + 'work/';   /* this project's page in the other la
 const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
 const MQ = matchMedia('(prefers-color-scheme: light)'), isLight = () => (PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light');
-const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]');
-let caseAcc = '';
-const accent = () => { if (PREF.tint || !caseAcc) root.style.removeProperty('--acc'); else root.style.setProperty('--acc', caseAcc); };   /* a chosen tint wins over the project's own colour */
+const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]'); document.body.append(pref);   /* out of the page's own layer: nothing can lie over the settings */
 const applyPref = (save) => {
   if (isLight()) root.dataset.theme = 'light'; else delete root.dataset.theme;
   if (tcm) tcm.content = isLight() ? '#ffffff' : '#000';
   if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
-  if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
-  accent();
-  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
+  if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = PREF.tint === '#1034a6' ? 'base' : ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
+  $$('[data-k]', pref).forEach((g) => $$('[data-v]:not([role=switch])', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
   const own = PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint); $('#tintPick').parentElement.toggleAttribute('aria-pressed', !!own); if (own) $('#tintPick').parentElement.setAttribute('aria-pressed', 'true');
-  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint || 'none'); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
 MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k;
   PREF[k] = b.dataset.v; applyPref(true); });
 $('#tintPick').addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(true); });
 /* language, in the panel too: this project's page in the other language, like the language button in the bar */
-$$('[data-lang]', pref).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.lang === 'ar') === AR));
+$$('[data-lang]', pref).forEach((b) => { b.dataset.lang = AR ? 'en' : 'ar'; b.setAttribute('aria-label', AR ? 'اللغة: العربية. التبديل إلى الإنجليزية' : 'Language: English. Switch to Arabic');
   b.addEventListener('click', () => { if ((b.dataset.lang === 'ar') === AR) return; try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {} location.href = twin; }); });
 const prefOpen = (o) => { pref.hidden = !o; prefBtn.setAttribute('aria-expanded', String(o)); if (o) { const f = $('[aria-pressed=true]', pref); (f || $('button', pref)).focus(); } else if (pref.contains(D.activeElement)) prefBtn.focus(); };
 prefBtn.addEventListener('click', (e) => { e.stopPropagation(); prefOpen(pref.hidden); });
 D.addEventListener('click', (e) => { if (!pref.hidden && !pref.contains(e.target) && !prefBtn.contains(e.target)) prefOpen(false); });
 addEventListener('keydown', (e) => { if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey || !$('#lb').hidden) return;
   if (e.key === ',') { e.preventDefault(); prefOpen(pref.hidden); } if (e.key === 'Escape' && !pref.hidden) prefOpen(false); });
-applyPref(false);
+applyPref(false); D.addEventListener('kuni', () => { PREF.tint = KU.tint(); applyPref(false); });
 
 /* ---------- the projects: every project with a case study, in the projects list's order ---------- */
 const DATA = window.CASES_DATA || { cases: {} }, cache = Object.assign({}, DATA.cases);
 const cur0 = ($('meta[name=case-id]') || {}).content || new URLSearchParams(location.search).get('id') || Object.keys(cache)[0];
-const PJ = ALL_PROJECTS.filter((p) => p.caseId);
+const PJ = uniSort(ALL_PROJECTS.filter((p) => p.caseId), KU.get());
 const ids = PJ.map((p) => p.caseId); if (!ids.includes(cur0)) { ids.push(cur0); PJ.push({ caseId: cur0, cats: [], img: null, en: {}, ar: {} }); }
 const X = (p) => (AR ? p.ar : p.en) || p.en || {};
 const yearOf = (p, c) => { const m = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?/); if (m) return m[0];
@@ -111,7 +108,7 @@ const ensurePlay = () => playP || (playP = new Promise((res, rej) => { if (windo
   const s = D.createElement('script'); s.src = 'play/play.js?v=1'; s.onload = () => res(); s.onerror = () => { playP = null; rej(); }; D.head.append(s); }));
 const render = (id) => {
   const c = cache[id], p = PJ[ids.indexOf(id)]; if (!c) return;
-  caseAcc = c.acc || ''; accent(); if (window.KPlay) KPlay.destroy(); shownId = id;
+  if (window.KPlay) KPlay.destroy(); shownId = id;
   const B = c.blocks || [], hero = B.find((b) => b.type === 'hero') || {}, yr = yearOf(p, c), nm = titleOf(p, c);
   gal = []; const toc = [['ov', w('overview')]]; let n = 0, h = '';
   /* pictures: in the story, one column of frames; the gallery, the Work grid's masonry (its columns, corners, zoom and caption pill) */

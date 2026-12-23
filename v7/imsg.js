@@ -13,7 +13,7 @@ const EMAIL = ['info', 'eslamshamy.com'].join('@'), LINKEDIN = 'https://linkedin
 const W = {
   h: ['Contact me', 'تواصل معي'], me: ['Eslam', 'إسلام'], ph: ['Chat', 'دردشة'], dl: ['Delivered', 'تم التسليم'],
   hello: ['want to work together? just want to chat? send me a text here :)', 'تريد أن نعمل معًا؟ أو فقط أن نتحدث؟ أرسل لي رسالة هنا :)'],
-  you: ['sounds good 🙏', 'تمام 🙏'],
+  you: ['sounds good 👍', 'تمام 👍'],
   q: [
     [['what’s your name?'], ['ما اسمك؟']],
     [['nice to meet you 👋', 'so what did you want to talk about?'], ['تشرفت بمعرفتك 👋', 'إذن، عمّ تريد أن نتحدث؟']],

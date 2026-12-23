@@ -13,7 +13,7 @@ html.kc-on, html.kc-on * { cursor: none !important; }
 #kc, #kc-xy, #kc-xh i { position: fixed; top: 0; left: 0; pointer-events: none; }
 #kc { z-index: 2147483000; opacity: 0; transition: opacity .3s; --kc: #fff; --kt: #141414; }   /* plain white on the dark sheet, near-black on the light one; only a picked tint colours it */
 :root[data-theme=light] #kc { --kc: #141414; --kt: #fff; }
-:root[data-tint] #kc { --kc: var(--tint); --kt: #fff; }
+:root[data-tint]:not([data-tint=base]) #kc { --kc: var(--tint); --kt: #fff; }
 #kc.on { opacity: 1; }
 html.kc-on .curb { display: none !important; }   /* one cursor: the card's own Open disc (home5.js) steps aside */
 #kc span { position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--kc); color: var(--kt);
@@ -50,10 +50,11 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
 
   /* what a thing under the pointer asks for: a label (open, drag, down...), a ring (any other control), or nothing */
   const tagOf = (t) => {
+    if (document.body.classList.contains('smashing')) return '';   /* the destroy game: only something to aim with */
     const own = t.closest('[data-cursor]'); if (own) return own.dataset.cursor;
     if (t.closest('#hatch')) return T.down;
     const a = t.closest('a[href]'); if (a && /(^|\/)work\/[^/]+\/?$/.test(a.getAttribute('href') || '') && a.querySelector('img, canvas, .im')) return T.open;
-    if (t.closest('canvas#pk, canvas#pg, #ringCam, .deck')) return T.drag;
+    if (t.closest('canvas#pk, canvas#pg, #ringCam, .deck, .wall')) return T.drag;
     if (t.closest('canvas#arc')) return T.play;
     if (a && /^mailto:/.test(a.getAttribute('href'))) return T.write;
     return '';

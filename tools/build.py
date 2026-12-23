@@ -278,8 +278,8 @@ def ar_twin(src, path, title, desc):
 A = I18N['ar']
 ar_twin('index.html', '', '' + TITLE_AR, re.sub('<[^>]+>', '', A['tagline']))
 ar_twin('about.html', 'about.html', 'نبذة - ' + TITLE_AR, 'إسلام الشامي: معماري ومصمم وباحث. الخبرة والأبحاث والمحاضرات.')
-ar_twin('work.html', 'work.html', 'الأعمال - ' + TITLE_AR, 'كل مشاريع إسلام الشامي: عمارة، تصميم جرافيكي، وسائط متعددة، أعمال تركيبية وأبحاث.')
-ar_twin('void.html', 'void.html', 'الفراغ - ' + TITLE_AR, 'تجوّل في قصة إسلام الشامي داخل فراغ من النقاط: مكان لكل فصل.')
+ar_twin('work.html', 'work.html', 'الأعمال - ' + TITLE_AR, 'كل مشاريع إسلام الشامي: عمارة، هوية بصرية، وسائط متعددة، أعمال تركيبية وأبحاث.')
+ar_twin('void.html', 'void.html', 'الفراغ - ' + TITLE_AR, 'تجوّل في قصة إسلام الشامي داخل فراغ من الرمال: مكان لكل فصل.')
 
 # ---------------- 5. small copies of large photos (phones load these), and the packed phone model
 if Image:
@@ -392,7 +392,10 @@ def esbuild(path, loader):
 for f in [f for f in os.listdir('.') if f.endswith('.js') and f != 'config.js']: esbuild(f, 'js')
 for f in os.listdir('cases'): esbuild('cases/' + f, 'js')
 for f in ('style.css', 'fonts.css', 'post.css'): esbuild(f, 'css')
-def fhash(p): return hashlib.md5(open(p, 'rb').read()).hexdigest()[:8]
+def fhash(p):
+    d = open(p, 'rb').read()
+    if os.path.basename(p) == 'void.js': d += open(os.path.join(os.path.dirname(p), 'void-geo.js'), 'rb').read()   # it starts void-geo.js with its own version number
+    return hashlib.md5(d).hexdigest()[:8]
 all_html = [os.path.normpath(os.path.join(dp, f)) for dp, dn, fn in os.walk('.') for f in fn if f.endswith('.html')]
 NO_ANALYTICS = {'404.html'}
 for hp in all_html:

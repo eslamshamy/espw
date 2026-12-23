@@ -7,7 +7,7 @@ const D = document, root = D.documentElement, $ = (s, r = D) => r.querySelector(
 const AR = !!$('meta[name=page-lang]') || root.lang === 'ar', I = AR ? 1 : 0, pre = AR ? 'ar/' : '';
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EMAIL = ['info', 'eslamshamy.com'].join('@');
-const UI = { close: ['Back to the full site', 'العودة إلى الموقع كاملاً'], name: ['Eslam ElShamy', 'إسلام الشامي'], cv: ['Download CV', 'حمّل السيرة الذاتية'], li: ['LinkedIn', 'لينكدإن'], link: ['Copy link to this view', 'انسخ رابط هذا العرض'],
+const UI = { close: ['Back to the full site', 'العودة إلى الموقع كاملاً'], name: ['Eslam ElShamy', 'إسلام الشامي'], cv: ['CV', 'السيرة الذاتية'], li: ['LinkedIn', 'لينكدإن'], link: ['Copy link to this view', 'انسخ رابط هذا العرض'],
   copied: ['Link copied', 'نُسخ الرابط'], short: ['Your shortlist', 'قائمتك المختارة'], time: ['About a minute to read', 'نحو دقيقة للقراءة'] };
 const BRIEF = {
   close: ['Back to the full site', 'العودة إلى الموقع كاملاً'],

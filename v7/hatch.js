@@ -30,9 +30,9 @@
     const href = h.href + (D.documentElement.lang === 'ar' && !/[?]l=ar/.test(h.href) ? '?l=ar' : ''); if (REDUCE) { location.href = href; return; }
     if (h.classList.contains('open')) return;
     const r = (D.getElementById('bDoor') || h).getBoundingClientRect(), x = r.left + r.width / 2 + 'px', y = r.top + r.height / 2 + 'px';
-    /* the light at the bottom takes the settings: the tint picked upstairs (Egyptian blue when none) and the sheet, dark or light */
+    /* the light at the bottom takes the settings: the tint picked upstairs (grey when none) and the sheet, dark or light */
     const LIGHT = D.documentElement.dataset.theme === 'light', hx = getComputedStyle(D.documentElement).getPropertyValue('--acc').trim();
-    const AC = /^#[0-9a-f]{6}$/i.test(hx) ? [1, 3, 5].map((i) => parseInt(hx.substr(i, 2), 16)) : [16, 52, 166];
+    const AC = /^#[0-9a-f]{6}$/i.test(hx) ? [1, 3, 5].map((i) => parseInt(hx.substr(i, 2), 16)) : [106, 106, 110];
     const mix = (c, t, k) => c.map((x, i) => Math.round(x + (t[i] - x) * k));
     const lm = (c) => { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }, LU = .2126 * lm(AC[0]) + .7152 * lm(AC[1]) + .0722 * lm(AC[2]);
     const GL = !LIGHT && LU < .12 ? mix(AC, [255, 255, 255], .32) : LIGHT && LU > .6 ? mix(AC, [0, 0, 0], .3) : AC, BG = LIGHT ? [246, 246, 244] : [5, 4, 5];

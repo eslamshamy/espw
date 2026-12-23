@@ -31,15 +31,13 @@ const I18N = {
     marquee: ['Product design', 'UX research', 'Design systems', 'Prototyping in code', 'Human-AI co-design'],
     workK: 'Featured', workH: '<em>Work</em>', workHint: 'Scroll, drag or use ← →',
     cFor: 'Context', cYear: 'Year', cSheet: 'Country', curOpen: 'Open', curCopy: 'Copy', curDrag: 'Drag',
-    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
-    /* PLACEHOLDERS: replace with real quotes before publishing (the build lists them as content problems until then). [quote, name, role and company] */
+    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vPick: 'Choose a voice', vSand: 'Every voice leaves its own figure in the sand, worked out from the words. Tap the sand for the next one.', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
+    /* from the recommendations on linkedin.com/in/eslamshamy: shortened, every word theirs. [quote, name, title] */
     voices: [
-      ['Placeholder quote. Replace with what a client or colleague said about working with you, in one or two sentences.', 'Placeholder name', 'Role, Company'],
-      ['Placeholder quote. A second voice, ideally from a different kind of project: architecture, design or research.', 'Placeholder name', 'Role, Company'],
-      ['Placeholder quote. Short ones read best on a note, around 20 to 35 words.', 'Placeholder name', 'Role, Company'],
-      ['Placeholder quote. A professor, supervisor or teammate works well here.', 'Placeholder name', 'Role, Company'],
+      ['He showed an outstanding eye for design right from the start… He always delivered on time.', 'Stefan Hassels', 'Chief Product Officer'],
+      ['What impressed me the most is how fast he works without sacrificing design quality.', 'Ksenia Gecse', 'UI/UX Manager'],
     ],
-    aboutH: 'About', abIndex: '(Profile)', abCV: 'Download CV', abMore: 'Experience, research and talks', tipAbout: 'Double click: the about page',
+    aboutH: 'About', abIndex: '(Profile)', abCV: 'CV', abMore: 'Experience, research and talks', tipAbout: 'Double click: the about page',
     story: ['I\u2019m an interdisciplinary designer and researcher.', 'I studied for my Master\u2019s at Anhalt University.', 'Over five years of design practice, including Zaha Hadid Architects and the Materiability Research Group.',
       'I blend computational tools, mixed media and participatory workflows.', 'Today I co-found LOCAI, the Lab for Creative/Critical AI, and connect design research with real-world application.'],
     philMore: 'How does it look in practice?', philStory: 'A story from practice:', philOpen: 'Open the case study', wsCta: 'Discuss a project', philSub: 'The principles I work by', philTab: 'Principle', philK: ['Collaboration', 'Research', 'Making', 'Tools', 'Clarity'], philH: 'My philosophy', philPrac: 'In practice', wsH: 'Stages of work', wsIntro: 'The work is split into stages, and each one is shared and agreed before the next. No chaos, no surprises.', wsHint: 'Hover a stage to read more',
@@ -106,12 +104,10 @@ const I18N = {
     marquee: ['تصميم المنتجات', 'أبحاث تجربة المستخدم', 'أنظمة التصميم', 'النماذج الأولية بالكود', 'التصميم التشاركي مع الذكاء الاصطناعي'],
     workK: 'مميّز', workH: '<em>أعمال</em>', workHint: 'مرّر أو اسحب أو استخدم ← →',
     cFor: 'السياق', cYear: 'السنة', cSheet: 'البلد', curOpen: 'افتح', curCopy: 'انسخ', curDrag: 'اسحب',
-    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
+    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vPick: 'اختر صوتًا', vSand: 'كل صوت يترك شكله الخاص في الرمل، محسوبًا من كلماته. المس الرمل للصوت التالي.', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
     voices: [
-      ['اقتباس مؤقت. ضع هنا ما قاله عميل أو زميل عن العمل معك، في جملة أو جملتين.', 'اسم مؤقت', 'المنصب، الجهة'],
-      ['اقتباس مؤقت. صوت ثانٍ، ويفضل من نوع مختلف من المشاريع: عمارة أو تصميم أو بحث.', 'اسم مؤقت', 'المنصب، الجهة'],
-      ['اقتباس مؤقت. الاقتباسات القصيرة أوضح على الورقة، من 20 إلى 35 كلمة تقريبًا.', 'اسم مؤقت', 'المنصب، الجهة'],
-      ['اقتباس مؤقت. أستاذ أو مشرف أو زميل فريق يناسب هنا.', 'اسم مؤقت', 'المنصب، الجهة'],
+      ['أظهر منذ البداية حسًا تصميميًا استثنائيًا… وكان يسلّم دائمًا في الموعد.', 'Stefan Hassels', 'Chief Product Officer'],
+      ['أكثر ما أثار إعجابي هو سرعته في العمل من دون التضحية بجودة التصميم.', 'Ksenia Gecse', 'UI/UX Manager'],
     ],
     aboutH: 'نبذة', abIndex: '(الملف الشخصي)', abCV: 'حمّل السيرة الذاتية', abMore: 'الخبرة والأبحاث والمحاضرات', tipAbout: 'نقرتان: صفحة النبذة',
     story: ['أنا مصمم وباحث متعدد التخصصات.', 'درست الماجستير في جامعة أنهالت.', 'أكثر من خمس سنوات من الممارسة التصميمية، منها العمل في زها حديد للعمارة ومجموعة Materiability البحثية.',
@@ -288,7 +284,7 @@ Object.assign(I18N.en, {
     ['Engineers', 'I prototype in code, so what I hand over already runs. I built this site, the Digital Dessau web app and a Chrome extension.'],
     ['Researchers', 'My thesis asked how people with no design training can rebuild a lost city together with AI, shown in a 360° dome.']
   ],
-  gView: 'Work', gCV: 'Download CV', gContact: 'Contact', gTheme: 'Light or dark', gMenu: 'Sections',
+  kScroll: 'Scroll to see the work', gView: 'Work', gCV: 'Download CV', gContact: 'Contact', gTheme: 'Light or dark', gMenu: 'Sections',
   gWorkH: 'Selected work', gAll: 'See all 30 projects', gWall: 'Every project, at a glance',
   gStatN: '7', gStatL: 'Countries I’ve studied and worked in', gStatH: 'Seven countries, three disciplines, one way of working.',
   gStatP: 'Before product design I studied and worked as an architect and an art director across Bahrain, Egypt, Mexico, Pakistan, Italy, Germany and England.',
@@ -313,7 +309,7 @@ Object.assign(I18N.ar, {
     ['للمهندسين', 'أبني النماذج الأولية بالكود، فما أسلّمه يعمل فعلًا. بنيت هذا الموقع وتطبيق ديساو الرقمية وإضافة لمتصفح Chrome.'],
     ['للباحثين', 'سألت أطروحتي كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي، وعُرضت في قبة 360°.']
   ],
-  gView: 'الأعمال', gCV: 'حمّل السيرة الذاتية', gContact: 'تواصل', gTheme: 'فاتح أو داكن', gMenu: 'الأقسام',
+  kScroll: 'مرّر لترى الأعمال', gView: 'الأعمال', gCV: 'حمّل السيرة الذاتية', gContact: 'تواصل', gTheme: 'فاتح أو داكن', gMenu: 'الأقسام',
   gWorkH: 'أعمال مختارة', gAll: 'شاهد كل المشاريع الثلاثين', gWall: 'كل المشاريع في لمحة',
   gStatN: '7', gStatL: 'دول درست وعملت فيها', gStatH: 'سبع دول، ثلاثة تخصصات، وطريقة عمل واحدة.',
   gStatP: 'قبل تصميم المنتجات درست وعملت معماريًا ومديرًا فنيًا في البحرين ومصر والمكسيك وباكستان وإيطاليا وألمانيا وإنجلترا.',
@@ -336,12 +332,12 @@ Object.assign(I18N.en, {
   kSt1: 'Years of experience', kSt2: 'Awards & grants', kSt3: 'Languages: Arabic, English, German', kSt4: 'Published research papers',
   kIdPass: 'Studio pass', kIdBackH: 'ID pass · back', kIdSchool: 'School', kIdSchoolV: 'Anhalt University', kIdBased: 'Based in', kIdFocus: 'Focus', kIdFocusV: 'AI tools & B2B software', kIdTap: 'Tap to flip', kIdDrag: 'Drag to swing it', kIdFlip: 'Flip my ID', kIdFlipL: 'Flip the ID pass over',
   kSkipIntro: 'Skip intro', kIntroCap: 'Eslam\'s portfolio',
-  kReel: 'Highlights', kReelN: '12 images', kPrev: 'Previous projects', kNext: 'Next projects', kPref: 'Interface preferences', kThemeL: 'Theme', kLangL: 'Language', kLight: 'Light', kDark: 'Dark', kStyle: 'Style', kSquare: 'Square', kRounded: 'Rounded', kGlass: 'Glass', kIdCo: 'Countries worked in', kIdLoc: 'Dessau, Germany', kIdPr: 'Projects on this page', kTint: 'Tint', kTintNone: 'No tint', kTintPick: 'Pick any colour', kSound: 'Sound', kOn: 'On', kOff: 'Off', kKeys: 'Keys', kList: 'List', kCatsL: 'Filter by category', kAllC: 'All', kHProj: 'Project', kHType: 'Type', kHCat: 'Category', kHYear: 'Year', kNone: 'Nothing in this category yet.', kHold: 'click + hold', kKPlay: 'Play', kKPref: 'Preferences', kPlay: 'Play with the site', kPlayHow: 'How the games work', kPlayHint: 'Steer the paddle with the mouse or arrows, catch the power-ups. Esc stops.', kPlayDone: 'All three levels done. Nothing lasts; it builds itself again.',
+  kReel: 'Highlights', kReelN: '12 images', kPrev: 'Previous projects', kNext: 'Next projects', kPref: 'Interface preferences', kThemeL: 'Theme', kLangL: 'Language', kLight: 'Light', kDark: 'Dark', kStyle: 'Style', kSquare: 'Square', kRounded: 'Rounded', kGlass: 'Glass', kIdCo: 'Countries worked in', kIdLoc: 'Dessau, Germany', kIdPr: 'Projects on this page', kTint: 'Tint', kTintNone: 'No tint', kTintPick: 'Pick any colour', kSound: 'Sound', kOn: 'On', kOff: 'Off', kKeys: 'Keys', kList: 'List', kCatsL: 'Filter by category', kAllC: 'All', kHProj: 'Project', kHType: 'Type', kHCat: 'Category', kHYear: 'Year', kNone: 'Nothing in this category yet.', kHold: 'click + hold', kKPlay: 'Play', kKPref: 'Preferences', kPlay: 'Play with the site', kPlayHow: 'How the games work', kOutT: 'Out of lives. Tap to start again at level 1.', kPlayHintT: 'Drag to steer the paddle and catch the power-ups.', kPlayHint: 'Steer the paddle with the mouse or arrows, catch the power-ups. Esc stops.', kPlayDone: 'All three levels done. Nothing lasts; it builds itself again.',
   kLv: 'Level {n} of 3', kLvDone: 'Level {n} cleared. Something new appears…', kLvGo: 'Next: click or press a key', kEnd: 'That is the whole story. P to play again.',
   kStory: [
     { h: ['Trained as', 'an architect'], p: 'Before software, architecture. I worked at Zaha Hadid Architects in Venice, and as an art director in Manama.' },
     { h: ['Then came', 'a lost city'], p: 'My Master’s at Anhalt University asked how people with no design training can rebuild a lost city together with AI. It became Explore Imet, shown in a 360° dome in Plymouth.' },
-    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. Back to level 1: click to start again.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'Interdisciplinary designer and creative technologist with a specialization in brand & product design systems in 0-1 spaces.', kHeroNow: 'Currently designing @', kHeroCo: 'COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
+    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. P or a click starts again at level 1.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'Interdisciplinary designer and creative technologist with a specialization in brand & product design systems in 0-1 spaces.', kHeroNow: 'Currently designing @', kHeroCo: 'COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
   kAboutH: 'About', kAboutSub: 'Background, work and what I’m on now.',
   kAbout: [
     'Product designer at [COMPREDICT](work/compredict-sensors/) in Dessau.',
@@ -368,10 +364,10 @@ Object.assign(I18N.en, {
     { x: 74, y: 85, s: .11, r: -8, ic: 'dots', t: 'This site', c: 'Prototypes built in code. This site too, designed and built in Dessau.' }
   ],
   kBg: 'Experience', kEdu: 'Education', kNow: 'now', kSince: 'Since May 2025',
-  fSay: 'Say hello', fName: 'Name', fEmail: 'Email', fSubject: 'Subject', fMessage: 'Message', fSend: 'Send message', fSending: 'Opening your mail app…', fInvalid: 'Please check the email address.', fWait: 'One moment, then try again.', fSent: 'Thank you. Your message is on its way.', fDirect: 'Or write directly', fDE: 'Germany', fCopy: 'Copy', fCopied: 'Copied', kSky: 'Sky', kSkyLive: 'Live', kSkyStill: 'Still', kContact: 'Contact', fHead: 'Let’s create something extraordinary!', fThesis: 'Thesis', fCopyTip: 'Click to copy',
+  fSay: 'Say hello', fName: 'Name', fEmail: 'Email', fSubject: 'Subject', fMessage: 'Message', fSend: 'Send message', fSending: 'Opening your mail app…', fInvalid: 'Please check the email address.', fWait: 'One moment, then try again.', fSent: 'Thank you. Your message is on its way.', fDirect: 'Or write directly', fDE: 'Germany', fCopy: 'Copy', fCopied: 'Copied', kSky: 'Sky', kSkyLive: 'Live', kSkyStill: 'Still', kContact: 'Contact', fHead: 'Let\'s create something extraordinary!', fThesis: 'Thesis', fCopyTip: 'Click to copy',
   kCraftH: 'Craft', kCraftSub: 'Every picture from every project. Hover to see where it’s from.',
   kG: [['Work', 'Selected'], ['By field', 'By field'], ['Elsewhere', 'Links'], ['Off the clock', 'Play']],
-  kAll: 'All 30 projects', kMail: 'Email', kCV: 'CV', kCVdl: 'Download CV', kRV: 'Recruiter view', kThesis: 'Thesis', kTheme: 'Light or dark', kOpen: 'Open', kClose: 'Close', kOf: 'of'
+  kAll: 'All 30 projects', kMail: 'Email', kCV: 'CV', kCVdl: 'CV', kRV: 'Recruiter view', kThesis: 'Thesis', kTheme: 'Light or dark', kOpen: 'Open', kClose: 'Close', kOf: 'of'
 });
 Object.assign(I18N.ar, {
   kTabs: [['work', 'الأعمال'], ['about', 'نبذة'], ['craft', 'الحِرفة']],
@@ -379,18 +375,18 @@ Object.assign(I18N.ar, {
   kSt1: 'سنوات من الخبرة', kSt2: 'جوائز ومنح', kSt3: 'اللغات: العربية والإنجليزية والألمانية', kSt4: 'أوراق بحثية منشورة',
   kIdPass: 'بطاقة الاستوديو', kIdBackH: 'بطاقة تعريف · الخلف', kIdSchool: 'الدراسة', kIdSchoolV: 'جامعة أنهالت', kIdBased: 'المقر', kIdFocus: 'التركيز', kIdFocusV: 'أدوات الذكاء الاصطناعي وبرمجيات B2B', kIdTap: 'انقر للقلب', kIdDrag: 'اسحبها لتتأرجح', kIdFlip: 'اقلب البطاقة', kIdFlipL: 'اقلب بطاقة التعريف',
   kSkipIntro: 'تخطي المقدمة', kIntroCap: 'أعمال إسلام',
-  kReel: 'لمحات', kReelN: '12 صورة', kPrev: 'المشاريع السابقة', kNext: 'المشاريع التالية', kPref: 'تفضيلات الواجهة', kThemeL: 'المظهر', kLangL: 'اللغة', kLight: 'فاتح', kDark: 'داكن', kStyle: 'الشكل', kSquare: 'مربّع', kRounded: 'مستدير', kGlass: 'زجاجي', kIdCo: 'دول عملت فيها', kIdLoc: 'ديساو، ألمانيا', kIdPr: 'مشروعاً في هذه الصفحة', kTint: 'اللون', kTintNone: 'بلا لون', kTintPick: 'اختر أي لون', kSound: 'الصوت', kOn: 'تشغيل', kOff: 'إيقاف', kKeys: 'المفاتيح', kList: 'قائمة', kCatsL: 'تصفية حسب التصنيف', kAllC: 'الكل', kHProj: 'المشروع', kHType: 'النوع', kHCat: 'التصنيف', kHYear: 'السنة', kNone: 'لا شيء في هذا التصنيف بعد.', kHold: 'انقر مطولًا', kKPlay: 'العب', kKPref: 'التفضيلات', kPlay: 'العب بالموقع', kPlayHow: 'كيف تعمل الألعاب', kPlayHint: 'وجّه المضرب بالمؤشر أو الأسهم، والتقط المكافآت. Esc للإيقاف.', kPlayDone: 'اكتملت المستويات الثلاثة. لا شيء يدوم؛ سيعود من جديد.',
+  kReel: 'لمحات', kReelN: '12 صورة', kPrev: 'المشاريع السابقة', kNext: 'المشاريع التالية', kPref: 'تفضيلات الواجهة', kThemeL: 'المظهر', kLangL: 'اللغة', kLight: 'فاتح', kDark: 'داكن', kStyle: 'الشكل', kSquare: 'مربّع', kRounded: 'مستدير', kGlass: 'زجاجي', kIdCo: 'دول عملت فيها', kIdLoc: 'ديساو، ألمانيا', kIdPr: 'مشروعاً في هذه الصفحة', kTint: 'اللون', kTintNone: 'بلا لون', kTintPick: 'اختر أي لون', kSound: 'الصوت', kOn: 'تشغيل', kOff: 'إيقاف', kKeys: 'المفاتيح', kList: 'قائمة', kCatsL: 'تصفية حسب التصنيف', kAllC: 'الكل', kHProj: 'المشروع', kHType: 'النوع', kHCat: 'التصنيف', kHYear: 'السنة', kNone: 'لا شيء في هذا التصنيف بعد.', kHold: 'انقر مطولًا', kKPlay: 'العب', kKPref: 'التفضيلات', kPlay: 'العب بالموقع', kPlayHow: 'كيف تعمل الألعاب', kOutT: 'انتهت المحاولات. انقر لتبدأ من المستوى 1.', kPlayHintT: 'اسحب لتوجيه المضرب والتقط المكافآت.', kPlayHint: 'وجّه المضرب بالمؤشر أو الأسهم، والتقط المكافآت. Esc للإيقاف.', kPlayDone: 'اكتملت المستويات الثلاثة. لا شيء يدوم؛ سيعود من جديد.',
   kLv: 'المستوى {n} من 3', kLvDone: 'اكتمل المستوى {n}. يظهر شيء جديد…', kLvGo: 'التالي: انقر أو اضغط أي مفتاح', kEnd: 'هذه هي القصة كلها. P للعب مجدداً.',
   kStory: [
     { h: ['تدرّبت', 'معماريًا'], p: 'قبل البرمجيات، العمارة. عملت في زها حديد للعمارة في البندقية، ومديرًا فنيًا في المنامة.' },
     { h: ['ثم جاءت', 'مدينة مفقودة'], p: 'سألت أطروحتي في جامعة أنهالت كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت استكشف إيمت، وعُرضت في قبة 360° في بليموث.' },
-    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. نعود إلى المستوى 1: انقر لتبدأ من جديد.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات وتقني مبدع متخصص في أنظمة تصميم العلامات التجارية والمنتجات، من الصفر إلى الواحد.', kHeroNow: 'أصمم حاليًا في', kHeroCo: 'COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
+    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. P أو انقر لتبدأ من المستوى 1.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات وتقني مبدع متخصص في أنظمة تصميم العلامات التجارية والمنتجات، من الصفر إلى الواحد.', kHeroNow: 'أصمم حاليًا في', kHeroCo: 'COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
   kAboutH: 'نبذة', kAboutSub: 'الخلفية والعمل وما أعمل عليه الآن.',
   kAbout: [
-    'مصمم منتجات في [COMPREDICT](work/compredict-sensors/) في ديساو.',
+    'مصمم منتجات في [COMPREDICT](ar/work/compredict-sensors/) في ديساو.',
     'أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل **DataPilot**، من أول تعريف للمشكلة حتى التسليم: مسارات الاستخدام، نظام تصميم، ونماذج أولية مبنية بالكود.',
-    'قبل ذلك تدرّبت معماريًا، وعملت في [زها حديد للعمارة](work.html) في البندقية ومديرًا فنيًا في المنامة، وأنهيت ماجستير التصميم المتكامل في [جامعة أنهالت](https://doi.org/10.25673/124351).',
-    'سألت أطروحتي كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت [استكشف إيمت](work/imet/)، وعُرضت في قبة 360° في بليموث.'
+    'قبل ذلك تدرّبت معماريًا، وعملت في [زها حديد للعمارة](ar/work.html) في البندقية ومديرًا فنيًا في المنامة، وأنهيت ماجستير التصميم المتكامل في [جامعة أنهالت](https://doi.org/10.25673/124351).',
+    'سألت أطروحتي كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت [استكشف إيمت](ar/work/imet/)، وعُرضت في قبة 360° في بليموث.'
   ],
   kLifeH: 'الحياة الآن', kLifeSub: 'ما يشغل بالي، مرتّبًا حسب المدة والشغف. اسحب الملصقات كما تشاء.',
   kLifeAx: ['فضول', 'هوس', 'منذ سنوات', 'مؤخرًا'],
@@ -414,7 +410,7 @@ Object.assign(I18N.ar, {
   fSay: 'قل مرحباً', fName: 'الاسم', fEmail: 'البريد الإلكتروني', fSubject: 'الموضوع', fMessage: 'الرسالة', fSend: 'أرسل الرسالة', fSending: 'جارٍ فتح تطبيق البريد…', fInvalid: 'يرجى التحقق من عنوان البريد الإلكتروني.', fWait: 'لحظة، ثم حاول مرة أخرى.', fSent: 'شكراً لك، وصلت رسالتك.', fDirect: 'أو راسلني مباشرة', fDE: 'ألمانيا', fCopy: 'نسخ', fCopied: 'تم النسخ', kSky: 'السماء', kSkyLive: 'حيّة', kSkyStill: 'ثابتة', kContact: 'تواصل', fHead: 'لنصنع شيئًا استثنائيًا معًا!', fThesis: 'الأطروحة', fCopyTip: 'انقر للنسخ',
   kCraftH: 'الحِرفة', kCraftSub: 'كل صورة من كل مشروع. مرّر المؤشر لترى مصدرها.',
   kG: [['الأعمال', 'مختارة'], ['حسب المجال', 'حسب المجال'], ['في أماكن أخرى', 'روابط'], ['خارج الدوام', 'لعب']],
-  kAll: 'كل المشاريع الثلاثين', kMail: 'البريد', kCV: 'السيرة الذاتية', kCVdl: 'تنزيل السيرة الذاتية', kRV: 'عرض سريع', kThesis: 'الأطروحة', kTheme: 'فاتح أو داكن', kOpen: 'افتح', kClose: 'إغلاق', kOf: 'من'
+  kAll: 'كل المشاريع الثلاثين', kMail: 'البريد', kCV: 'السيرة الذاتية', kCVdl: 'السيرة الذاتية', kRV: 'عرض سريع', kThesis: 'الأطروحة', kTheme: 'فاتح أو داكن', kOpen: 'افتح', kClose: 'إغلاق', kOf: 'من'
 });
 
 /* v7: the About text, the sign-off and the archive link */
@@ -433,10 +429,10 @@ Object.assign(I18N.ar, {
   kArchive: 'الوصول إلى الأرشيف', kArchiveN: '', kArchiveTip: 'شاهد كل المشاريع', kAboutMe: 'عنّي',
   roles: 'صُمّم وبُني بـ <span class="hrt">🤍</span> في <a class="dessau" href="https://dessau.eslamshamy.com" target="_blank" rel="noopener">دساو</a>',
   kAbout: [
-    'مصمم منتجات في [COMPREDICT](work/compredict-sensors/){compredict} في ديساو، أعمل على برمجيات B2B SaaS وأدوات ذكاء اصطناعي لبيانات المركبات والآلات.',
+    'مصمم منتجات في [COMPREDICT](ar/work/compredict-sensors/){compredict} في ديساو، أعمل على برمجيات B2B SaaS وأدوات ذكاء اصطناعي لبيانات المركبات والآلات.',
     'أصمم أدوات مثل **DataPilot** من أول تعريف للمشكلة حتى التسليم: بحث مع من يستخدمونها، ومسارات الاستخدام، ونظام تصميم، وواجهات عالية الدقة، و[نماذج أولية مبنية بالكود]{code}.',
-    'جئت إلى تصميم المنتجات من العمارة. درست في [جامعة البحرين]{bahrain}، وعملت في [زها حديد للعمارة](work/murrine/){zaha} في البندقية ومديرًا فنيًا في المنامة، وأنهيت ماجستير التصميم المتكامل في [جامعة أنهالت](https://doi.org/10.25673/124351){bauhaus}.',
-    'سألت أطروحتي كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت [استكشف إيمت](work/imet/){imet}، عرضًا في قبة 360° في بليموث، ورُشّحت لجائزة ديساو للتصميم.',
+    'جئت إلى تصميم المنتجات من العمارة. درست في [جامعة البحرين]{bahrain}، وعملت في [زها حديد للعمارة](ar/work/murrine/){zaha} في البندقية ومديرًا فنيًا في المنامة، وأنهيت ماجستير التصميم المتكامل في [جامعة أنهالت](https://doi.org/10.25673/124351){bauhaus}.',
+    'سألت أطروحتي كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت [استكشف إيمت](ar/work/imet/){imet}، عرضًا في قبة 360° في بليموث، ورُشّحت لجائزة ديساو للتصميم.',
     'وما زال هذا السؤال يقود عملي: كيف يبقى الناس أصحاب القرار حين يكون الذكاء الاصطناعي جزءًا من العملية.'
   ]
 });

@@ -7,7 +7,7 @@ const AR = !!$('meta[name=page-lang]'); if (AR) { root.lang = 'ar'; root.dir = '
 const L = AR ? 1 : 0, lang = AR ? 'ar' : 'en', pre = AR ? 'ar/' : '';
 const W = {
   all: ['Archive', 'الأرشيف'], work: ['Work', 'الأعمال'], about: ['About', 'نبذة'], close: ['Back to the home page', 'العودة إلى الصفحة الرئيسية'],
-  filter: ['Filter by field', 'تصفية حسب المجال'], view: ['View', 'العرض'], grid: ['Grid', 'شبكة'], list: ['Index', 'فهرس'], everything: ['All', 'الكل'],
+  filter: ['Filter by field', 'تصفية حسب المجال'], view: ['View', 'العرض'], grid: ['Grid', 'شبكة'], list: ['Index', 'فهرس'], wall: ['Wall', 'جدار'], everything: ['All', 'الكل'],
   shown: ['{n} projects', '{n} مشروعًا'], soon: ['No write-up yet', 'لا توجد دراسة بعد'], foot: ['© 2026 Eslam ElShamy · Product Designer', '© 2026 إسلام الشامي · مصمم منتجات'], contact: ['Contact', 'تواصل'],
   pref: ['Interface preferences', 'تفضيلات الواجهة'], langL: ['Language', 'اللغة'], themeL: ['Theme', 'المظهر'], light: ['Light', 'فاتح'], dark: ['Dark', 'داكن'], style: ['Style', 'الشكل'],
   square: ['Square', 'مربّع'], rounded: ['Rounded', 'مستدير'], glass: ['Glass', 'زجاجي'], tint: ['Tint', 'اللون'], tintNone: ['No tint', 'بلا لون'], tintPick: ['Pick any colour', 'اختر أي لون'],
@@ -25,20 +25,20 @@ $('.arc-ft a').href = pre + 'index.html#contact';
 const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };
 try { PREF.sound = localStorage.getItem('k-sound') === 'on' ? 'on' : 'off'; } catch (e) {}
 const MQ = matchMedia('(prefers-color-scheme: light)'), isLight = () => (PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light');
-const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]'), pick = $('#tintPick');
+const pref = $('#pref'), prefBtn = $('#prefBtn'), tcm = $('meta[name=theme-color]'), pick = $('#tintPick'); document.body.append(pref);   /* out of the page's own layer: nothing can lie over the settings */
 prefBtn.setAttribute('aria-label', w('pref'));
 const applyPref = (save) => {
   if (isLight()) root.dataset.theme = 'light'; else delete root.dataset.theme;
   if (tcm) tcm.content = isLight() ? '#f5f3ef' : '#0c0d0f';
   if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
-  if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
-  $$('[data-k]', pref).forEach((g) => $$('[data-v]', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
+  if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = PREF.tint === '#1034a6' ? 'base' : ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; }
+  $$('[data-k]', pref).forEach((g) => $$('[data-v]:not([role=switch])', g).forEach((b) => b.setAttribute('aria-pressed', String((g.dataset.k === 'theme' ? (isLight() ? 'light' : 'dark') : PREF[g.dataset.k]) === b.dataset.v))));
   if (pick) { const own = PREF.tint && !$$('[data-k=tint] [data-v]', pref).some((b) => b.dataset.v === PREF.tint); pick.parentElement.toggleAttribute('aria-pressed', !!own); if (own) pick.parentElement.setAttribute('aria-pressed', 'true'); }
-  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
+  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint || 'none'); localStorage.setItem('k-sound', PREF.sound); } catch (e) {} };
 MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
 pref.addEventListener('click', (e) => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; PREF[b.closest('[data-k]').dataset.k] = b.dataset.v; applyPref(true); });
 if (pick) pick.addEventListener('input', (e) => { PREF.tint = e.target.value; applyPref(true); });
-$$('[data-lang]', pref).forEach((b) => { b.setAttribute('aria-pressed', String((b.dataset.lang === 'ar') === AR));
+$$('[data-lang]', pref).forEach((b) => { b.dataset.lang = AR ? 'en' : 'ar'; b.setAttribute('aria-label', AR ? 'اللغة: العربية. التبديل إلى الإنجليزية' : 'Language: English. Switch to Arabic');
   b.addEventListener('click', () => { if ((b.dataset.lang === 'ar') === AR) return; try { localStorage.setItem('lang', b.dataset.lang); } catch (e) {} location.href = (AR ? '' : 'ar/') + 'work.html' + location.search; }); });
 const prefOpen = (o) => { pref.hidden = !o; prefBtn.setAttribute('aria-expanded', String(o)); if (o) { const f = $('[aria-pressed=true]', pref); (f || $('button', pref)).focus(); } else if (pref.contains(D.activeElement)) prefBtn.focus(); };
 prefBtn.addEventListener('click', (e) => { e.stopPropagation(); prefOpen(pref.hidden); });
@@ -50,16 +50,17 @@ applyPref(false);
 const FIRST = ['imet', 'sensors', 'bahrain', 'bauhausifier', 'dessau', 'a2o'];
 const X = (p) => p[lang] || p.en;
 const year = (p) => +(((X(p).kind || '').match(/\d{4}/) || [0])[0]);
-const all = [...FIRST.map((s) => ALL_PROJECTS.find((p) => p.slug === s)).filter(Boolean),
+const own = [...FIRST.map((s) => ALL_PROJECTS.find((p) => p.slug === s)).filter(Boolean),
   ...ALL_PROJECTS.filter((p) => !FIRST.includes(p.slug)).sort((a, b) => year(b) - year(a))];
+let all = uniSort(own, KU.get());   /* the visitor's universe (cc-boot.js) puts its own projects first */
 const catName = (c) => (typeof CATS !== 'undefined' && CATS[c] ? CATS[c][lang] || CATS[c].en : c);
 /* the home page's own fields, in its own order (the keys of CATS) */
 const KINDS = Object.keys(CATS).filter((c) => all.some((p) => (p.cats || []).includes(c)));
 $('#nmY').textContent = String(all.length);
 
 const params = new URLSearchParams(location.search);
-let kind = KINDS.includes(params.get('k')) ? params.get('k') : '', view = params.get('v') === 'list' ? 'list' : 'grid';
-try { if (!params.get('v') && sessionStorage.getItem('a7-view') === 'list') view = 'list'; } catch (e) {}
+let kind = KINDS.includes(params.get('k')) ? params.get('k') : '', view = ['list', 'wall'].includes(params.get('v')) ? params.get('v') : 'grid';
+try { const v = sessionStorage.getItem('a7-view'); if (!params.get('v') && (v === 'list' || v === 'wall')) view = v; } catch (e) {}
 const F = $('#arcF'), G = $('#arcG');
 F.innerHTML = [['', w('everything'), all.length], ...KINDS.map((c) => [c, catName(c), all.filter((p) => (p.cats || []).includes(c)).length])]
   .map(([k, label, n]) => `<button type="button" data-k7="${k}"><span>${esc(label)}</span><small dir="ltr">${n}</small></button>`).join('');
@@ -76,8 +77,9 @@ const card = (p, i) => { const x = X(p), u = href(p), y = year(p), k = (x.kind |
     <i class="ar" aria-hidden="true">${u ? (AR ? '↖' : '↗') : ''}</i></${tag}></li>`; };
 const render = (still) => {
   const shown = all.filter((p) => !kind || (p.cats || []).includes(kind));
-  G.dataset.view = view; G.innerHTML = shown.map(card).join('');
-  $$('[data-k7]', F).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k7 === kind)));
+  G.dataset.view = view; G.innerHTML = view === 'wall' ? '' : shown.map(card).join('');
+  if (view === 'wall') KWall.show(shown.map((p) => ({ slug: p.slug, img: p.img, scene: p.scene, seed: p.seed, title: X(p).title, meta: X(p).kind || '', href: href(p) }))); else KWall.hide();
+  $$('[data-k7]', F).forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.k7 === kind)); if (view === 'wall' && b.dataset.k7 === kind) F.scrollLeft += b.getBoundingClientRect().left + b.offsetWidth / 2 - F.getBoundingClientRect().left - F.clientWidth / 2; });
   $$('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
   /* a cover whose small copy is missing falls back to the full picture, then to the title */
   $$('img', G).forEach((im) => im.addEventListener('error', () => { if (im.dataset.full && im.src.indexOf(im.dataset.full) < 0) { im.src = im.dataset.full; return; }
@@ -85,14 +87,14 @@ const render = (still) => {
   $$('img', G).forEach((im) => { if (!im.complete) im.addEventListener('load', jSoon, { once: true }); });
   justify();
   G.classList.remove('in'); void G.offsetWidth; if (still !== true) G.classList.add('in');
-  const q = new URLSearchParams(); if (kind) q.set('k', kind); if (view === 'list') q.set('v', 'list');
+  const q = new URLSearchParams(); if (kind) q.set('k', kind); if (view !== 'grid') q.set('v', view);
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); };
 /* the grid as justified rows, the way the Work page lays it out: every row runs the full width, its pictures share one height and keep their own proportions
    (under 640px each picture takes the whole width at its own shape) */
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const justify = () => { const items = $$('li', G);
   if (view !== 'grid') { items.forEach((li) => { li.style.width = li.style.height = ''; }); return; }
-  const cs = getComputedStyle(G), Wd = G.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const cs = getComputedStyle(G), Wd = Math.floor(G.getBoundingClientRect().width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) + .001);   /* rounded down: half a pixel too much would push the last picture of a row onto the next */
   if (Wd < 50) return;
   const Gp = innerWidth < 760 ? 8 : 12, T = Math.max(210, Math.min(340, innerWidth * .21));
   const ratio = (li) => { const im = li.querySelector('img'); return im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.4; };
@@ -120,11 +122,14 @@ G.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || view
 G.addEventListener('pointerout', (e) => { const a = e.target.closest('a.it'); if (!a || (e.relatedTarget && a.contains(e.relatedTarget))) return; const v = TL.get(a); if (v) { v.tx = 0; v.ty = 0; } if (!tRaf) tRaf = requestAnimationFrame(tick); });
 F.addEventListener('click', (e) => { const b = e.target.closest('[data-k7]'); if (!b || b.dataset.k7 === kind) return; KM.swap((vt) => { kind = b.dataset.k7; render(vt); }, pics); });
 /* a change of category or view: the pictures in both glide to their new places (motion.js) */
-const pics = () => view === 'grid' ? $$('li', G).map((li) => [li.dataset.s, li.querySelector('.pic')]) : [];
+const pics = () => view === 'wall' ? KWall.pics() : view === 'grid' ? $$('li', G).map((li) => [li.dataset.s, li.querySelector('.pic')]) : [];
+D.addEventListener('kuni', () => { PREF.tint = KU.tint(); applyPref(false); all = uniSort(own, KU.get()); KM.swap(render, pics); });
 /* opening a project: the clicked cover carries the name the case page's cover has, so it grows into it; back again, it takes the name back */
 let opened = null;
 G.addEventListener('click', (e) => { const a = e.target.closest('a.it'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button || view !== 'grid') { opened = null; return; }
   opened = a.querySelector('.pic'); opened.style.viewTransitionName = 'pcard'; });
+D.addEventListener('click', (e) => { const a = e.target.closest('.wc[href], .wall-cap[href]'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  opened = a.matches('.wc') ? a : (KWall.pics()[0] || [])[1]; if (opened) opened.style.viewTransitionName = 'pcard'; });
 addEventListener('pagereveal', (e) => { if (!opened) return; const el = opened; opened = null; if (!e.viewTransition) { el.style.viewTransitionName = ''; return; }
   el.style.viewTransitionName = 'pcard'; e.viewTransition.finished.catch(() => {}).finally(() => { el.style.viewTransitionName = ''; }); });
 $$('[data-view]').forEach((b) => b.addEventListener('click', () => { if (b.dataset.view === view) return; KM.swap((vt) => { view = b.dataset.view; try { sessionStorage.setItem('a7-view', view); } catch (e) {} render(vt && view === 'grid'); }, pics); }));

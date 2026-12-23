@@ -856,7 +856,7 @@ murrine:{
   h:['Beautiful, and aimed at *the wrong job.*','جميل، لكنه موجّه *للوظيفة الخطأ.*'],
   p:[['I loaded the first version cold on a laptop and a phone and timed it. A loader, then loose dots, then, at about 8 seconds, the dots spelled “Welcome to my website.” My name was only in the code, for screen readers. The role line said Architect · Designer · Researcher.','حمّلت النسخة الأولى لأول مرة على حاسوب وهاتف وقست الوقت: شاشة تحميل، ثم نقاط متفرقة، ثم بعد نحو 8 ثوانٍ كوّنت النقاط عبارة «أهلاً بك في موقعي». كان اسمي في الكود فقط لقارئات الشاشة، وسطر الدور يقول معماري · مصمم · باحث.'],
      ['Further down: none of the five featured projects was product work, the CV button returned a 404, four testimonials were placeholders, and the stats read 0 until they animated.','وأبعد من ذلك: لم يكن أي من المشاريع الخمسة المختارة عملاً في تصميم المنتجات، وكان زر السيرة الذاتية يعطي خطأ 404، وأربع شهادات نصوصاً مؤقتة، والأرقام تظهر 0 حتى تتحرك.']],
-  stats:[[8,' s',['before the first frame said anything','قبل أن تقول الصفحة أي شيء']],[3,'',['of 29 projects were UI/UX','من 29 مشروعاً كانت واجهات وتجربة مستخدم']],[7,'',['controls around the hero on a phone','عناصر تحكم حول الواجهة على الهاتف']]]},
+  stats:[[8,' s',['before the first frame said anything','قبل أن تقول الصفحة أي شيء']],[3,'',['of 29 projects were product work','من 29 مشروعاً كانت أعمال منتجات']],[7,'',['controls around the hero on a phone','عناصر تحكم حول الواجهة على الهاتف']]]},
  {type:'steps',nav:['Changes','التغييرات'],k:['What changed','ما الذي تغيّر'],h:['Fix the first minute, *then everything else.*','أصلح الدقيقة الأولى، *ثم كل شيء آخر.*'],
   p:['Ordered by how much of a recruiter’s minute each one saves.','مرتبة حسب ما توفّره كل منها من دقيقة المسؤول عن التوظيف.'],
   steps:[

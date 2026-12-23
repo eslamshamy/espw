@@ -1,14 +1,28 @@
 /* Full project list for the projects page (37 projects), copied from the earlier portfolio site.
    img: cover image. scene/seed: generated cover for projects without an image. caseId: opens case.html?id=…; href: external link. */
+/* find: other words the searches accept for a field */
 const CATS = {
   architecture: { en: 'Architecture', ar: 'العمارة' },
   multimedia: { en: 'Multimedia', ar: 'الوسائط المتعددة' },
-  graphic: { en: 'Graphic Design', ar: 'التصميم الجرافيكي' },
-  uiux: { en: 'UI/UX', ar: 'واجهات وتجربة المستخدم' },
+  graphic: { en: 'Branding', ar: 'الهوية البصرية', find: ['graphic design', 'brand', 'identity', 'التصميم الجرافيكي'] },
+  uiux: { en: 'Product', ar: 'المنتج', find: ['ui/ux', 'ui', 'ux', 'واجهات وتجربة المستخدم'] },
   installations: { en: 'Installations', ar: 'التركيبات' },
-  coding: { en: 'Coding', ar: 'البرمجة' },
+  coding: { en: 'Code', ar: 'الكود', find: ['coding', 'البرمجة'] },
   research: { en: 'Research', ar: 'البحث' },
 };
+
+/* the universes (see cc-boot.js): the fields the home page shows, the projects that come first (the first three are also the ones in the void)
+   and the opening line. No entry for "all": it keeps the site's own order and words. */
+const UNIVERSE = {
+  architecture: { home: ['architecture', 'installations', 'research'], first: ['bahrain', 'murrine', 'newhope', 'biomorphic', 'eons', 'sakhir', 'holodeck', 'mosque', 'ramada', 'hidd'],
+    line: ['I design spaces, and the computational tools behind them.', 'أصمم الفضاءات والأدوات الحاسوبية التي تقف وراءها.'] },
+  design: { home: ['graphic', 'multimedia', 'uiux', 'coding'], first: ['sensors', 'bauhausifier', 'dessau', 'a2o', 'imet', 'desscover'],
+    line: ['I design tools where people and AI make things together.', 'أصمم أدوات يصنع فيها الناس والذكاء الاصطناعي الأشياء معًا.'] },
+  research: { home: ['research', 'installations', 'multimedia'], first: ['imet', 'memory', 'newlands', 'bauhausifier', 'murrine', 'bahrain'],
+    line: ['I research how people and AI can design together, and build the tools to test it.', 'أبحث في كيفية تصميم الناس والذكاء الاصطناعي معًا، وأبني الأدوات لاختبار ذلك.'] },
+};
+/* a list of projects with the universe's own first, the rest as they were */
+const uniSort = (list, w) => { const f = UNIVERSE[w] && UNIVERSE[w].first; if (!f) return list; const at = (p) => { const i = f.indexOf(p.slug); return i < 0 ? 99 : i; }; return list.map((p, i) => [p, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map((x) => x[0]); };
 
 const ALL_PROJECTS = [
   {"slug":"sensors","country":["Germany","ألمانيا"],"cats":["multimedia","uiux","coding"],"img":"img/compredict-hero.svg","scene":"car","seed":0,"href":null,"caseId":"compredict-sensors","en":{"kind":"Website · 2026","title":"COMPREDICT virtual sensors","desc":"A scroll-driven 3D flythrough of a vehicle and its eleven virtual sensors."},"ar":{"kind":"موقع ويب · 2026","title":"حساسات COMPREDICT الافتراضية","desc":"رحلة ثلاثية الأبعاد بالتمرير عبر مركبة وحساساتها الافتراضية الأحد عشر."}},

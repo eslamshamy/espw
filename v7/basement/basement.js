@@ -1,4 +1,4 @@
-/* The basement: the Pocket room, the isometric Studio and the Crit Night arcade, under the About page.
+/* The basement: the Pocket room, the isometric Studio, the Crit Night arcade and the television, under the About page.
    You come down through the hatch at the foot of About and go back up the stairs, top left. */
 (function () {
   'use strict';
@@ -37,7 +37,7 @@
   function mode(m, quiet) {
     pgEl.dataset.mode = m; try { localStorage.setItem('pg-mode', m); } catch (e) {}
     pgEl.querySelectorAll('.pg-mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === m));
-    $('#pgCount').textContent = m === 'pocket' ? '06 stations' : '05 stations';
+    $('#pgCount').textContent = m === 'pocket' ? '07 stations' : '05 stations';
     if (m === 'pocket') { PG.leave(); PK.enter(); PKU.enter(); } else { PK.leave(); PKU.closeAll(); PG.enter(); }
     if (!quiet) glitch($('#playground .board-title'));
   }
@@ -54,10 +54,23 @@
     const dn = (e) => { e.preventDefault(); ARC.press(k, true); b.classList.add('on'); }, upk = (e) => { e.preventDefault(); ARC.press(k, false); b.classList.remove('on'); };
     b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', upk); b.addEventListener('pointerleave', upk); b.addEventListener('pointercancel', upk); });
 
+  /* the television: #race */
+  const RC = window.Race, home = () => { location.hash = ''; }; RC.init($('#rc'), $('#rcGlow')); RC.onExit = home;
+  const rs = $('#rcSound'), say = (en, ar) => (AR ? ar : en); RC.onSound = (on) => { rs.textContent = on ? say('Sound on', 'الصوت يعمل') : say('Sound off', 'الصوت مغلق'); rs.setAttribute('aria-pressed', on); }; RC.onSound(false);
+  rs.addEventListener('click', () => { RC.toggleSound(); rs.blur(); });
+  RC.onMode = (m) => { $('#race').dataset.mode = m; }; $('#rcPause').addEventListener('click', RC.back);
+  $('#rcPower').addEventListener('click', () => { RC.leave(); setTimeout(home, REDUCE ? 0 : 460); });
+  D.querySelectorAll('#rcPad [data-k]').forEach((b) => { const k = b.dataset.k, dn = (e) => { e.preventDefault(); RC.press(k, true); b.classList.add('on'); }, upk = () => { if (!b.classList.contains('on')) return; RC.press(k, false); b.classList.remove('on'); };
+    b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', upk); b.addEventListener('pointerleave', upk); b.addEventListener('pointercancel', upk); b.addEventListener('contextmenu', (e) => e.preventDefault()); });
+  if (AR) { const R = $('#race'); R.setAttribute('aria-label', 'التلفاز: سباق ديساو'); R.querySelector('.board-title').textContent = 'التلفاز'; R.querySelector('.bm-back').textContent = 'العودة إلى الغرفة →'; $('#rcPause').textContent = 'إيقاف';
+    R.querySelector('[data-k=B]').textContent = 'انزلاق'; R.querySelector('[data-k=D]').textContent = 'فرامل'; const k = $('#rcKeys'); k.dir = 'rtl'; k.innerHTML = [['↑', 'قيادة'], ['← →', 'توجيه'], ['↓', 'فرامل'], ['Space', 'انزلاق'], ['Enter', 'بدء'], ['Esc', 'إيقاف مؤقت'], ['M', 'الصوت']].map(([a, b]) => `<span><b>${a}</b> ${b}</span>`).join(''); }
+
   let view = '';
   function route() {
-    const v = location.hash === '#arcade' ? 'arcade' : 'playground'; if (v === view) return; view = v; D.body.dataset.view = v;
-    if (v === 'arcade') { PG.leave(); PK.leave(); PKU.closeAll(); ARC.enter(); glitch($('#arcade .board-title')); }
+    const v = location.hash === '#arcade' ? 'arcade' : location.hash === '#race' ? 'race' : 'playground'; if (v === view) return; view = v; D.body.dataset.view = v;
+    if (v !== 'race') RC.leave(true);
+    if (v === 'race') { PG.leave(); PK.leave(); PKU.closeAll(); ARC.leave(); RC.enter(); if (!AR) glitch($('#race .board-title')); }
+    else if (v === 'arcade') { PG.leave(); PK.leave(); PKU.closeAll(); ARC.enter(); glitch($('#arcade .board-title')); }
     else { ARC.leave(); mode(pgEl.dataset.mode, true); glitch($('#playground .board-title')); }
   }
   addEventListener('hashchange', route); route();
@@ -65,7 +78,7 @@
   addEventListener('keydown', (e) => {
     if (D.body.classList.contains('toy')) return;                    /* the toys take their own keys, Esc closes them */
     if (e.altKey || e.ctrlKey || e.metaKey || (e.target.matches && e.target.matches('input,textarea'))) return;
-    if (view === 'arcade') return;                                   /* the cabinet takes its own keys */
+    if (view === 'arcade' || view === 'race') return;                /* the cabinet and the television take their own keys */
     if (pgEl.dataset.mode === 'pocket' && PKU.key(e.key)) { e.preventDefault(); return; }
     if (pgEl.dataset.mode === 'studio' && PG.key(e.key)) { e.preventDefault(); return; }
     if (e.key === 'Escape') leave(UP);

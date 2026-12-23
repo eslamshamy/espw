@@ -1,4 +1,4 @@
-/* The 404 page: a field of dots that spells "404", the same kind of point cloud as the home page.
+/* The 404 page: a field of dots that spells "404", drawn and moved exactly like the name on the home page (letters.js).
    Move the pointer and the dots part around it; press and hold and they are drawn into a slow swirl; let go and they are thrown, then find their way back.
    Kept in its own file because the site's security headers do not allow inline scripts. */
 (() => {
@@ -34,30 +34,29 @@ const px = { x: -9999, y: -9999, down: false, on: false };
 /* where the digits sit: to the right of the words on a wide window (to the left in Arabic), under them on a narrow one */
 const region = () => ({ x: .06 * W, y: Math.max(74, .13 * H), w: .88 * W, h: Math.min(.42 * H, W < 768 ? .3 * H : 1e9) });
 
-const sample = () => { const r = region(), step = clamp(Math.round(Math.min(r.w, r.h * 1.8) / 84), 3, 8), o = document.createElement('canvas'), q = o.getContext('2d');
-  o.width = Math.ceil(r.w); o.height = Math.ceil(r.h); q.fillStyle = '#000'; q.textAlign = 'center'; q.textBaseline = 'alphabetic';
-  let size = r.h; q.font = `400 ${size}px "Milan Display", sans-serif`; const tw = q.measureText('404').width; size = Math.min(size, size * r.w / tw * .98); q.font = `400 ${size}px "Milan Display", sans-serif`;
-  q.fillText('404', r.w / 2, r.h / 2 + size * .36);
-  const d = q.getImageData(0, 0, o.width, o.height).data, pts = [];
-  for (let y = step / 2; y < o.height; y += step) for (let x = step / 2; x < o.width; x += step) { const i = ((y | 0) * o.width + (x | 0)) * 4 + 3; if (d[i] > 128) pts.push([r.x + x + (Math.random() - .5) * step * .3, r.y + y + (Math.random() - .5) * step * .3]); }
-  return { pts, step }; };
+const LT = window.KLT; let grain = 1.5, mg = 0;
+const sample = () => { const r = region(), o = document.createElement('canvas').getContext('2d'); let size = r.h * 1.3; const font = () => `400 ${size}px "Milan Display", sans-serif`;
+  o.font = font(); size = Math.min(size, size * r.w / o.measureText('404').width * .98); o.font = font(); const w = o.measureText('404').width, h = size * .8;
+  /* the hero's fine grid, a little wider only where the digits are so large that it would take too many dots */
+  grain = Math.max(LT.grid(), Math.sqrt(w * h * .5 / 26000)); const x0 = r.x + (r.w - w) / 2, y0 = r.y + (r.h - h) / 2;
+  return LT.sample(w + 8, h + 8, grain, (g) => { g.font = font(); g.textBaseline = 'alphabetic'; g.fillText('404', 4, 4 + h * .93); }, 4, h).map((p) => [p[0] + x0 - 4, p[1] + y0 - 4, p[2]]); };
 
-const build = first => { const { pts, step } = sample(), old = dots; dots = pts.map((p, i) => { const o = old[i % (old.length || 1)];
-    return { hx: p[0], hy: p[1], x: first || !o ? Math.random() * W : o.x, y: first || !o ? (Math.random() * 1.4 - .2) * H : o.y, vx: 0, vy: 0, r: step * (.2 + Math.random() * .16), a: Math.random() < .1, ph: Math.random() * 6.283 }; }); };
+const build = first => { const pts = sample(), old = dots, now = performance.now(), x0 = Math.min(...pts.map(p => p[0]).slice(0, 1), W * .1), span = W * .8;
+  dots = pts.map((p, i) => { const o = !first && old.length ? old[i % old.length] : null, c0 = o || calm ? null : LT.cloud(W / 2, H * .3, W);
+    return { hx: p[0], hy: p[1], al: p[2], x: o ? o.x : c0 ? c0[0] : p[0], y: o ? o.y : c0 ? c0[1] : p[1], vx: 0, vy: 0, hv: 0, k: Math.random(), dl: c0 ? now + 150 + Math.min(1, Math.max(0, (p[0] - x0) / span)) * 700 + Math.random() * 250 : 0 }; }); };
 
 const size = () => { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0); };
 
-const step = t => { const R = Math.max(70, Math.min(W, H) * .13), R2 = R * R, G = R * 2.6, G2 = G * G, k = .016, damp = .86;
-  for (const d of dots) { let ax = (d.hx - d.x) * k, ay = (d.hy - d.y) * k;
-    if (!calm) { ax += Math.sin(t / 900 + d.ph) * .012; ay += Math.cos(t / 1100 + d.ph * 1.3) * .012; }
-    if (px.on) { const dx = d.x - px.x, dy = d.y - px.y, q = dx * dx + dy * dy;
-      if (px.down) { if (q < G2) { const m = Math.sqrt(q) + 1, f = (1 - m / G) * .9; ax += -dx / m * f * 2.4 - dy / m * f * 1.4; ay += -dy / m * f * 2.4 + dx / m * f * 1.4; ax -= (d.hx - d.x) * k; ay -= (d.hy - d.y) * k; } }
-      else if (q < R2) { const m = Math.sqrt(q) + 1, f = (1 - m / R) * 5; ax += dx / m * f; ay += dy / m * f; } }
-    d.vx = (d.vx + ax) * damp; d.vy = (d.vy + ay) * damp; d.x += d.vx; d.y += d.vy; } };
+const step = t => { const R = LT.radius(); mg += ((px.down && !calm ? 1 : 0) - mg) * .12;
+  for (const d of dots) {
+    if (t < d.dl) { d.vx *= .9; d.vy *= .9; d.x += d.vx + Math.sin(t / 500 + d.k * 9) * .12; d.y += d.vy; d.hot = false; continue; }
+    if (px.on && !calm) LT.push(d, d.x - px.x, d.y - px.y, R, mg); const hv = LT.cool(d);
+    LT.pull(d, d.hx - d.x, d.hy - d.y, .075 - .02 * hv, mg); d.x += d.vx; d.y += d.vy;
+    d.hot = d.hv > .05 && Math.abs(d.hx - d.x) + Math.abs(d.hy - d.y) > 2.5; } };
 
-const draw = () => { c.clearRect(0, 0, W, H);
-  c.fillStyle = `rgb(${ink})`; for (const d of dots) if (!d.a) c.fillRect(d.x - d.r, d.y - d.r, d.r * 2, d.r * 2);
-  c.fillStyle = `rgb(${hot})`; for (const d of dots) if (d.a) c.fillRect(d.x - d.r * 1.15, d.y - d.r * 1.15, d.r * 2.3, d.r * 2.3); };
+const draw = t => { c.clearRect(0, 0, W, H); const s = grain * LT.DOT;
+  for (let pass = 0; pass < 2; pass++) { c.fillStyle = `rgb(${pass ? hot : ink})`;
+    for (const d of dots) { if (!!d.hot !== (pass === 1)) continue; c.globalAlpha = t < d.dl ? d.al * (.35 + .65 * Math.min(1, Math.max(0, 1 - (d.dl - t) / 900))) : d.al; c.fillRect(d.x - s / 2, d.y - s / 2, s, s); } } c.globalAlpha = 1; };
 
 /* ---- the pointer ---- */
 const at = e => { px.x = e.clientX; px.y = e.clientY; px.on = true; };
@@ -67,7 +66,7 @@ cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); 
 addEventListener('blur', () => { px.on = px.down = false; });
 
 let raf = 0;
-const frame = t => { raf = requestAnimationFrame(frame); step(t); draw(); };
+const frame = t => { raf = requestAnimationFrame(frame); step(t); draw(t); };
 addEventListener('resize', () => { size(); build(false); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else raf = requestAnimationFrame(frame); });
 

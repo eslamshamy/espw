@@ -1,6 +1,6 @@
 /* the settings from upstairs: dark or light, the tint (boot.js sets --acc, --acc-rgb, --glow-rgb, --on-acc) and the corners */
 :root{--bg:#000;--win:#0b0b0c;--s1:#151517;--fg:#ecebe6;--dim:#8b8a85;--line:#2a2a2c;--ink-rgb:236,235,230;--paper-rgb:6,6,7;
-  --acc:#1034a6;--acc-rgb:16,52,166;--glow-rgb:96,121,197;--on-acc:#fff;--r:0px;color-scheme:dark}
+  --acc:#6a6a6e;--acc-rgb:106,106,110;--glow-rgb:154,154,157;--on-acc:#fff;--r:0px;color-scheme:dark}
 :root[data-theme=light]{--bg:#ebebeb;--win:#fff;--s1:#f2f2f2;--fg:#121212;--dim:#6b6b6b;--line:rgba(0,0,0,.12);--ink-rgb:18,18,18;--paper-rgb:246,246,244;color-scheme:light}
 :root[data-style=glass]{--r:10px}
 :root[data-theme=light] .scan{display:none}

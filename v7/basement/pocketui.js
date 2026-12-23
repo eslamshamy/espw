@@ -213,7 +213,10 @@ window.PocketUI = (function () {
       { w: 380, cls: "pk-small", status: "1 credit", right: "Arcade" });
   }
 
-  const OPEN = { about, works, research, fab, contact, arcade };
+  // the television switches on by itself: walk up to it, then the picture opens
+  function tv() { setTimeout(() => { location.hash = "#race"; }, reduce ? 0 : 420); }
+
+  const OPEN = { about, works, research, fab, contact, arcade, tv };
   UI.openStation = (i) => { if (i !== PK.station()) PK.go(i); if (PK.zoom) PK.zoom(); OPEN[PK.STATIONS[i].id](); };
 
   /* ---------------- arrow pad ---------------- */

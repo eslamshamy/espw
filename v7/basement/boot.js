@@ -1,8 +1,8 @@
-/* runs in the head before the basement paints: it takes the settings chosen upstairs (theme, corners, tint; Egyptian blue when none)
+/* runs in the head before the basement paints: it takes the settings chosen upstairs (theme, corners, tint; blue until one is chosen, grey for none)
    and hands them to the CSS and to the canvases (window.BM, window.ACCENT) */
 (function () {
   var d = document.documentElement, l = {}; try { l = { th: localStorage.getItem('k-mode'), st: localStorage.getItem('k-style'), ti: localStorage.getItem('k-tint'), so: localStorage.getItem('k-sound') }; } catch (e) {}
-  var light = l.th === 'light' || (l.th !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches), hex = l.ti && /^#[0-9a-f]{6}$/i.test(l.ti) ? l.ti : '#1034a6';
+  var light = l.th === 'light' || (l.th !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches), hex = !l.ti ? '#1034a6' : /^#[0-9a-f]{6}$/i.test(l.ti) ? l.ti : light ? '#4b4b4e' : '#6a6a6e';
   var acc = [1, 3, 5].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
   var lum = function (c) { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }, L = .2126 * lum(acc[0]) + .7152 * lum(acc[1]) + .0722 * lum(acc[2]);
   /* on a dark floor a deep tint is lifted a little so its glow still reads; the solid accent stays the one picked */

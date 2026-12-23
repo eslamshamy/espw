@@ -4,9 +4,9 @@
    With the testimonials in between it is two legs: the dots first draw the "Kind words" heading (which stays beside its notes while
    they are read), then leave it for the contact heading. Without the testimonials it is the one trip, as before.
    The real heading stays in the page, see-through while the dots draw it, for reading machines and selection.
-   The dots belong to home5.js (window.__kDOTS: halo, hide, size, fg); this is a fixed layer over the page. */
+   The dots belong to home5.js (window.__kDOTS: halo, hide, dot, fg); how a word in dots looks and feels is letters.js; this is a fixed layer over the page. */
 (() => {
-const D = document, body = D.body, root = D.documentElement, DOTS = window.__kDOTS;
+const D = document, body = D.body, root = D.documentElement, DOTS = window.__kDOTS, LT = window.KLT;
 const head = D.querySelector('.contact .c-head'), hero = D.getElementById('hero'), kw = D.querySelector('.voices .vo-h');
 if (!DOTS || !head || !hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 const AR = root.lang === 'ar';
@@ -20,17 +20,13 @@ const sample = (head) => {
   const ws = [...head.querySelectorAll('.w')], hr = head.getBoundingClientRect(); if (!ws.length || !hr.width) return [];
   const saved = ws.map((w) => [w.style.transform, w.style.opacity]); ws.forEach((w) => { w.style.transition = 'none'; w.style.transform = 'none'; });
   const hr2 = head.getBoundingClientRect(), pad = 20, ow = Math.ceil(hr2.width + pad * 2), oh = Math.ceil(hr2.height + pad * 2);
-  const oc = D.createElement('canvas'); oc.width = ow; oc.height = oh; const o = oc.getContext('2d'), cs = getComputedStyle(head);
-  o.fillStyle = '#000'; o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; o.direction = AR ? 'rtl' : 'ltr'; o.textAlign = AR ? 'right' : 'left';
-  if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing;
-  ws.forEach((w) => { const r = w.getBoundingClientRect(), m = o.measureText(w.textContent), fa = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * .2;
-    o.fillText(w.textContent, (AR ? r.right : r.left) - hr2.left + pad, r.top - hr2.top + pad + (r.height - (fa + fd)) / 2 + fa); });
+  const cs = getComputedStyle(head), rs = ws.map((w) => w.getBoundingClientRect());
+  const pts = LT.sample(ow, oh, LT.grid(), (o) => { o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; o.direction = AR ? 'rtl' : 'ltr'; o.textAlign = AR ? 'right' : 'left';
+    if ('letterSpacing' in o) o.letterSpacing = cs.letterSpacing;
+    ws.forEach((w, i) => { const r = rs[i], m = o.measureText(w.textContent), fa = m.fontBoundingBoxAscent || parseFloat(cs.fontSize) * .8, fd = m.fontBoundingBoxDescent || parseFloat(cs.fontSize) * .2;
+      o.fillText(w.textContent, (AR ? r.right : r.left) - hr2.left + pad, r.top - hr2.top + pad + (r.height - (fa + fd)) / 2 + fa); }); }, pad, oh - pad);
   ws.forEach((w, i) => { w.style.transform = saved[i][0]; w.style.opacity = saved[i][1]; }); requestAnimationFrame(() => ws.forEach((w) => (w.style.transition = '')));
-  const px = o.getImageData(0, 0, ow, oh).data;
-  /* the hero's own grid, so the heading is filled as densely as the name */
-  const st = DOTS.size(), pts = [];
-  for (let y = 0; y < oh; y += st) for (let x = 0; x < ow; x += st) if (px[(y * ow + x) * 4 + 3] > 120) pts.push([x - pad, y - pad]);
-  return pts;
+  return pts.map((p) => [p[0] - pad, p[1] - pad, p[2]]);
 };
 
 /* pair each dot of the halo with a point of the heading: both sorted left to right, so every dot takes a short way down.
@@ -44,8 +40,9 @@ const pair = () => {
   const P = two ? Math.max(pts.length, pk.length) : pts.length;
   const hi = H0.map((h, i) => [h[0], i]).sort((a, b) => a[0] - b[0]), srt = (a) => a.map((p, i) => [p[0] + p[1] * .15, i]).sort((x, y) => x[0] - y[0]);
   const ci = srt(pts), ki = two ? srt(pk) : [];
-  T = []; for (let k = 0; k < P; k++) { const p = pts[ci[Math.floor(k * pts.length / P)][1]], r = two ? pk[ki[Math.floor(k * pk.length / P)][1]] : [0, 0];
-    T.push({ src: hi[Math.floor(k / P * N)][1], tx: p[0], ty: p[1], tx1: r[0], ty1: r[1], dl: Math.random() * .3, ox: 0, oy: 0, vx: 0, vy: 0 }); }
+  /* where a word has fewer points than there are dots, the spare ones arrive unseen, so every word is equally bright */
+  T = []; let c0 = -1, r0 = -1; for (let k = 0; k < P; k++) { const c = Math.floor(k * pts.length / P), n = two ? Math.floor(k * pk.length / P) : 0, p = pts[ci[c][1]], r = two ? pk[ki[n][1]] : [0, 0, 1];
+    T.push({ src: hi[Math.floor(k / P * N)][1], tx: p[0], ty: p[1], a: c === c0 ? 0 : p[2], tx1: r[0], ty1: r[1], a1: two && n === r0 ? 0 : r[2], dl: Math.random() * .3, ox: 0, oy: 0, vx: 0, vy: 0 }); c0 = c; r0 = n; }
   return true;
 };
 
@@ -60,59 +57,56 @@ const ez = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mix 
 
 /* once the heading is drawn it plays like the name in the hero: the pointer parts the dots, a press swirls them, and a press held
    on the heading for three seconds drains them into the pointer and drops the page into the void (home5.js does the fall) */
-let mg = 0, mgT = 0, hold0 = 0, lastTick = 0;
-let flying = false;   /* back from the void into this heading: the void's sheet draws the flight (home5.js FROMV), this layer waits */
+let mg = 0, mgT = 0, hold0 = 0;
+/* a heading is there to play with once its letters stand: the notes' heading while they are read, the contact heading at the end */
+const resting = (a, b) => two ? (a > .98 && b < .02) || b > .98 : a > .98;
+let ready = false, near0 = head, again = 0;
 const frame = (t) => { raf = 0; t = t || performance.now();
-  if (flying) { cv.style.opacity = '0'; DOTS.hide(true); head.classList.add('dotted'); return; }
   if (body.dataset.v !== 'work') { cv.style.opacity = '0'; DOTS.hide(false); head.classList.remove('dotted'); return; }
   if (!T.length) two = !!kw && kw.getClientRects().length > 0;
-  const [uA, uB] = prog(); fin = two ? uB : uA;
+  const [uA, uB] = prog(); fin = two ? uB : uA; ready = resting(uA, uB); near0 = two && uB < .5 ? kw : head;
   if (uA <= 0) { if (last !== 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cv.style.opacity = '0'; DOTS.hide(false); head.classList.remove('dotted'); if (kw) kw.classList.remove('dotted'); } last = 0; return; }
-  if (!T.length && !pair()) return;
+  if (!T.length && !pair()) { clearTimeout(again); again = setTimeout(go, 200); return; }   /* the name's dots are not there yet (the page opened here, not at the top): ask again */
   cv.style.opacity = '1'; DOTS.hide(true); head.classList.toggle('dotted', two ? uB > 0 : true);
   if (kw) kw.classList.toggle('dotted', two);   /* the notes' heading is drawn by the dots, and goes with them when they leave: no solid word is left behind */
-  const H0 = DOTS.halo(), hr = head.getBoundingClientRect(), kr = two ? kw.getBoundingClientRect() : null, s = mix(DOTS.dot(), DOTS.size() * .46, ez(uA)), fg = DOTS.fg(), acc = DOTS.acc();
+  const H0 = DOTS.halo(), hr = head.getBoundingClientRect(), kr = two ? kw.getBoundingClientRect() : null, s = DOTS.dot(), fg = DOTS.fg(), acc = DOTS.acc();
   mg += (mgT - mg) * .12;
-  const hp = hold0 && !DOTS.gone() ? Math.min(1, Math.max(0, (t - hold0 - 250) / (DOTS.holdMs - 250))) : 0;
+  const hp = hold0 && !DOTS.gone() ? Math.min(1, Math.max(0, (t - hold0 - 250) / (LT.HOLD - 250))) : 0;
   if (hold0 || hp) DOTS.veil(hp);
-  const Rr = innerWidth < 760 ? 48 : 74, VR = Rr * 2.6 * (1 + hp * 2.2);
+  /* left alone, the cursor wanders on its own (cursor.js) and the dots part round it, as in the hero */
+  const Rr = LT.radius(), kc = window.KCUR, fl = kc && kc.fly && !mgT, lx = fl ? kc.x : mx, ly = fl ? kc.y : my, still = resting(uA, uB);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   let busy = mg > .02 || mgT > 0, pushed = 0;
   const pts = [];
   for (let pass = 0; pass < 2; pass++) { g.fillStyle = pass ? acc : fg;
-    for (const q of T) { const h = H0[q.src]; if (!h) continue;
+    for (const q of T) { const h = H0[q.src % H0.length]; if (!h) continue;
       if (pass === 0) {
-        const kA = ez(Math.min(1, Math.max(0, (uA - q.dl) / (1 - q.dl)))), kB = two ? ez(Math.min(1, Math.max(0, (uB - q.dl) / (1 - q.dl)))) : kA, k = kB;
+        const kA = ez(Math.min(1, Math.max(0, (uA - q.dl) / (1 - q.dl)))), kB = two ? ez(Math.min(1, Math.max(0, (uB - q.dl) / (1 - q.dl)))) : kA;
         let x, y;
         if (!two) { x = mix(h[0], hr.left + q.tx, kA); y = mix(h[1], hr.top + q.ty, kA); }
         else { const ax = mix(h[0], kr.left + q.tx1, kA), ay = mix(h[1], kr.top + q.ty1, kA); x = mix(ax, hr.left + q.tx, kB); y = mix(ay, hr.top + q.ty, kB); }
-        if (k > .98) { const dx = x + q.ox - mx, dy = y + q.oy - my, d2 = dx * dx + dy * dy, hv = q.hv || 0;
-          if (mg > .02) { if (d2 < VR * VR) { const dd = Math.sqrt(d2) || 1, f = (1 - dd / VR) * 1.2 * mg * (1 + hp * 2.5); q.vx += -dx / dd * f * .6 + dy / dd * f; q.vy += -dy / dd * f * .6 - dx / dd * f; q.hv = 1; pushed++; } }
-          else if (d2 < Rr * Rr) { const dd = Math.sqrt(d2) || 1, f = 1 - dd / Rr; q.vx += dx / dd * f * f * 4.2; q.vy += dy / dd * f * f * 4.2; q.hv = 1; pushed++; }
-          if (q.hv) q.hv = q.hv > .02 ? q.hv * .972 : 0;
-          const kk = (.075 - .045 * hv) * (1 - .85 * mg), dmp = .8 + .08 * hv;
-          q.vx = (q.vx - q.ox * kk) * dmp; q.vy = (q.vy - q.oy * kk) * dmp; q.ox += q.vx; q.oy += q.vy;
-          if (Math.abs(q.ox) + Math.abs(q.oy) > .1 || q.hv) busy = true; else q.ox = q.oy = 0;
+        if (still && LT.push(q, x + q.ox - lx, y + q.oy - ly, Rr, mg, hp)) pushed++;
+        if (q.hv || q.ox || q.oy) { const hv = LT.cool(q); LT.pull(q, -q.ox, -q.oy, .075 - .02 * hv, mg); q.ox += q.vx; q.oy += q.vy;
+          if (Math.abs(q.ox) + Math.abs(q.oy) > .05 || q.hv) busy = true; else q.ox = q.oy = q.vx = q.vy = 0;
           x += q.ox; y += q.oy; }
-        q.x = x; q.y = y; q.a = mix(h[2], 1, kA); q.hot = (q.hv || 0) > .05 && Math.abs(q.ox) + Math.abs(q.oy) > 2.5;
+        q.x = x; q.y = y; q.al = two ? mix(mix(h[2], q.a1, kA), q.a, kB) : mix(h[2], q.a, kA); q.hot = (q.hv || 0) > .05 && Math.abs(q.ox) + Math.abs(q.oy) > 2.5;
         pts.push([x, y, q.vx, q.vy]); }
-      if (!!q.hot !== (pass === 1)) continue;
-      g.globalAlpha = q.a; g.fillRect(q.x - s / 2, q.y - s / 2, s, s); } }
-  if (hp > 0) { g.globalAlpha = .9; g.strokeStyle = acc; g.lineWidth = 2; g.beginPath(); g.arc(mx, my, 20 + 6 * hp, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * hp); g.stroke(); }
+      if (!!q.hot !== (pass === 1) || q.al < .02) continue;
+      g.globalAlpha = q.al; g.fillRect(q.x - s / 2, q.y - s / 2, s, s); } }
+  if (hp > 0) LT.dial(g, mx, my, hp, acc);
   g.globalAlpha = 1; last = two ? uA + uB : uA;
-  if (pushed > 24 && t - lastTick > 110 && window.__kSnd) { lastTick = t; window.__kSnd(2600 + Math.random() * 900, .016, .012); }
   if (hp >= 1) { hold0 = 0; mgT = 0; DOTS.toVoid(pts); return; }
   if (busy || hold0) raf = requestAnimationFrame(frame); };
 const go = () => { if (!raf) raf = requestAnimationFrame(frame); };
 
 size();
-addEventListener('scroll', go, { passive: true });
+addEventListener('scroll', go, { passive: true }); addEventListener('k-fly-off', go);
 addEventListener('resize', () => { size(); T = []; go(); });
-addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (fin > .98) go(); }, { passive: true });
+addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; if (ready) go(); }, { passive: true });
 D.addEventListener('pointerleave', () => { mx = my = -1e4; go(); });
-addEventListener('pointerdown', (e) => { if (fin < .98 || e.button || e.target.closest('a, button, input, textarea, select, label, form, .sb, .top, .kg, .kg-panel') || (window.KMaze && KMaze.on())) return;
+addEventListener('pointerdown', (e) => { if (!ready || e.button || e.target.closest('a, button, input, textarea, select, label, form, .sb, .top, .kg, .kg-panel') || (window.KMaze && KMaze.on())) return;
   mx = e.clientX; my = e.clientY; mgT = 1;
-  const r = head.getBoundingClientRect(), near = mx > r.left - 60 && mx < r.right + 60 && my > r.top - 50 && my < r.bottom + 50;
+  const r = near0.getBoundingClientRect(), near = mx > r.left - 60 && mx < r.right + 60 && my > r.top - 50 && my < r.bottom + 50;
   hold0 = near && !(window.KGuide && KGuide.active && KGuide.active()) ? performance.now() : 0; go(); });
 const up = () => { if (!mgT && !hold0) return; mgT = 0; if (hold0) DOTS.veil(0); hold0 = 0; go(); };
 addEventListener('pointerup', up); addEventListener('pointercancel', up);
@@ -125,14 +119,6 @@ if (window.ResizeObserver) { let w0 = 0, k0 = 0; new ResizeObserver((en) => { co
 /* the halo keeps turning while it is on screen; follow it during the trip */
 /* and while the heading itself slides (the side menu opening pushes the page over without any scroll), follow it */
 let sig0 = '';
-(function tick() { if (last > 0 && body.dataset.v === 'work' && !D.hidden) { const r = head.getBoundingClientRect(), r2 = two && kw ? kw.getBoundingClientRect() : r, sig = r.left + ',' + r.top + ',' + r2.left + ',' + r2.top; if (fin < 1 || sig !== sig0) { sig0 = sig; go(); } } requestAnimationFrame(tick); })();
+(function tick() { if (last > 0 && body.dataset.v === 'work' && !D.hidden) { const r = head.getBoundingClientRect(), r2 = two && kw ? kw.getBoundingClientRect() : r, sig = r.left + ',' + r.top + ',' + r2.left + ',' + r2.top; if (fin < 1 || sig !== sig0 || (window.KCUR && KCUR.fly)) { sig0 = sig; go(); } } requestAnimationFrame(tick); })();
 
-/* back from the void, having left from here: glide straight to the contact section and let the void's dots fly into the heading */
-const FV = window.__kFROMV;
-if (FV && FV.to === 'contact') { flying = true;
-  const sec = head.closest('.contact') || head, nf = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  (D.fonts && D.fonts.ready ? D.fonts.ready : Promise.resolve()).then(async () => {
-    for (let i = 0; i < 60; i++) { scrollTo(0, sec.getBoundingClientRect().top + scrollY - 40); await nf(); T = []; if (pair()) break; }
-    const hr = head.getBoundingClientRect(); last = 1; fin = 1;
-    FV.fly(T.map((q) => [hr.left + q.tx, hr.top + q.ty]), DOTS.size() * .46, () => { flying = false; last = -1; go(); }); }); }
 })();

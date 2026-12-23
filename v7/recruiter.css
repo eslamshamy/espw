@@ -10,7 +10,7 @@
 .rv-top { display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); font: 400 .6875rem/1.2 var(--mono); color: var(--dim); text-transform: uppercase; letter-spacing: .04em; } .rv-top p { margin: 0; }
 [lang=ar] .rv-top { text-transform: none; letter-spacing: 0; font-size: .8125rem; font-family: var(--sans); }
 .rv-id { padding: clamp(26px, 4vw, 44px) 0 8px; }
-.rv-id h2 { margin: 0; font: 600 clamp(2.25rem, 5.4vw, 4rem)/1 Archivo, 'Readex Pro', sans-serif; letter-spacing: -.03em; } [lang=ar] .rv-id h2 { letter-spacing: 0; line-height: 1.25; font-family: 'Readex Pro', sans-serif; }
+.rv-id h2 { margin: 0; font: var(--dw) clamp(2.25rem, 5.4vw, 4rem)/1 var(--display); letter-spacing: -.01em; } [lang=ar] .rv-id h2 { letter-spacing: 0; line-height: 1.25; }
 .rv-role { margin: 12px 0 0; font: 500 1.125rem/1.3 var(--sans); color: var(--acc-l, color-mix(in srgb, var(--acc) 62%, var(--fg))); }
 .rv-sum { margin: 18px 0 0; max-width: 46em; font-size: 1.0625rem; line-height: 1.7; color: color-mix(in srgb, var(--fg) 88%, transparent); text-wrap: pretty; }
 .rv-act { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
@@ -26,7 +26,7 @@
 .rv-cases a:hover { background: var(--s2); transform: translateY(-3px); }
 .rv-im { display: block; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(12px * var(--rs) + 2px); background: var(--s2); } .rv-im img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform var(--t3) var(--e); } .rv-cases a:hover .rv-im img { transform: scale(1.04); }
 .rv-cases a > div { padding: 14px 8px 0; flex: 1; }
-.rv-cases b { display: block; font: 600 1.1875rem/1.25 var(--display); letter-spacing: -.015em; } [lang=ar] .rv-cases b { letter-spacing: 0; line-height: 1.4; }
+.rv-cases b { display: block; font: 600 1.1875rem/1.25 var(--sans); letter-spacing: -.015em; } [lang=ar] .rv-cases b { letter-spacing: 0; line-height: 1.4; }
 .rv-cases p { margin: 8px 0 0; font-size: .875rem; line-height: 1.6; color: color-mix(in srgb, var(--fg) 82%, transparent); } .rv-cases small { display: block; margin-top: 8px; font: 400 .6875rem/1.3 var(--mono); color: var(--dim); }
 [lang=ar] .rv-cases small { font-family: var(--sans); font-size: .8125rem; }
 .rv-cols { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 clamp(24px, 5vw, 64px); }
