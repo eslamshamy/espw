@@ -8,7 +8,7 @@
 const AR = document.documentElement.lang === 'ar', L = AR ? 1 : 0, MIR = AR ? -1 : 1;
 const S = {
   title: ['The void', 'الفراغ'], classicL: ['Back to the site', 'العودة إلى الموقع'], uniL: ['Universe', 'العالم'],
-  soundOff: ['Sound off', 'الصوت مغلق'], soundOn: ['Sound on', 'الصوت مفتوح'], chap: ['Chapter', 'الفصل'], read: ['Read my story', 'اقرأ قصتي'], introH: ['Eslam ElShamy', 'إسلام الشامي'],
+  soundOff: ['Sound off', 'الصوت مغلق'], soundOn: ['Sound on', 'الصوت مفتوح'], chap: ['Chapter', 'الفصل'], read: ['Read my story', 'اقرأ قصتي'], introH: ['Eslam El-Shamy', 'إسلام الشامي'],
   hint: ['Scroll to walk in. Click a planet to enter its universe. Move the cursor to stir the sand, hold to blow it away.', 'مرّر للدخول. انقر كوكبًا لتدخل عالمه. حرّك المؤشر لتحريك الرمال، واضغط مطولًا لتذروها الرياح.'], hintT: ['Scroll to walk in. Tap a planet to enter its universe, hold to blow the sand away.', 'مرّر للدخول. انقر كوكبًا لتدخل عالمه، واضغط مطولًا لتذرو الرياح الرمال.'],
   tips: ['Click: ripple · Hold: wind', 'انقر: موجة · اضغط مطولًا: رياح'], tipsT: ['Tap: ripple · Hold: wind', 'انقر: موجة · اضغط مطولًا: رياح'], rooms: ['Scenes', 'المشاهد'],
   exK: ['Keep scrolling', 'واصل التمرير'], exT: ['Back to the classic site', 'العودة إلى الموقع الكلاسيكي'], exGo: ['Go now', 'اذهب الآن'],

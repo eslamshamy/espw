@@ -29,6 +29,10 @@ $$('[data-i18n]').forEach((el) => { const v = T(el.dataset.i18n); if (typeof v =
   const U = UNIVERSE[KU.get()], l1 = mk('span', 'sub-l', U ? U.line[AR ? 1 : 0] : T('kHeroSub')), l2 = mk('span', 'sub-l');
   l2.append(T('kHeroNow') + ' ', co(), ' ', mk('span', 'sub-gap', '|'), ' ', mk('span', 'sub-ma', T('kHeroEdu')));
   p.append(l1, l2); } }
+/* beside my photo in the bar: where I am and, under it, that I am open to work (content/now.md); a press on that goes down to the contact section */
+{ const N = window.NOW || {}, st = document.createElement('div'); st.className = 'av-st'; const l = document.createElement('span'); l.textContent = (AR && N.place_ar) || N.place || T('kHeroBase'); st.append(l);
+  if (N.open_to_work) { const o = document.createElement('a'), d = document.createElement('i'); o.className = 'ow'; o.href = '#contact'; d.className = 'ow-d'; o.append(d, T('kHeroOpen')); st.append(o); }
+  $('.top .av').after(st); }
 $$('[data-i18n-label]').forEach((el) => { const v = T(el.dataset.i18nLabel); if (typeof v === 'string') el.setAttribute('aria-label', v); });
 
 /* ---------- the shelf: projects with a picture first, the rest after ---------- */
@@ -38,7 +42,7 @@ let ORDER, HOME, list; const atHome = (p) => (p.cats || []).some((c) => HOME.inc
 const deal = () => { const U = UNIVERSE[KU.get()]; HOME = U ? U.home : ['graphic', 'multimedia', 'uiux', 'coding']; ORDER = (U ? U.first : ['imet', 'sensors', 'bahrain', 'bauhausifier', 'dessau', 'a2o']).filter((s) => { const p = P(s); return p && p.img; });
   list = [...ORDER.map(P), ...ALL_PROJECTS.filter((p) => !ORDER.includes(p.slug) && p.img)].filter((p) => p && atHome(p)); }; deal();
 const catsOf = (p) => HOME.filter((c) => (p.cats || []).includes(c)).map((c) => esc(CATS[c][AR ? 'ar' : 'en'])).join(' · ');
-const dealGrid = () => { $('#track').innerHTML = list.map((p, i) => `<li style="--i:${i}" data-i="${i}"><a href="${href(p)}" aria-label="${esc(X(p).title)}"><div class="im"><img src="${small(p.img)}" alt="" decoding="async"><span class="pill" aria-hidden="true">${esc(X(p).title)}${year(p) ? ` <i dir="ltr">${year(p)}</i>` : ''}</span></div>
+const dealGrid = () => { $('#track').innerHTML = list.map((p, i) => `<li style="--i:${i}" data-i="${i}"><a href="${href(p)}" aria-label="${esc(X(p).title)}"><div class="im"><img src="${small(p.img)}" alt="" decoding="async" loading="lazy"><span class="pill" aria-hidden="true">${esc(X(p).title)}${year(p) ? ` <i dir="ltr">${year(p)}</i>` : ''}</span></div>
   <p class="cap"><b>${esc(X(p).title)}</b><span dir="ltr">${year(p)}</span></p><p class="cc">${catsOf(p)}</p></a></li>`).join(''); }; dealGrid();
 const track = $('#track'), shelf = $('#shelf');
 const step = () => (track.firstElementChild ? track.firstElementChild.offsetWidth + 16 : 600);
@@ -61,9 +65,9 @@ const REEL = { imet: ['imet-4', 'imet-3', 'imet-8'], bahrain: ['bahrain-pavilion
 const SPX = .8;   /* page scrolled for one pixel of row */
 let CH = [], CY = [], deck = [], N = 0, cw = 900, ch = 560, GAP = 14, PAD = 40, RW = 1440, travel = 0, pos = 0, tgt = 0, vel = 0, col = false, built = false, raf = 0, last = 0, hold = false, front = 0, rdrag = null;
 const deckNow = () => { const h = window.__kHit && shelf.dataset.mode === 'ring' ? window.__kHit : null, all = list.map((_, i) => i), sub = all.filter((i) => !h || h(i)); return sub.length ? sub : all; };
-const buildRing = () => { if (built) return; built = true; deck = deckNow(); N = deck.length; const big = innerWidth >= 760;
+const buildRing = () => { if (built) return; built = true; deck = deckNow(); N = deck.length; const big = innerWidth >= 760 && Math.min((innerHeight - 384) * 1.62, innerWidth * .78) * (devicePixelRatio || 1) > 1000;   /* the large file only where the card shows more than the small one has */
   cam.innerHTML = deck.map((i, n) => { const p = list[i], m = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{4})?(?!.*\d{4})/), y = m ? m[0] : '', src = (f) => (big ? f : small(f)), more = (REEL[p.slug] || []).map((f) => `img/${f}.webp`).filter((f) => f !== p.img);
-    return `<a${big || !(REEL[p.slug] || []).length ? '' : ' class="tall"'} href="${href(p)}" data-i="${i}" data-slug="${p.slug}" aria-label="${esc(X(p).title)}${y ? ', ' + esc(y) : ''}"><span class="rc"><span class="rp"><img class="on" src="${src(p.img)}" alt="" decoding="async"${n > 2 ? ' loading="lazy"' : ''} draggable="false">${more.map((f) => `<img data-src="${src(f)}" alt="" decoding="async" draggable="false">`).join('')}</span>
+    return `<a${innerWidth >= 760 || !(REEL[p.slug] || []).length ? '' : ' class="tall"'} href="${href(p)}" data-i="${i}" data-slug="${p.slug}" aria-label="${esc(X(p).title)}${y ? ', ' + esc(y) : ''}"><span class="rc"><span class="rp"><img class="on" src="${src(p.img)}" alt="" decoding="async"${n > 2 ? ' loading="lazy"' : ''} draggable="false">${more.map((f) => `<img data-src="${src(f)}" alt="" decoding="async" draggable="false">`).join('')}</span>
       <span class="pill" aria-hidden="true">${esc(X(p).title)}${y ? ` <i dir="ltr">${esc(y)}</i>` : ''}</span></span><span class="cd" aria-hidden="true">${esc(X(p).desc || '')}</span></a>`; }).join('');
   if (window.__ksv) window.__ksv(); sizeRing(); near(); };   /* the shortlist stars, as on the grid (shortlist.js) */
 /* on a phone a card is out of focus until it has come well into the window */
@@ -81,7 +85,7 @@ const rowPos = (n) => Math.min(travel, Math.max(0, PAD + cw / 2 + n * (cw + GAP)
 const draw = () => { if (!built || CALM) return; if (body.classList.contains('morph')) { hFrame(true); return; }
   $$('a', cam).forEach((a, i) => { a.style.transform = col ? `translate3d(0, ${rowY(i)}px, 0)` : `translate3d(${rowX(i)}px, 0, 0)`; a.style.opacity = ''; a.style.visibility = ''; a.tabIndex = 0; });
   const f = col ? front : Math.max(0, Math.min(N - 1, Math.round((pos + RW / 2 - PAD - cw / 2) / (cw + GAP))));
-  if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
+  ahead(); if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
 const rowGoal = () => (rowOn() && HL0 ? Math.min(travel, Math.max(0, (scrollY - HL0.top - HL0.span) / SPX)) : 0);
 let stageOn = true;   /* off screen the row stops altogether */
 const tick = (t) => { raf = 0; if (!stageOn || CALM) { last = 0; return; } const dt = Math.max(1, Math.min(50, t - (last || t - 16))); last = t; tgt = rowGoal();
@@ -107,12 +111,15 @@ const endRing = () => { if (!rdrag) return; if (rdrag.moved) {
 addEventListener('pointerup', endRing); addEventListener('pointercancel', endRing);
 ring.addEventListener('wheel', (e) => { if (rowOn() && !body.classList.contains('morph') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) { e.preventDefault(); scrollBy({ top: e.deltaX * DIR * SPX, behavior: 'instant' }); } }, { passive: false });
 addEventListener('resize', sizeRing);
-/* the covers further along are fetched once the page has settled, so the row never shows an empty card */
-const fetchRow = () => $$('.rp img[loading]', cam).forEach((im, n) => setTimeout(() => im.removeAttribute('loading'), n * 130)); addEventListener('load', () => setTimeout(fetchRow, 1600)); addEventListener('k-list', () => setTimeout(fetchRow, 600));
+/* the covers just ahead of where the row stands are fetched as it moves, so it never shows an empty card and never fetches one nobody goes to */
+let settled = false; function ahead() { if (!settled || !built || col) return;   /* a phone's column is left to the browser: it fetches a screen or two ahead */
+  const w = cw + GAP, at = (x) => (x + RW / 2 - PAD - cw / 2) / w, a = Math.floor(Math.min(at(pos), at(tgt))) - 1, b = Math.ceil(Math.max(at(pos), at(tgt))) + 3; if (ahead.a === a && ahead.b === b && ahead.d === deck) return; ahead.a = a; ahead.b = b; ahead.d = deck;
+  for (let i = Math.max(0, a); i <= Math.min(N - 1, b); i++) { const im = cam.children[i] && cam.children[i].querySelector('.rp img[loading]'); if (im) im.removeAttribute('loading'); } }
+addEventListener('load', () => setTimeout(() => { settled = true; ahead(); }, 900)); addEventListener('k-list', () => setTimeout(ahead, 100));
 /* the pictures: every couple of seconds one of the cards in view turns to its next one */
 let leaf = 0; if (!CALM) setInterval(() => { if (!built || !stageOn || document.hidden || body.dataset.v !== 'work' || body.classList.contains('playing') || !(shelf.dataset.mode === 'ring' || body.classList.contains('morph'))) return;
   const on = [...cam.children].filter((a) => { if (a.querySelectorAll('.rp img').length < 2 || a.style.visibility === 'hidden') return false; const r = a.getBoundingClientRect(); return r.right > 40 && r.left < innerWidth - 40 && r.bottom > 60 && r.top < innerHeight - 40; }); if (!on.length) return;
-  const a = on[leaf++ % on.length], im = [...a.querySelectorAll('.rp img')], k = im.findIndex((x) => x.classList.contains('on')), nx = im[(k + 1) % im.length]; if (nx.dataset.src) { nx.src = nx.dataset.src; nx.removeAttribute('data-src'); }
+  const a = on[leaf++ % on.length], im = [...a.querySelectorAll('.rp img')], k = im.findIndex((x) => x.classList.contains('on')), nx = im[(k + 1) % im.length]; if (nx.dataset.src) { if (body.classList.contains('morph')) return;   /* behind the hero they are out of focus: not worth a download */ nx.src = nx.dataset.src; nx.removeAttribute('data-src'); }
   (nx.decode ? nx.decode() : Promise.resolve()).then(() => { im.forEach((x) => x.classList.remove('was')); if (k >= 0) im[k].classList.replace('on', 'was'); nx.classList.add('on'); }).catch(() => {}); }, 2100);
 const mode = (m) => { if (!['ring', 'grid', 'list'].includes(m)) m = 'ring'; shelf.dataset.mode = m; body.dataset.mode = m;
   ['Ring', 'Grid', 'List'].forEach((k) => $('#m' + k).setAttribute('aria-pressed', m === k.toLowerCase()));
@@ -122,7 +129,9 @@ const picsNow = () => shelf.dataset.mode === 'ring' ? $$('a[data-i]', cam).filte
   : shelf.dataset.mode === 'grid' ? $$('#track li:not([hidden])').map((li) => [list[li.dataset.i].slug, li.querySelector('.im')]) : [];
 const toMode = (m) => { if (m === shelf.dataset.mode) return; const y = HL0 ? Math.min(scrollY, HL0.top + HL0.span) : scrollY; if (body.classList.contains('morph')) return mode(m);
   KM.swap(() => { mode(m); void document.body.offsetHeight; scrollTo({ top: y, behavior: 'instant' }); if (m === 'ring') { pos = 0; draw(); } if (m === 'list' && !CALM) $$('.wl-r:not([hidden])', shelf).slice(0, 12).forEach((el, n) => el.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)', delay: n * 35, fill: 'backwards' })); }, picsNow); };
-$('#mList').addEventListener('click', () => toMode('list')); $('#mGrid').addEventListener('click', () => toMode('grid')); $('#mRing').addEventListener('click', () => toMode('ring'));
+$('#mList').addEventListener('click', () => toMode('list')); /* the grid takes its shape from its pictures, so they are there before it opens */
+const gridPics = () => { const im = $$('#track img[loading]'); im.forEach((x) => x.removeAttribute('loading')); return Promise.race([Promise.all($$('#track li:not([hidden]) img').slice(0, 9).map((x) => x.decode().catch(() => {}))), new Promise((r) => setTimeout(r, 1200))]); };
+$('#mGrid').addEventListener('pointerenter', gridPics, { once: true }); $('#mGrid').addEventListener('click', () => { if (shelf.dataset.mode !== 'grid') gridPics().then(() => toMode('grid')); }); $('#mRing').addEventListener('click', () => toMode('ring'));
 { let m = 'ring'; try { m = sessionStorage.getItem('k-mode') || 'ring'; } catch (e) {} mode(m); }
 
 /* ---------- the hero: my name, what I do and where, set on the upper edge of a row of cards that is still dark and out of focus. Scrolling
@@ -132,8 +141,12 @@ const hero = $('#hero'), heroTx = $('#heroTx'), headEl = $('.head'), heroSp = $(
 const FX = !CALM; if (FX) body.classList.add('fx', 'morph');
 /* the opening plays when someone arrives, not when they come back from a page of the site */
 let sameSite = false; try { sameSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+/* and only the first time: whoever comes again finds the words already there */
+let came = false; try { came = localStorage.getItem('k-came') === '1'; localStorage.setItem('k-came', '1'); } catch (e) {}
 const fromVoid = !!(window.KFly && KFly.under);
-const OPEN = FX && !sameSite && !fromVoid && !location.hash && scrollY < 8 && !root.classList.contains('fromv'); if (OPEN) { body.classList.add('opening'); setTimeout(() => body.classList.replace('opening', 'opened'), 4300); }
+const OPEN = FX && !sameSite && !fromVoid && !location.hash && scrollY < 8 && !root.classList.contains('fromv') && !came; if (OPEN) { body.classList.add('opening'); setTimeout(() => body.classList.replace('opening', 'opened'), 2700); } else if (came) body.classList.add('opened');
+/* on arrival the view does not fade in on top of that; it does again when one comes back to it from another view */
+if (OPEN || came) { const w = $('#v-work'); if (w) { w.style.animation = 'none'; new MutationObserver((_, o) => { if (body.dataset.v !== 'work') { w.style.animation = ''; o.disconnect(); } }).observe(body, { attributes: true, attributeFilter: ['data-v'] }); } }
 $('#headSub').textContent = T('kHeadSub').replace('{n}', list.length);
 let HL0 = null, hRaf = 0, hLastP = -1, hE = 0;
 const ease = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
@@ -226,7 +239,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requ
 
 /* ---------- highlights: a stack of three, opening a viewer of twelve ---------- */
 const HL = [['imet', 'imet-1'], ['bahrain', 'bahrain-pavilion-1'], ['bauhausifier', 'bauhausifier-2'], ['imet', 'imet-3'], ['holodeck', 'holodeck-dessau-1'], ['eons', 'eons-2'], ['bahrain', 'bahrain-pavilion-6'], ['biomorphic', 'biomorphic-shell-5'], ['imet', 'imet-7'], ['pottery', 'parametric-pottery-5'], ['fineline', 'fine-line-1'], ['desscover', 'desscover-6']].filter(([s]) => P(s));
-$('#stk').innerHTML = HL.slice(0, 3).map(([, f]) => `<img src="img/${f}-800.webp" alt="">`).join('');
+$('#stk').innerHTML = HL.slice(0, 3).map(([, f]) => `<img src="img/${f}-800.webp" alt="" loading="lazy" decoding="async">`).join('');
 const lb = $('#lb'); let li = 0, back = null;
 const show = (i) => { li = (i + HL.length) % HL.length; const [s, f] = HL[li], p = P(s);
   const im = $('#lbImg'); im.style.animation = 'none'; im.offsetWidth; im.style.animation = ''; im.src = `img/${f}.webp`;
@@ -250,10 +263,10 @@ $('#mail').href = 'mailto:' + EMAIL; $('#mail').textContent = EMAIL;
 const HV = { compredict: 'sensors', code: 'play', bahrain: 'sakhir', zaha: 'murrine', bauhaus: 'bauhausifier', imet: 'imet' };
 const HVP = { imet: '14% 40%', code: 'contain', bahrain: '62% 50%', zaha: '50% 50%', bauhaus: '50% 40%', compredict: '50% 50%' };
 const HVJ = Object.fromEntries(Object.entries(HV).map(([k, s]) => [k, ALL_PROJECTS.find((p) => p.slug === s)]).filter(([, p]) => p));
-const bkHtml = `<a class="gc-bk" href="#" tabindex="-1" aria-hidden="true"><i class="gc-slot" aria-hidden="true"></i><span class="gb-pic">${Object.entries(HVJ).map(([k, p]) => `<span class="gb" data-k="${k}"${HVP[k] === 'contain' ? ' style="background:#0f1014"' : ''}><img src="${small(p.img)}" alt="" decoding="async" style="${HVP[k] === 'contain' ? 'object-fit:contain;object-position:50% 38%' : 'object-position:' + (HVP[k] || '50% 50%')}"></span>`).join('')}</span><b class="gb-t"></b></a>`;
+const bkHtml = `<a class="gc-bk" href="#" tabindex="-1" aria-hidden="true"><i class="gc-slot" aria-hidden="true"></i><span class="gb-pic">${Object.entries(HVJ).map(([k, p]) => `<span class="gb" data-k="${k}"${HVP[k] === 'contain' ? ' style="background:#0f1014"' : ''}><img src="${small(p.img)}" alt="" loading="lazy" decoding="async" style="${HVP[k] === 'contain' ? 'object-fit:contain;object-position:50% 38%' : 'object-position:' + (HVP[k] || '50% 50%')}"></span>`).join('')}</span><b class="gb-t"></b></a>`;
 { const nC = new Set(T('xp').map((x) => String(x[3] || '').split(/[,،]\s*/).pop())).size;
   $('#idc').innerHTML = `<div class="gc"><div class="gc-fl"><i class="gc-strap" aria-hidden="true"></i><div class="gc-in"><i class="gc-slot" aria-hidden="true"></i>
-    <div class="gc-ph"><img src="assets/portrait-520.webp" srcset="assets/portrait-520.webp 520w, assets/portrait.webp 800w" sizes="300px" alt="" width="520" height="701" decoding="async"></div>
+    <div class="gc-ph"><img src="assets/portrait-520.webp" srcset="assets/portrait-520.webp 520w, assets/portrait.webp 800w" sizes="300px" alt="" width="520" height="701" loading="lazy" decoding="async"></div>
     <div class="gc-who"><h3>${esc(T('name'))}</h3><p class="gc-r">${esc(T('gNowRole'))} · COMPREDICT</p><p class="gc-l"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14s4.5-4.2 4.5-7.6a4.5 4.5 0 0 0-9 0C3.5 9.8 8 14 8 14z"/><circle cx="8" cy="6.4" r="1.6"/></svg>${esc(T('kIdLoc'))}</p></div>
     <div class="gc-f">${[['5+', 'kSt1'], ['5', 'kSt2'], ['3', 'kSt3'], ['2', 'kSt4']].map(([n, k]) => `<div><b dir="ltr">${n}</b><span>${esc(T(k))}</span></div>`).join('')}</div>
     <a class="gc-li" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.67 0-1.92 1.3-1.92 2.65V21h-4z"/></svg>LinkedIn</a>
@@ -290,18 +303,26 @@ if (AR) $$('.archv a').forEach((a) => a.setAttribute('href', PRE + 'work.html'))
 const G = T('kG');
 const grp = (h, items) => `<h4>${esc(h)}</h4>${items.join('')}`;
 const lnk = (t, u, n = '', ext = false) => `<a href="${u}"${ext ? ' target="_blank" rel="noopener"' : ''}><span>${esc(t)}</span><small>${esc(n)}</small></a>`;
-const counts = (c) => ALL_PROJECTS.filter((p) => (p.cats || []).includes(c)).length;
-const sideWork = () => grp(G[0][0], ORDER.slice(0, 6).map(P).filter((p) => p && atHome(p)).map((p) => lnk(X(p).title, href(p), year(p))).concat(lnk(T('kAll'), PRE + 'work.html', String(ALL_PROJECTS.length)))) +
-  grp(G[1][0], HOME.filter((c) => list.some((p) => (p.cats || []).includes(c))).map((c) => `<button type="button" data-cat="${c}"><span>${esc(catName(c))}</span><small>${list.filter((p) => (p.cats || []).includes(c)).length}</small></button>`));
-$('#sbIn').innerHTML = `<div id="sbWork">${sideWork()}</div>` +
-  grp(G[2][0], [`<button type="button" data-open="recruiter"><span>${esc(T('kRV'))}</span><small>↗</small></button>`, lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@')]) +
-  grp(G[3][0], [`<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]) +
+/* what I am doing now (content/now.md, brought here by the build), the newest article, and a short foot of links. The shortlist (shortlist.js) goes on top once something is starred */
+const N0 = window.NOW || {}, nUp = N0.updated ? new Intl.DateTimeFormat(AR ? 'ar-u-nu-latn' : 'en-GB', { month: 'long', year: 'numeric' }).format(new Date(N0.updated + 'T12:00:00')) : '';
+const nIn = (u) => (/^\//.test(u) ? PRE + u.slice(1) : u), nRow = (x) => { const tx = `<span>${esc((AR && x.text_ar) || x.text)}</span>${x.note ? `<small>${esc((AR && x.note_ar) || x.note)}</small>` : ''}`; return x.link ? `<a class="nw-r" href="${esc(nIn(x.link))}"${/^http/.test(x.link) ? ' target="_blank" rel="noopener"' : ''}>${tx}</a>` : `<p class="nw-r">${tx}</p>`; };
+const nSec = (h, rows) => (rows && rows.length ? `<h4>${esc(h)}</h4>${rows.map(nRow).join('')}` : ''), NW = AR ? { now: 'الآن', on: 'أعمل على', read: 'أقرأ', learn: 'أتعلم', post: 'أحدث مقال', say: 'تواصل معي', up: 'حُدّث في ', links: 'روابط' } : { now: 'Now', on: 'Working on', read: 'Reading', learn: 'Learning', post: 'Latest article', say: 'Get in touch', up: 'Updated ', links: 'Links' };
+const nPost = () => { const i = typeof POSTS === 'undefined' ? -1 : POSTS.reduce((b, p, k) => (p.draft ? b : b < 0 || p.date > POSTS[b].date ? k : b), -1); if (i < 0) return ''; const p = POSTS[i], b = (v) => (Array.isArray(v) ? v[AR ? 1 : 0] || v[0] : v || '');
+  return `<h4>${esc(NW.post)}</h4><a class="nw-p" href="${(AR && p.hasAr !== false ? 'ar/' : '') + 'blog/' + p.slug + '/'}" data-slug="${esc(p.slug)}">${p.cover ? `<img data-src="${esc(p.coverS || p.cover)}" alt="" decoding="async">` : ''}<span>${b(p.title)}</span><small>${b(p.tag)}${p.mins ? ` · <bdi>${p.mins}</bdi> ${T('wMin')}` : ''}</small></a>`; };
+$('#sbIn').innerHTML = `<section class="nw"><p class="nw-h">${esc(NW.now)}</p>${N0.open_to_work ? `<p class="nw-o"><i class="ow-d"></i>${esc(T('kHeroOpen'))}</p>` : ''}<p class="nw-w">${esc((AR && N0.place_ar) || N0.place || T('kHeroBase'))} · <time dir="ltr"></time></p>${N0.open_to_work ? `<button type="button" class="nw-b" data-contact>${esc(NW.say)}</button>` : ''}
+  ${nSec(NW.on, N0.working_on)}${nSec(NW.read, N0.reading)}${nSec(NW.learn, N0.learning)}${nPost()}</section>` +
+  `<div class="nw-f">` + grp(NW.links, [`<button type="button" data-open="recruiter"><span>${esc(T('kRV'))}</span><small>↗</small></button>`, lnk('LinkedIn', 'https://linkedin.com/in/eslamshamy', '↗', true), lnk(T('kThesis'), 'https://doi.org/10.25673/124351', '↗', true), lnk(T('kCV'), 'assets/Eslam-ElShamy-CV.pdf', 'PDF'), lnk(T('kMail'), 'mailto:' + EMAIL, '@'), `<button type="button" data-open="play"><span>${esc(T('kPlay'))}</span><small>P</small></button>`, `<button type="button" id="sbPg"><span>${esc(T('pg'))}</span><small>↘</small></button>`, lnk(T('gVoid'), 'void.html', '○')]) + `${nUp ? `<p class="nw-u">${esc(NW.up + nUp)}</p>` : ''}</div>` +
   `<div class="sb-ph">${grp(T('kPref'), [`<button type="button" id="sbPref"><span>${esc(AR ? 'المظهر واللغة' : 'Look and language')}</span></button>`, `<button type="button" id="sbSnd" role="switch" aria-checked="false"><span>${esc(AR ? 'الصوت' : 'Sound')}</span><span class="tgl" aria-hidden="true"><i></i></span></button>`])}</div>`;   /* on a phone the header has no room for these two */
+{ const tm = $('.nw-w time'), f = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' }), tk = () => { tm.textContent = f.format(new Date()); }; tk(); setInterval(tk, 15000); }
+document.addEventListener('click', (e) => { const c = e.target.closest('.ow, [data-contact]'); if (c) { e.preventDefault(); if (innerWidth < 1100) setSb(false); const s = $('.contact'); if (s) s.scrollIntoView({ behavior: CALM ? 'auto' : 'smooth' }); return; }
+  const a = e.target.closest('.nw-p'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; const i = POSTS.findIndex((p) => p.slug === a.dataset.slug), r = $(`.bl-r[data-i="${i}"]`); if (!r) return; e.preventDefault(); if (innerWidth < 1100) setSb(false); go('blog', true); setTimeout(() => r.click(), 420); });
 $('#sbPref').addEventListener('click', () => { setSb(false); setTimeout(() => prefOpen(true), 380); });
-$('#sbSnd').addEventListener('click', () => { const b = $('#pref [data-k=sound] [data-v]'); if (b) b.click(); });
+$$('#sbSnd, #hSnd').forEach((s) => s.addEventListener('click', () => { const b = $('#pref [data-k=sound] [data-v]'); if (b) b.click(); }));
 $('#sbPg').addEventListener('click', () => { setSb(false); $('#pgTab').click(); });
 const sb = $('#sb'), sbBtn = $('#sbBtn');
-const setSb = (o) => { body.classList.toggle('sb-open', o); sbBtn.setAttribute('aria-expanded', o); if (o) sb.removeAttribute('inert'); else sb.setAttribute('inert', ''); try { localStorage.setItem('k-sb', o ? '1' : '0'); } catch (e) {} };
+const setSb = (o) => { if (o !== body.classList.contains('sb-open')) setTimeout(() => window.__kd && window.__kd(), 620);   /* my name's dots are laid again where it now stands */
+  if (o) $$('#sb img[data-src]').forEach((im) => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+  body.classList.toggle('sb-open', o); sbBtn.setAttribute('aria-expanded', o); if (o) sb.removeAttribute('inert'); else sb.setAttribute('inert', ''); try { localStorage.setItem('k-sb', o ? '1' : '0'); } catch (e) {} };
 sbBtn.addEventListener('click', () => setSb(!body.classList.contains('sb-open')));
 try { if (localStorage.getItem('k-sb') === '1' && innerWidth > 1100) setSb(true); } catch (e) {}
 
@@ -583,11 +604,14 @@ addEventListener('resize', () => { if (G2.on && KDust.resized()) gStop(true); })
 /* Play with the site takes three games in turn: the brick-breaker above, the maze (maze.js), where my name is the walls, and the
    stack (stack.js), where my name is the walls of a well the pieces fall into */
 const playStop = window.__kPlayStop = () => { gStop(true); if (window.KMaze) KMaze.stop(); if (window.KStack) KStack.stop(); };
-const playToggle = () => { if (CALM || (window.KSmash && KSmash.on())) return;
+let gWait = false;
+const playToggle = () => { if (CALM || gWait || (window.KSmash && KSmash.on())) return;
   if (KGAME.busy()) { const g = window.KMaze && KMaze.on() ? KMaze : window.KStack && KStack.on() ? KStack : null;
     if (g && g.ended()) return g.again(); if (G2.on && G2.out) return gRetry(); return playStop(); }   /* after a loss P plays the same game again, as the line says */
   let n = 0; try { n = (+sessionStorage.getItem('k-game') || 0) % 3; sessionStorage.setItem('k-game', String(n + 1)); } catch (e) { n = (Math.random() * 3) | 0; }
-  if (n === 1 && window.KMaze && KMaze.ok()) KMaze.start(); else if (n === 2 && window.KStack && KStack.ok()) KStack.start(); else gStart(); };
+  if (!n) { gStart(); return; }   /* the maze and the stack are fetched the first time they are played (later.js) */
+  gWait = true; KLater(n === 1 ? 'maze' : 'stack').catch(() => {}).then(() => { gWait = false; if (KGAME.busy() || body.dataset.v !== 'work' || (window.KSmash && KSmash.on())) return;
+    if (n === 1 && window.KMaze && KMaze.ok()) KMaze.start(); else if (n === 2 && window.KStack && KStack.ok()) KStack.start(); else gStart(); }); };
 window.__kPlay = playToggle;
 /* coming from the article about the games (work/play-with-the-site/): its Play button lands here with the game already starting */
 try { if (sessionStorage.getItem('k-autoplay')) { sessionStorage.removeItem('k-autoplay'); setTimeout(() => { if (!KGAME.busy()) playToggle(); }, 2200); } } catch (e) {}
@@ -654,7 +678,7 @@ const DOTS = (() => { if (CALM) return null;
     if (first) { first = false;                     /* the opening: dust drifts in from a wide cloud and finds its letter, left to right */
       const t0 = performance.now(), span = Math.max(1, ...P.map((p) => p.hx)) - Math.min(...P.map((p) => p.hx));
       P.forEach((p) => { if (OPEN) { p.kn = [Math.sqrt(Math.random()) * 11, Math.random() * 6.283]; p.x = W / 2; p.y = innerHeight / 2; } else [p.x, p.y] = LT.cloud(W / 2, H * .3, W);
-        p.dl = t0 + (OPEN ? 820 : 150) + ((AR ? span - (p.hx - P[0].hx) : p.hx - P[0].hx) / span) * 700 + Math.random() * 250; }); }
+        p.dl = t0 + (OPEN ? 420 : 150) + ((AR ? span - (p.hx - P[0].hx) : p.hx - P[0].hx) / span) * 700 + Math.random() * 250; }); }
     body.classList.add('dotted'); colours();
     if (!raf && vis) raf = requestAnimationFrame(loop); };
   const loop = (t) => { raf = 0; if (!vis || body.dataset.v !== 'work' || !P.length) return;
@@ -763,7 +787,7 @@ const yearOf = (p) => { const m = (X(p).kind || '').match(/\d{4}(\s*[–-]\s*\d{
 const dealList = () => { wlist.innerHTML = `<div class="wl-hd" aria-hidden="true"><span>${esc(T('kHProj'))}</span><span>${esc(T('kHType'))}</span><span>${esc(T('kHCat'))}</span><span>${esc(T('kHYear'))}</span><span></span></div>` +
   list.map((p, i) => `<a class="wl-r" href="${href(p)}" data-i="${i}"><b class="wl-t">${esc(X(p).title)}</b><span class="wl-k">${esc(typeOf(p))}</span><span class="wl-c">${catsOf(p)}</span><span class="wl-y" dir="ltr">${esc(yearOf(p))}</span><span class="wl-go" aria-hidden="true">${AR ? '↖' : '↗'}</span></a>`).join('') +
   `<p class="wl-none" hidden>${esc(T('kNone'))}</p>`;
-wlPrev.innerHTML = list.map((p) => `<img src="${small(p.img)}" alt="" decoding="async" loading="lazy">`).join('');
+wlPrev.innerHTML = list.map((p) => `<img data-src="${small(p.img)}" alt="" decoding="async">`).join('');
   rowsL = $$('.wl-r', wlist); itemsG = $$('#track li'); prevImgs = [...wlPrev.children]; }; let rowsL, itemsG, prevImgs; dealList();
 
 /* categories: only those the shown projects actually use, each with its count */
@@ -830,23 +854,18 @@ const pvTick = () => { const vx = PV.tx - PV.x; PV.x += vx * .16; PV.y += (PV.ty
   PV.raf = PV.on || Math.abs(vx) > .5 ? requestAnimationFrame(pvTick) : 0; };
 wlist.addEventListener('pointerover', (e) => { const r = e.target.closest('.wl-r'); if (!r || e.pointerType !== 'mouse' || innerWidth < 900) return;
   if (!PV.on) { PV.x = PV.tx = e.clientX; PV.y = PV.ty = e.clientY; } PV.on = true; wlPrev.classList.add('on');
-  const i = +r.dataset.i; if (i !== PV.cur) { PV.cur = i; prevImgs.forEach((im) => im.classList.remove('was')); prevImgs.forEach((im) => { if (im.classList.contains('on')) { im.classList.remove('on'); im.classList.add('was'); } }); prevImgs[i].classList.add('on'); }
+  const i = +r.dataset.i; if (i !== PV.cur) { PV.cur = i; prevImgs.forEach((im) => im.classList.remove('was')); prevImgs.forEach((im) => { if (im.classList.contains('on')) { im.classList.remove('on'); im.classList.add('was'); } }); prevImgs[i].classList.add('on'); [i, i + 1, i - 1, i + 2].forEach((k) => { const im = prevImgs[k]; if (im && im.dataset.src) { im.src = im.dataset.src; im.removeAttribute('data-src'); } }); }
   if (!PV.raf) PV.raf = requestAnimationFrame(pvTick); });
 wlist.addEventListener('pointermove', (e) => { PV.tx = e.clientX; PV.ty = e.clientY; });
 const pvOff = () => { PV.on = false; wlPrev.classList.remove('on'); };
 wlist.addEventListener('pointerleave', pvOff); addEventListener('scroll', () => { if (PV.on && !wlist.matches(':hover')) pvOff(); }, { passive: true });
 
 
-/* ---------- the sidebar's fields open the grid with that category ---------- */
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-cat]'); if (!b) return;
-  if (innerWidth < 1100) setSb(false); if (body.dataset.v !== 'work') go('work', true);
-  mode('grid'); setCat(b.dataset.cat);
-  requestAnimationFrame(() => requestAnimationFrame(() => { const y = FX && HL0 ? HL0.top + HL0.span : shelf.getBoundingClientRect().top + scrollY - 90; scrollTo({ top: y, behavior: CALM ? 'auto' : 'smooth' }); })); });
 /* grid pictures keep their own proportions, so the landing spots are measured again as each one arrives */
 let imT = 0; const imWatch = () => $$('#track img').forEach((im) => { if (!im.complete) im.addEventListener('load', () => { clearTimeout(imT); imT = setTimeout(() => window.__kw && window.__kw(), 120); }, { once: true }); }); imWatch();
 
 /* ---------- another universe: the opening line, the shelf, its fields, the sidebar and the colour all follow at once ---------- */
-{ const redeal = () => { deal(); cat = 'all'; dealGrid(); dealList(); dealCats(); $('#sbWork').innerHTML = sideWork(); built = false; front = 0; pos = 0; setCat('all', false);
+{ const redeal = () => { deal(); cat = 'all'; dealGrid(); dealList(); dealCats(); built = false; front = 0; pos = 0; setCat('all', false);
     if (shelf.dataset.mode === 'ring' || body.classList.contains('morph')) { buildRing(); draw(); } jWatch(); justify(); imWatch(); dispatchEvent(new CustomEvent('k-list')); if (HL0) hLayout(); };
   let n = 0; document.addEventListener('kuni', () => { const me = ++n; if (window.KGAME && KGAME.busy()) playStop(); PREF.tint = KU.tint(); applyPref();
     const l1 = $('.hero-tx .sub-l'), U = UNIVERSE[KU.get()], say = () => { l1.textContent = U ? U.line[AR ? 1 : 0] : T('kHeroSub'); if (window.__kd) window.__kd(); };
@@ -861,6 +880,7 @@ let imT = 0; const imWatch = () => $$('#track img').forEach((im) => { if (!im.co
 
 /* ---------- the profile photo grows into the About card: the round crop opens out into the card's portrait, then the rest of the card arrives ---------- */
 { const av = $('.top .av'); let busy = false;
+  const warm = () => { const im = $('#idc .gc-ph img'); if (im) im.loading = 'eager'; }; if (av) ['pointerenter', 'pointerdown', 'focus'].forEach((n) => av.addEventListener(n, warm, { once: true }));   /* the portrait is on its way before the press ends */
   if (av) av.addEventListener('click', async (e) => { if (CALM || e.metaKey || e.ctrlKey || body.dataset.v === 'about') return;
     e.preventDefault(); e.stopPropagation(); if (busy) return; busy = true;
     const a = av.getBoundingClientRect(), fly = document.createElement('div'), card = $('#idc .gc-ph img'), im = new Image(); fly.className = 'av-fly'; im.alt = ''; im.src = (card && card.currentSrc) || 'assets/portrait-520.webp';
@@ -885,32 +905,32 @@ let imT = 0; const imWatch = () => $$('#track img').forEach((im) => { if (!im.co
 
 arrows();
 
-/* ---------- opening a project: the clicked card carries the transition name, so it glides into the middle of the project
-   page (home5.css, case6.css); coming back, the card of the project just left takes it again, if it is on screen ---------- */
-const VT = 'pcard';
-document.addEventListener('click', (e) => { const a = e.target.closest('#ringCam a[data-i], #track li a'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-  $$('[style*="view-transition-name"]').forEach((el) => { el.style.viewTransitionName = ''; });
-  (a.querySelector('.im') || a).style.viewTransitionName = VT; });
-addEventListener('pageshow', () => { $$('#ringCam a, #track .im').forEach((el) => { el.style.viewTransitionName = ''; }); });   /* back from the cache: no stale name */
-/* closing a project (its ✕ or "back to all work") lands back on Selected work, not the hero: the page opens already scrolled
-   to the shelf, the ring turned so that project faces front (in the grid, its cell in view), and that card takes the name so
-   the cover glides back into it */
-let backId = ''; try { if (sessionStorage.getItem('k-back')) { backId = sessionStorage.getItem('k-from') || ''; sessionStorage.removeItem('k-back'); sessionStorage.removeItem('k-from'); } } catch (er) {}
-let backEl = null;
+/* ---------- opening a project and coming back (door in motion.js): which picture leaves, and which one the cover returns to ---------- */
+const D2 = KM.door, byId = (id) => PRE + 'work/' + id + '/', projOf = (id) => list.find((p) => p.caseId === id), cardOf = (id) => { const h = byId(id), md = shelf.dataset.mode;
+  if (md === 'ring' || body.classList.contains('morph')) { if (!built) buildRing(); return [...cam.children].find((a) => a.getAttribute('href') === h); } const a = $(md === 'grid' ? `#track li a[href="${h}"]` : `#wlist a[href="${h}"]`); return a && !a.hidden && !(a.closest('li') || a).hidden ? a : null; };
+const frameOf = (a) => a && (a.querySelector('.rp') || a.querySelector('.im'));
+const onShelf = (a) => a && a.matches('#ringCam a, #track li a, #wlist a');
+D2.find = (id, a) => { if (!onShelf(a)) return null; if (!a.matches('.wl-r')) return frameOf(a); const p = projOf(id);
+  return wlPrev.classList.contains('on') && wlPrev.checkVisibility() && a.matches(':hover') ? wlPrev : p && p.img ? D2.ghost(a, small(p.img)) : null; };
+/* the card a project came from, brought into view if it is not: the row turned to it, the grid or list scrolled to it */
+const bring = (id, force) => { if (force && FX && HL0) { scrollTo({ top: HL0.top + HL0.span, behavior: 'instant' }); pos = tgt = rowGoal(); hFrame(true); }   /* past the hero first: only there is the shelf in its own view */
+  const a = cardOf(id); if (!a) return null; const md = shelf.dataset.mode, f = frameOf(a) || a, r0 = f.getBoundingClientRect(), whole = r0.top > 60 && r0.bottom < innerHeight - 20 && r0.left > -r0.width * .3 && r0.right < innerWidth + r0.width * .3;
+  a.classList.add('near'); $$('img[loading]', a).forEach((im) => im.removeAttribute('loading'));
+  if (force || !whole) { const kn = md === 'ring' ? [...cam.children].indexOf(a) : -1;
+    if (FX && HL0 && (force || rowOn())) { scrollTo({ top: HL0.top + HL0.span + (kn > 0 && rowOn() ? rowPos(kn) * SPX : 0), behavior: 'instant' }); pos = tgt = rowGoal(); hFrame(true); } else if (force) scrollTo({ top: shelf.getBoundingClientRect().top + scrollY - 90, behavior: 'instant' });
+    if (md === 'ring') draw();
+    if (!(md === 'ring' && rowOn())) { const r = f.getBoundingClientRect(); if (r.bottom > innerHeight - 40 || r.top < 80) scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' }); } }
+  return a; };
+D2.land = (id) => { if (body.dataset.v !== 'work') return null; const l = D2.last; if (l && l[0] === id && l[1] && !l[1].closest('#ringCam, #track, #wlPrev, .vtghost')) return l[1];   /* opened from somewhere else on this page (the recruiter view): back to that picture */
+  const a = bring(id); if (!a) return null; if (!a.matches('.wl-r')) return frameOf(a); const p = projOf(id); wlPrev.classList.remove('on'); return p && p.img ? D2.ghost(a, small(p.img), true) : null; };
+/* a page loaded anew after a project (its close button, or a browser that did not keep this page): it opens already scrolled to that project */
+let backId = ''; try { if (sessionStorage.getItem('k-back')) { backId = sessionStorage.getItem('k-from') || ''; sessionStorage.removeItem('k-back'); sessionStorage.removeItem('k-from'); }
+  const d = D2.came(), nav = performance.getEntriesByType('navigation')[0]; if (!backId && d && d[0] && !d[1] && nav && nav.type === 'back_forward') backId = d[0]; } catch (er) {}
 if (backId && body.dataset.v === 'work') {
   /* nothing else moves while the cover glides back: no entrance fades on the page, and the ring holds still until it lands */
   root.classList.add('vtb'); hold = true; let rel = () => { hold = false; rel = () => {}; };
   addEventListener('pagereveal', (e) => { if (e.viewTransition) e.viewTransition.finished.finally(() => setTimeout(rel, 250)); else rel(); }, { once: true }); setTimeout(() => rel(), 2500);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  const href = PRE + 'work/' + backId + '/', md = shelf.dataset.mode;
   if (FX) hLayout();
-  let kn = -1; if (md === 'ring') { if (!built) buildRing(); kn = [...cam.children].findIndex((a) => a.getAttribute('href') === href); }
-  const y = FX && HL0 ? HL0.top + HL0.span + (kn > 0 && rowOn() ? rowPos(kn) * SPX : 0) : shelf.getBoundingClientRect().top + scrollY - 90;
-  scrollTo({ top: y, behavior: 'instant' }); if (FX) { pos = tgt = rowGoal(); hFrame(true); } if (md === 'ring') draw();
-  const card = md === 'ring' ? [...cam.children].find((a) => a.getAttribute('href') === href)
-    : md === 'grid' ? $(`#track li a[href="${href}"]`) : $(`#wlist a[href="${href}"]`);
-  if (card && !(md === 'ring' && rowOn())) { const r = card.getBoundingClientRect(); if (r.bottom > innerHeight - 40 || r.top < 80) scrollTo({ top: scrollY + r.top + r.height / 2 - innerHeight / 2, behavior: 'instant' }); }
-  backEl = card ? (card.querySelector('.im') || card) : null; }
-addEventListener('pagereveal', (e) => { if (!e.viewTransition || !backEl) return; const el = backEl; backEl = null;
-  el.style.viewTransitionName = VT; e.viewTransition.finished.finally(() => { el.style.viewTransitionName = ''; }); });
+  if (!bring(backId, true)) scrollTo({ top: FX && HL0 ? HL0.top + HL0.span : shelf.getBoundingClientRect().top + scrollY - 90, behavior: 'instant' }); }
 })();

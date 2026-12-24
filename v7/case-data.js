@@ -22,7 +22,7 @@ ui:{
  slide:['Drag the handle to compare.','اسحب المقبض للمقارنة.'],
  toyBtn:['Generate a composition','ولّد تكويناً'],
  toyHint:['Click the canvas or the button','اضغط على اللوحة أو على الزر'],
- foot:['© 2026 Eslam ElShamy · Product Designer','© 2026 إسلام الشامي · مصمم منتجات'],
+ foot:['© 2026 Eslam El-Shamy · Product Designer','© 2026 إسلام الشامي · مصمم منتجات'],
  toTop:['Back to top ↑','العودة إلى الأعلى ↑'],
  tldr:['At a glance','باختصار'],
  langBtn:['ع','EN'],langAria:['التبديل إلى العربية','Switch to English'],themeAria:['Toggle dark mode','تبديل الوضع الداكن']
@@ -32,7 +32,7 @@ cases:{
 /* ------------------------------------------------------------ IMET */
 imet:{
  style:'imet',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Explore Imet · Case study · Eslam ElShamy - Product Designer','استكشف إيمت · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Explore Imet · Case study · Eslam El-Shamy - Interdisciplinary Designer','استكشف إيمت · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Explore Imet','استكشف إيمت'],
  blocks:[
  {type:'hero',k:['Explore Imet · Participatory UX research case study','استكشف إيمت · دراسة حالة في أبحاث تجربة المستخدم التشاركية'],
@@ -80,7 +80,7 @@ imet:{
    [['Challenge: bias','التحدي: التحيّز'],['Generated images carry bias, so outcomes are tested against real archival data.','تحمل الصور المولّدة تحيّزات، لذا تُختبر النتائج مقابل بيانات أرشيفية حقيقية.']],
    [['Challenge: coherence','التحدي: الاتساق'],['Fragments have to add up to one believable world, not a collage.','يجب أن تتكامل الشذرات في عالم واحد مقنع، لا في مجرد تجميع.']],
    [['People in the loop','الإنسان في الحلقة'],['Community input and expert validation keep the process grounded.','مساهمات المجتمع وتحقّق الخبراء يُبقيان العملية راسخة.']]]},
- {type:'quote',q:['Keeping people genuinely in the loop is what keeps the process grounded and honest.','إبقاء الناس حاضرين فعلاً في الحلقة هو ما يُبقي العملية راسخة وصادقة.'],by:['Eslam ElShamy, in conversation with Arts University Plymouth, 2026','إسلام الشامي، في حديث مع جامعة الفنون في بليموث، 2026']},
+ {type:'quote',q:['Keeping people genuinely in the loop is what keeps the process grounded and honest.','إبقاء الناس حاضرين فعلاً في الحلقة هو ما يُبقي العملية راسخة وصادقة.'],by:['Eslam El-Shamy, in conversation with Arts University Plymouth, 2026','إسلام الشامي، في حديث مع جامعة الفنون في بليموث، 2026']},
  {type:'gallery',nav:['Gallery','الصور'],k:['Gallery','معرض الصور'],h:['From sketches to the *dome.*','من الرسومات إلى *القبة.*'],
   tabs:[['ws',['Workshops','الورش']],['wb',['World-building','بناء العالم']]],
   items:[['ws','img/imet-3.webp',['Concept sketching, Market Hall','رسم المفاهيم، Market Hall']],['ws','img/imet-2.webp',['Leading the second workshop, Market Hall','قيادة الورشة الثانية، Market Hall']],['ws','img/imet-7.webp',['Community workshop, Market Hall','ورشة مجتمعية، Market Hall']],['ws','img/imet-8.webp',['Workshop at Market Hall','ورشة في Market Hall']],
@@ -102,13 +102,13 @@ imet:{
 /* ------------------------------------------------------------ BAUHAUSIFIER */
 bauhausifier:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['The Bauhausifier · Case study · Eslam ElShamy - Product Designer','The Bauhausifier · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['The Bauhausifier · Case study · Eslam El-Shamy - Interdisciplinary Designer','The Bauhausifier · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['The Bauhausifier','The Bauhausifier'],
  blocks:[
  {type:'hero',k:['The Bauhausifier · Installation case study','The Bauhausifier · دراسة حالة لعمل تركيبي'],
   h:['Bauhaus forms, generated *in real time.*','أشكال باوهاوس، تتولّد *في اللحظة.*'],
   p:['An AI-powered interactive installation that turns human movement into real-time Bauhaus-inspired architectural models, made for the Bauhaus 100 Years Jubilee.','عمل تركيبي تفاعلي مدعوم بالذكاء الاصطناعي يحوّل حركة الإنسان إلى نماذج معمارية لحظية مستوحاة من الباوهاوس، أُنجز بمناسبة الذكرى المئوية للباوهاوس.'],
-  meta:[[['Course','المادة'],['Almost There: Bauhaus Jubilee · Prof. Dr. Uwe Gellert','Almost There: Bauhaus Jubilee · البروفيسور الدكتور أوفه غيلرت']],[['Team','الفريق'],['Eslam ElShamy & Kristina Baraboshkina','إسلام الشامي وكريستينا بارابوشكينا']],[['Shown at','عُرض في'],['Dessau Design Show · BAUHAUS Fest','معرض ديساو للتصميم · مهرجان الباوهاوس']],[['Year','السنة'],['2025','2025']]],
+  meta:[[['Course','المادة'],['Almost There: Bauhaus Jubilee · Prof. Dr. Uwe Gellert','Almost There: Bauhaus Jubilee · البروفيسور الدكتور أوفه غيلرت']],[['Team','الفريق'],['Eslam El-Shamy & Kristina Baraboshkina','إسلام الشامي وكريستينا بارابوشكينا']],[['Shown at','عُرض في'],['Dessau Design Show · BAUHAUS Fest','معرض ديساو للتصميم · مهرجان الباوهاوس']],[['Year','السنة'],['2025','2025']]],
   chips:[['Runs locally, offline','يعمل محلياً بلا إنترنت'],['Fine-tuned Stable Diffusion','Stable Diffusion مُدرَّب'],['Paper under review','ورقة قيد التحكيم']],img:'img/bauhausifier-6.webp'},
  {type:'text',nav:['Idea','الفكرة'],k:['The idea','الفكرة'],
   h:['Turn a pose into *Bauhaus architecture.*','حوّل وضعيتك إلى *عمارة باوهاوس.*'],
@@ -142,7 +142,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ AI MEMORY BOX */
 'memory-box':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['AI Memory Box · Case study · Eslam ElShamy - Product Designer','AI Memory Box · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['AI Memory Box · Case study · Eslam El-Shamy - Interdisciplinary Designer','AI Memory Box · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['AI Memory Box','AI Memory Box'],
  blocks:[
  {type:'hero',k:['AI Memory Box · Research case study','AI Memory Box · دراسة حالة بحثية'],
@@ -187,7 +187,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ NEW LANDS */
 'new-lands':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['NEW LANDS · Case study · Eslam ElShamy - Product Designer','NEW LANDS · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['NEW LANDS · Case study · Eslam El-Shamy - Interdisciplinary Designer','NEW LANDS · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['NEW LANDS','NEW LANDS'],
  blocks:[
  {type:'hero',k:['NEW LANDS · Digital humanities case study','NEW LANDS · دراسة حالة في الإنسانيات الرقمية'],
@@ -222,7 +222,7 @@ bauhausifier:{
 /* ------------------------------------------------------------ DESSCOVER */
 desscover:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['DESSCOVER · Case study · Eslam ElShamy - Product Designer','DESSCOVER · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['DESSCOVER · Case study · Eslam El-Shamy - Interdisciplinary Designer','DESSCOVER · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['DESSCOVER','DESSCOVER'],
  blocks:[
  {type:'hero',k:['DESSCOVER · Studio project case study','DESSCOVER · دراسة حالة لمشروع استوديو'],
@@ -260,7 +260,7 @@ desscover:{
 /* ------------------------------------------------------------ BIOMORPHIC SHELL */
 'biomorphic-shell':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Biomorphic Shell 1.0 · Case study · Eslam ElShamy - Product Designer','Biomorphic Shell 1.0 · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Biomorphic Shell 1.0 · Case study · Eslam El-Shamy - Interdisciplinary Designer','Biomorphic Shell 1.0 · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Biomorphic Shell 1.0','Biomorphic Shell 1.0'],
  blocks:[
  {type:'hero',k:['Biomorphic Shell 1.0 · Studio project case study','Biomorphic Shell 1.0 · دراسة حالة لمشروع استوديو'],
@@ -299,7 +299,7 @@ desscover:{
 /* ------------------------------------------------------------ PARAMETRIC POTTERY */
 'parametric-pottery':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Parametric Pottery · Case study · Eslam ElShamy - Product Designer','Parametric Pottery · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Parametric Pottery · Case study · Eslam El-Shamy - Interdisciplinary Designer','Parametric Pottery · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Parametric Pottery','Parametric Pottery'],
  blocks:[
  {type:'hero',k:['Parametric Pottery · Fabrication case study','Parametric Pottery · دراسة حالة في التصنيع'],
@@ -333,7 +333,7 @@ desscover:{
 /* ------------------------------------------------------------ HOLODECK DESSAU */
 'holodeck-dessau':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['VR Explorations · Holodeck Dessau · Case study · Eslam ElShamy - Product Designer','استكشافات الواقع الافتراضي · Holodeck Dessau · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['VR Explorations · Holodeck Dessau · Case study · Eslam El-Shamy - Interdisciplinary Designer','استكشافات الواقع الافتراضي · Holodeck Dessau · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Holodeck Dessau','Holodeck Dessau'],
  blocks:[
  {type:'hero',k:['VR Explorations · Holodeck Dessau','استكشافات الواقع الافتراضي · Holodeck Dessau'],
@@ -367,7 +367,7 @@ desscover:{
 /* ------------------------------------------------------------ THE FINE LINE */
 'fine-line':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['The Fine Line · Case study · Eslam ElShamy - Product Designer','The Fine Line · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['The Fine Line · Case study · Eslam El-Shamy - Interdisciplinary Designer','The Fine Line · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['The Fine Line','The Fine Line'],
  blocks:[
  {type:'hero',k:['The Fine Line · Visual storytelling case study','The Fine Line · دراسة حالة في السرد البصري'],
@@ -400,7 +400,7 @@ desscover:{
 /* ------------------------------------------------------------ EONS */
 eons:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['EONS · Case study · Eslam ElShamy - Product Designer','EONS · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['EONS · Case study · Eslam El-Shamy - Interdisciplinary Designer','EONS · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['EONS','EONS'],
  blocks:[
  {type:'hero',k:['EONS · Exploring Organic Nodes Structure','EONS · استكشاف بنية العُقد العضوية'],
@@ -433,13 +433,13 @@ eons:{
 /* ------------------------------------------------------------ BAHRAIN PAVILION */
 'bahrain-pavilion':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Bahrain Pavilion · Case study · Eslam ElShamy - Product Designer','جناح البحرين · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Bahrain Pavilion · Case study · Eslam El-Shamy - Interdisciplinary Designer','جناح البحرين · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Bahrain Pavilion','جناح البحرين'],
  blocks:[
  {type:'hero',k:['Bahrain Pavilion · Competition case study','جناح البحرين · دراسة حالة لمسابقة'],
   h:['Cool Migrations: not all who wander *are lost.*','هجرات باردة: ليس كل من يتجول *تائهاً.*'],
   p:['Our entry for the Bahrain Pavilion at the Venice Architecture Biennale 2025: an immersive journey through a climate-migration landscape built from sand, mud and palm.','مشاركتنا في مسابقة جناح البحرين ببينالي البندقية للعمارة 2025: رحلة غامرة عبر مشهد هجرة مناخية مبني من الرمل والطين والنخيل.'],
-  meta:[[['Category','التصنيف'],['Competition · finalist','مسابقة · متأهلون للنهائيات']],[['My role','دوري'],['Research, environmental analysis, concept, graphics, rendering','البحث والتحليل البيئي والفكرة والغرافيك والتصوير']],[['Event','الحدث'],['Venice Architecture Biennale 2025','بينالي البندقية للعمارة 2025']],[['Team','الفريق'],['Aya Youssef · Eslam ElShamy · Hedvig Skarstedt · Othman Kandri · Juan Pablo Caso','آية يوسف · إسلام الشامي · هيدفيغ سكارستيد · عثمان قندري · خوان بابلو كاسو']],[['Year','السنة'],['2024','2024']]],
+  meta:[[['Category','التصنيف'],['Competition · finalist','مسابقة · متأهلون للنهائيات']],[['My role','دوري'],['Research, environmental analysis, concept, graphics, rendering','البحث والتحليل البيئي والفكرة والغرافيك والتصوير']],[['Event','الحدث'],['Venice Architecture Biennale 2025','بينالي البندقية للعمارة 2025']],[['Team','الفريق'],['Aya Youssef · Eslam El-Shamy · Hedvig Skarstedt · Othman Kandri · Juan Pablo Caso','آية يوسف · إسلام الشامي · هيدفيغ سكارستيد · عثمان قندري · خوان بابلو كاسو']],[['Year','السنة'],['2024','2024']]],
   chips:[['Finalist · Bahrain Culture Authority 2024','متأهل للنهائيات · هيئة البحرين للثقافة 2024'],['Venice, Italy','البندقية، إيطاليا'],['Climate and migration','المناخ والهجرة'],['Traditional materials','مواد تقليدية']],img:'img/bahrain-pavilion-1.webp'},
  {type:'text',nav:['Concept','الفكرة'],k:['The concept','الفكرة'],
   h:['Learning from *traditional wisdom* in a warming world.','التعلّم من *الحكمة التقليدية* في عالم يزداد حرارة.'],
@@ -466,7 +466,7 @@ eons:{
 /* ------------------------------------------------------------ A2O DOCUMENT TRANSLATOR */
 a2o:{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['A2O Document Translator · Case study · Eslam ElShamy - Product Designer','A2O لترجمة المستندات · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['A2O Document Translator · Case study · Eslam El-Shamy - Interdisciplinary Designer','A2O لترجمة المستندات · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['A2O Document Translator','A2O لترجمة المستندات'],
  blocks:[
  {type:'hero',k:['A2O · Chrome extension','A2O · إضافة كروم'],
@@ -515,7 +515,7 @@ a2o:{
 /* ------------------------------------------------------------ MURRINE */
 murrine:{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Murrine · Case study · Eslam ElShamy - Product Designer','Murrine · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Murrine · Case study · Eslam El-Shamy - Interdisciplinary Designer','Murrine · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Murrine','Murrine'],
  blocks:[
  {type:'hero',k:['Murrine · Educational center, Venice','Murrine · مركز تعليمي، البندقية'],
@@ -549,7 +549,7 @@ murrine:{
 /* ------------------------------------------------------------ NEW HOPE */
 'new-hope':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['New Hope · Case study · Eslam ElShamy - Product Designer','الأمل الجديد · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['New Hope · Case study · Eslam El-Shamy - Interdisciplinary Designer','الأمل الجديد · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['New Hope','الأمل الجديد'],
  blocks:[
  {type:'hero',k:['New Hope · Homeless center, Cairo','الأمل الجديد · مركز للمشرّدين، القاهرة'],
@@ -582,7 +582,7 @@ murrine:{
 /* ------------------------------------------------------------ SAKHIR OASIS */
 'sakhir-oasis':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Sakhir Oasis · Case study · Eslam ElShamy - Product Designer','واحة صخير · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Sakhir Oasis · Case study · Eslam El-Shamy - Interdisciplinary Designer','واحة صخير · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Sakhir Oasis','واحة صخير'],
  blocks:[
  {type:'hero',k:['Sakhir Oasis · Botanical garden, Bahrain','واحة صخير · حديقة نباتية، البحرين'],
@@ -609,7 +609,7 @@ murrine:{
 /* ------------------------------------------------------------ MOSQUE OF UNITY */
 'mosque-of-unity':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Mosque of Unity · Case study · Eslam ElShamy - Product Designer','مسجد الوحدة · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Mosque of Unity · Case study · Eslam El-Shamy - Interdisciplinary Designer','مسجد الوحدة · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Mosque of Unity','مسجد الوحدة'],
  blocks:[
  {type:'hero',k:['Mosque of Unity · Islamic center, Bahrain','مسجد الوحدة · مركز إسلامي، البحرين'],
@@ -636,7 +636,7 @@ murrine:{
 /* ------------------------------------------------------------ RAMADA PALACE */
 'ramada-palace':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Ramada Palace · Case study · Eslam ElShamy - Product Designer','رمادا بالاس · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Ramada Palace · Case study · Eslam El-Shamy - Interdisciplinary Designer','رمادا بالاس · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Ramada Palace','رمادا بالاس'],
  blocks:[
  {type:'hero',k:['Ramada Palace · Hotel interior','رمادا بالاس · تصميم داخلي لفندق'],
@@ -662,7 +662,7 @@ murrine:{
 /* ------------------------------------------------------------ HIDD ESKAN */
 'hidd-eskan':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Hidd Eskan · Case study · Eslam ElShamy - Product Designer','بيت الحد · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Hidd Eskan · Case study · Eslam El-Shamy - Interdisciplinary Designer','بيت الحد · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Hidd Eskan','بيت الحد'],
  blocks:[
  {type:'hero',k:['Hidd Eskan · Residential house','بيت الحد · منزل سكني'],
@@ -688,7 +688,7 @@ murrine:{
 /* ------------------------------------------------------------ AL RAJHI SUNNA */
 'al-rajhi-sunna':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['AlRajhi Sunna campaign · Case study · Eslam ElShamy - Product Designer','حملة جائزة الراجحي للسنة · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['AlRajhi Sunna campaign · Case study · Eslam El-Shamy - Interdisciplinary Designer','حملة جائزة الراجحي للسنة · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['AlRajhi Sunna','الراجحي للسنة'],
  blocks:[
  {type:'hero',k:['AlRajhi Sunna · Advertising campaign','الراجحي للسنة · حملة إعلانية'],
@@ -715,7 +715,7 @@ murrine:{
 /* ------------------------------------------------------------ CAN COMPANY */
 'can-company':{
  style:'newlands',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['CAN Company · Case study · Eslam ElShamy - Product Designer','شركة كان · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['CAN Company · Case study · Eslam El-Shamy - Interdisciplinary Designer','شركة كان · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['CAN Company','شركة كان'],
  blocks:[
  {type:'hero',k:['CAN Company · Branding and packaging','شركة كان · هوية وتغليف'],
@@ -739,7 +739,7 @@ murrine:{
 /* ------------------------------------------------------------ DIGITAL DESSAU */
 'digital-dessau':{
  style:'bauhaus',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Digital Dessau · Case study · Eslam ElShamy - Product Designer','ديساو الرقمية · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Digital Dessau · Case study · Eslam El-Shamy - Interdisciplinary Designer','ديساو الرقمية · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Digital Dessau','ديساو الرقمية'],
  blocks:[
  {type:'hero',k:['Digital Dessau · Interactive 3D map','ديساو الرقمية · خريطة ثلاثية الأبعاد تفاعلية'],
@@ -775,7 +775,7 @@ murrine:{
 /* ------------------------------------------------------------ COMPREDICT VIRTUAL SENSORS SITE */
 'compredict-sensors':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['COMPREDICT virtual sensors website · Case study · Eslam ElShamy - Product Designer','موقع COMPREDICT للحساسات الافتراضية · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['COMPREDICT virtual sensors website · Case study · Eslam El-Shamy - Interdisciplinary Designer','موقع COMPREDICT للحساسات الافتراضية · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['COMPREDICT Virtual Sensors','حساسات COMPREDICT الافتراضية'],
  blocks:[
  {type:'hero',k:['COMPREDICT · Interactive website','COMPREDICT · موقع تفاعلي'],
@@ -820,7 +820,7 @@ murrine:{
 ,
 'this-site':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Building this site · Case study · Eslam ElShamy - Product Designer','بناء هذا الموقع · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Building this site · Case study · Eslam El-Shamy - Interdisciplinary Designer','بناء هذا الموقع · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Building this site','بناء هذا الموقع'],
  blocks:[
  {type:'hero',k:['This portfolio · Build case study','هذا الموقع · دراسة حالة في البناء'],
@@ -890,7 +890,7 @@ murrine:{
  ]},
 'play-with-the-site':{
  style:'memory',acc:'#2F5BFF',acc2:'#1C3E9A',accInk:'#FFFFFF',soft:'#DCE6FF',
- title:['Play with the site · Case study · Eslam ElShamy - Product Designer','العب بالموقع · دراسة حالة · إسلام الشامي - مصمم منتجات'],
+ title:['Play with the site · Case study · Eslam El-Shamy - Interdisciplinary Designer','العب بالموقع · دراسة حالة · إسلام الشامي - مصمم متعدد التخصصات'],
  name:['Play with the site','العب بالموقع'],
  blocks:[
  {type:'hero',k:['Interactive article · Three games hidden in this site','مقال تفاعلي · ثلاث ألعاب مخبّأة في هذا الموقع'],

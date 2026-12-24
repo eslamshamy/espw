@@ -1,8 +1,8 @@
 /* All interface text in English and Arabic. Organisation names and paper titles stay in their original language. */
 const I18N = {
   en: {
-    name: 'Eslam ElShamy', heroLines: ['ESLAM ELSHAMY'], heroLinesM: ['ESLAM', 'ELSHAMY'],
-    ldName: 'Eslam ElShamy', ldTitle: 'Product Designer', ldMsgs: ['Plotting sheet', 'Setting type', 'Gathering points', 'Ready'],
+    name: 'Eslam El-Shamy', heroLines: ['ESLAM EL-SHAMY'], heroLinesM: ['ESLAM', 'EL-SHAMY'],
+    ldName: 'Eslam El-Shamy', ldTitle: 'Product Designer', ldMsgs: ['Plotting sheet', 'Setting type', 'Gathering points', 'Ready'],
     heroSeq: ["Hi, I'm Eslam", 'I design AI tools people can actually use', 'A product designer, trained as an architect'], quoteBy: '', heroRole: 'Product Designer at COMPREDICT · Master’s from Anhalt University', heroTag: 'Product design · AI and interaction', email: 'Email', nExplore: 'Explore', rec: 'Recruiter view', exH: 'Explore', exP: 'This site is also my sketchbook. Switch it to one of three universes, enter the point-cloud void, or open the basement.', exA: 'Architecture', exAd: 'Buildings, competitions and the thesis behind them', exD: 'Product design', exDd: 'Interfaces, identities and installations', exR: 'Research', exRd: 'Human-AI co-design, papers and talks', exVoid: 'Enter the void →', exPg: 'Open the basement →', exAll: 'All projects →', nLinkedIn: 'LinkedIn',
     journey: ['Bahrain · 2021 — Bachelor of Architecture, University of Bahrain', 'Egypt · 2022 — Architecture and interior design', 'Mexico · 2023 — Architecture design projects', 'Pakistan · 2023 — Design and sales consultant', 'Italy · 2024 — Zaha Hadid Architects', 'Germany · 2026 — Master of Integrated Design, Anhalt University', 'England · 2026 — Immersive media in Real Ideas Market Hall, Europe’s largest 360 dome of its kind'],
     kTimeL: 'My local time in Dessau, Germany:', kBaseS: 'A pocket room, a studio, toys and an arcade, one floor below.', kBaseL: 'Basement. A pocket room, a studio, toys and an arcade, one floor below.', pg: 'Basement', pgK: 'A hidden corner of the site. Nothing here is serious.', curPlay: 'Play', pgToys: ['Particle Writer', 'Moholy-Nagy’s Canvas', 'Form Memory', 'Rings Runner', 'The 3310'],
@@ -31,7 +31,7 @@ const I18N = {
     marquee: ['Product design', 'UX research', 'Design systems', 'Prototyping in code', 'Human-AI co-design'],
     workK: 'Featured', workH: '<em>Work</em>', workHint: 'Scroll, drag or use ← →',
     cFor: 'Context', cYear: 'Year', cSheet: 'Country', curOpen: 'Open', curCopy: 'Copy', curDrag: 'Drag',
-    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vWind: 'Let the wind bring the next voice', vDune: 'Every long word raises a dune. Tap the sand and the wind brings the next voice.', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
+    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vWind: 'Let the wind bring the next voice', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
     /* from the recommendations on linkedin.com/in/eslamshamy: shortened, every word theirs. [quote, name, title] */
     voices: [
       ['He showed an outstanding eye for design right from the start… He always delivered on time.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
@@ -65,7 +65,7 @@ const I18N = {
     about: "I'm a product designer at COMPREDICT. I design B2B SaaS tools such as DataPilot from the first problem statement to the hand-off: flows, high-fidelity UI, prototypes, and testing with the people who use them. I came to product design from architecture. I studied it at the University of Bahrain, trained with Zaha Hadid Architects in Venice, then finished a Master's in Integrated Design at Anhalt University with a 1.4. My thesis asked how people with no design training can rebuild a lost city together with AI. That question is still behind most of what I make. I prototype in code, and I co-founded LOCAI, the Lab of Creative/Critical AI.",
     s1: 'Years of design experience', s2: 'Awards & grants', s3: 'Papers submitted', s4: 'Languages: AR · EN · DE',
     contactK: 'Contact', hello: 'Say hello', fName: 'Name', fEmail: 'Email', fSubject: 'Subject', fMessage: 'Message', send: 'Send message', sending: 'Opening mail…', sendingNow: 'Sending…', sent: 'Thank you. Your message is on its way.', sendFail: 'Couldn’t send from here. Opening your mail app instead…', invalid: 'Please check the email address.', wait: 'One moment, then try again.',
-    direct: 'Or write directly', germany: 'Germany', thesis: 'Thesis ↗', copyright: '© Eslam ElShamy 2026', top: 'Back to top ↑', copied: 'Email copied to clipboard',
+    direct: 'Or write directly', germany: 'Germany', thesis: 'Thesis ↗', copyright: '© Eslam El-Shamy 2026', top: 'Back to top ↑', copied: 'Email copied to clipboard',
     projects: null, // English project text lives in scenes.js
     xp: [
       ['Dec 2024 — Mar 2025', 'Assistant', 'Materiability Research Group', 'Germany'],
@@ -104,7 +104,7 @@ const I18N = {
     marquee: ['تصميم المنتجات', 'أبحاث تجربة المستخدم', 'أنظمة التصميم', 'النماذج الأولية بالكود', 'التصميم التشاركي مع الذكاء الاصطناعي'],
     workK: 'مميّز', workH: '<em>أعمال</em>', workHint: 'مرّر أو اسحب أو استخدم ← →',
     cFor: 'السياق', cYear: 'السنة', cSheet: 'البلد', curOpen: 'افتح', curCopy: 'انسخ', curDrag: 'اسحب',
-    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vWind: 'دع الريح تأتي بالصوت التالي', vDune: 'كل كلمة طويلة ترفع كثيبًا. المس الرمل لتأتي الريح بالصوت التالي.', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
+    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vWind: 'دع الريح تأتي بالصوت التالي', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
     voices: [
       ['أظهر منذ البداية حسًا تصميميًا استثنائيًا… وكان يسلّم دائمًا في الموعد.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
       ['أكثر ما أثار إعجابي هو سرعته في العمل من دون التضحية بجودة التصميم.', 'Ksenia Gecse', 'UI/UX Manager, Compredict GmbH', 'https://compredict.ai'],
@@ -250,7 +250,7 @@ Object.assign(I18N.en, {
   cOpen: 'Open case study', cAll: 'Archive (30)',
   cPathH: ['From', '(architecture)', 'to product design,', 'across seven countries.'],
   cTalkA: 'Drop me', cTalkB: 'a line', cTalkSub: 'A role, a project or a question: write to me.', cCopy: 'Copy email', cCopied: 'Email copied',
-  cHi: 'Say hi', cElse: 'Elsewhere', cMade: 'Designed and built by Eslam ElShamy', cTop: 'Back to top', cOff: 'Off the clock', cVoid: 'The void',
+  cHi: 'Say hi', cElse: 'Elsewhere', cMade: 'Designed and built by Eslam El-Shamy', cTop: 'Back to top', cOff: 'Off the clock', cVoid: 'The void',
   cLoad: 'Loading'
 });
 Object.assign(I18N.ar, {
@@ -270,7 +270,7 @@ Object.assign(I18N.ar, {
   cHi: 'مرحبًا', cElse: 'في أماكن أخرى', cMade: 'تصميم وبرمجة إسلام الشامي', cTop: 'إلى الأعلى', cOff: 'خارج الدوام', cVoid: 'الفراغ',
   cLoad: 'جارٍ التحميل'
 });
-Object.assign(I18N.en, { cFirst: 'Eslam', cLast: 'ElShamy', skip: 'Skip to content', thesisShort: 'Thesis' });
+Object.assign(I18N.en, { cFirst: 'Eslam', cLast: 'El-Shamy', skip: 'Skip to content', thesisShort: 'Thesis' });
 Object.assign(I18N.ar, { cFirst: 'إسلام', cLast: 'الشامي', skip: 'انتقل إلى المحتوى', thesisShort: 'الأطروحة' });
 
 /* the home after guljanshahmar.com and billysweeney.com: its own words. Audience lines are built only from facts used elsewhere on the site. */
@@ -297,7 +297,7 @@ Object.assign(I18N.en, {
   gAboutH: 'About', gAboutP: 'I’m Eslam, a product designer in Dessau. I’ve worked across disciplines: architecture first, then art direction, then software. I speak Arabic, English and German.',
   gTalkH: 'Let’s make something useful', gTalkP: 'Open to talking about roles, projects and research.',
   gMail: 'Email me', gCopy: 'Copy', gCopied: 'Email copied',
-  gCol: 'Colophon', gColP: 'Designed and built by Eslam ElShamy. Set in Sora.', gTop: 'Back to top', gOff: 'Off the clock', gVoid: 'The void'
+  gCol: 'Colophon', gColP: 'Designed and built by Eslam El-Shamy. Set in Sora.', gTop: 'Back to top', gOff: 'Off the clock', gVoid: 'The void'
 });
 Object.assign(I18N.ar, {
   gNav: [['intro', 'مقدمة'], ['work', 'الأعمال'], ['make', 'ماذا أصنع'], ['background', 'الخلفية'], ['about', 'نبذة'], ['contact', 'تواصل']],
@@ -337,7 +337,7 @@ Object.assign(I18N.en, {
   kStory: [
     { h: ['Trained as', 'an architect'], p: 'Before software, architecture. I worked at Zaha Hadid Architects in Venice, and as an art director in Manama.' },
     { h: ['Then came', 'a lost city'], p: 'My Master’s at Anhalt University asked how people with no design training can rebuild a lost city together with AI. It became Explore Imet, shown in a 360° dome in Plymouth.' },
-    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. P or a click starts again at level 1.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'Interdisciplinary designer and creative technologist with a specialization in brand & product design systems in 0-1 spaces.', kHeroNow: 'Currently designing @', kHeroCo: 'COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
+    { h: ['Now I design', 'products'], p: 'At COMPREDICT in Dessau I design B2B SaaS and AI tools such as DataPilot. The question still drives my work: how to keep people in control when AI is in the loop.' }], kLives: 'Two lives left', kLife1: 'Last life', kOut: 'Out of lives. P or a click starts again at level 1.', kPw_wide: 'Wide paddle', kPw_multi: 'Three balls', kPw_slow: 'Slow motion', kPw_fire: 'Fireball: straight through', kPw_glue: 'Sticky paddle: click to launch', kFrag: 'Fragments', kFragH: 'Move the light to find the work. Click a picture to open it.', kHeroSub: 'Interdisciplinary designer and creative technologist with a specialization in brand & product design systems in 0-1 spaces.', kHeroNow: 'Currently designing @', kHeroCo: 'COMPREDICT', kHeroEdu: 'MA Integrated Design', kHeroBase: 'Based in Germany', kHeroOpen: 'Open to work', kHeadSub: 'I build my own ideas & help teams shape better products.', kCar: 'Carousel', kGrid: 'Grid', kRing: 'Ring', kRingL: 'Projects on a turning ring. Drag to spin.', kTop: 'Back to top',
   kAboutH: 'About', kAboutSub: 'Background, work and what I’m on now.',
   kAbout: [
     'Product designer at [COMPREDICT](work/compredict-sensors/) in Dessau.',
@@ -380,7 +380,7 @@ Object.assign(I18N.ar, {
   kStory: [
     { h: ['تدرّبت', 'معماريًا'], p: 'قبل البرمجيات، العمارة. عملت في زها حديد للعمارة في البندقية، ومديرًا فنيًا في المنامة.' },
     { h: ['ثم جاءت', 'مدينة مفقودة'], p: 'سألت أطروحتي في جامعة أنهالت كيف يمكن لأشخاص بلا تدريب في التصميم أن يعيدوا بناء مدينة مفقودة مع الذكاء الاصطناعي. صارت استكشف إيمت، وعُرضت في قبة 360° في بليموث.' },
-    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. P أو انقر لتبدأ من المستوى 1.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات وتقني مبدع متخصص في أنظمة تصميم العلامات التجارية والمنتجات، من الصفر إلى الواحد.', kHeroNow: 'أصمم حاليًا في', kHeroCo: 'COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
+    { h: ['أصمم الآن', 'منتجات'], p: 'في COMPREDICT في ديساو أصمم أدوات B2B SaaS وأدوات ذكاء اصطناعي مثل DataPilot. ولا يزال السؤال يقود عملي: كيف يبقى الناس متحكمين حين يكون الذكاء الاصطناعي في الحلقة.' }], kLives: 'تبقّت محاولتان', kLife1: 'المحاولة الأخيرة', kOut: 'انتهت المحاولات. P أو انقر لتبدأ من المستوى 1.', kPw_wide: 'مضرب عريض', kPw_multi: 'ثلاث كرات', kPw_slow: 'حركة بطيئة', kPw_fire: 'كرة نارية: تخترق كل شيء', kPw_glue: 'مضرب لاصق: انقر للإطلاق', kFrag: 'شظايا', kFragH: 'حرّك الضوء لتجد الأعمال. انقر صورة لتفتحها.', kHeroSub: 'مصمم متعدد التخصصات وتقني مبدع متخصص في أنظمة تصميم العلامات التجارية والمنتجات، من الصفر إلى الواحد.', kHeroNow: 'أصمم حاليًا في', kHeroCo: 'COMPREDICT', kHeroEdu: 'ماجستير التصميم المتكامل', kHeroBase: 'مقيم في ألمانيا', kHeroOpen: 'متاح للعمل', kHeadSub: 'أبني أفكاري الخاصة وأساعد الفرق على صياغة منتجات أفضل.', kCar: 'عرض متتابع', kGrid: 'شبكة', kRing: 'حلقة', kRingL: 'المشاريع على حلقة تدور. اسحب لتدويرها.', kTop: 'إلى الأعلى',
   kAboutH: 'نبذة', kAboutSub: 'الخلفية والعمل وما أعمل عليه الآن.',
   kAbout: [
     'مصمم منتجات في [COMPREDICT](ar/work/compredict-sensors/) في ديساو.',

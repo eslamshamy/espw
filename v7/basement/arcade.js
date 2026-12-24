@@ -639,7 +639,7 @@ window.Arcade = (function () {
     TS("AN ARCHITECTURE BEAT 'EM UP", VW / 2, 84, DIM, "center");
     ["START GAME", "HOW TO PLAY", "HIGH SCORES"].forEach((s, i) => TS((menuI === i ? "▶ " : "  ") + s, VW / 2 - 44, 104 + i * 12, menuI === i ? ACC : FG));
     if (frame % 60 < 36) TS("PRESS ENTER", VW / 2, 148, FG, "center");
-    T("© 2026 ESLAM ELSHAMY", VW / 2, 166, "#4a4a48", "center");
+    T("© 2026 ESLAM EL-SHAMY", VW / 2, 166, "#4a4a48", "center");
     T(sound ? "SOUND ON · M" : "SOUND OFF · M", VW - 6, 6, DIM, "right");
   }
   function drawHowto() {

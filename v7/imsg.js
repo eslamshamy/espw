@@ -25,7 +25,7 @@ const W = {
   wait: ['Give it a moment before sending another.', 'امهل قليلًا قبل إرسال رسالة أخرى.'], log: ['Conversation', 'المحادثة']
 };
 const FIELDS = ['name', 'subject', 'email', 'extra'];
-const AV = 'assets/portrait-520.webp';
+const AV = 'assets/portrait-240.webp';
 /* the conversation so far, kept as data so it can be redrawn in the other language: m = my line (a key into W.q), v = the visitor's */
 let log = [], step = -1, busy = false, started = false, done = false, answers = [], timers = [], greet = 0;   /* greet: 0 waiting, 1 the reply is typed and ready, 2 sent */
 const later = (f, ms) => { const t = setTimeout(f, CALM ? 0 : ms); timers.push(t); return t; };

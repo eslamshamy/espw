@@ -11,7 +11,7 @@ const W = AR ? { h: 'قائمتي المختارة', hint: 'ضع نجمة على
     sub: 'مشاريع من ملف أعمال إسلام الشامي', cv: 'السيرة الذاتية', intro: 'هذه المشاريع التي اخترتها من الموقع:' }
   : { h: 'Shortlist', hint: 'Star the projects that matter to you and build a list you can send to your team.', copy: 'Copy links', mail: 'Email the list', share: 'Share', clear: 'Clear the list',
     save: 'Save to shortlist', saved: 'In your shortlist', add: (t) => 'Add to shortlist: ' + t, del: (t) => 'Remove from shortlist: ' + t, copied: 'Links copied', full: 'Shortlist', review: 'Review', n: (n) => n + ' in your shortlist',
-    sub: 'Projects from Eslam ElShamy’s portfolio', cv: 'CV', intro: 'The projects I picked from the site:' };
+    sub: 'Projects from Eslam El-Shamy’s portfolio', cv: 'CV', intro: 'The projects I picked from the site:' };
 const read = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 40) : []; } catch (e) { return []; } };
 let ids = read();
 const emit = () => { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) {} dispatchEvent(new CustomEvent('k-list')); };
@@ -58,7 +58,7 @@ function homePart() { const sbIn = $('#sbIn'); if (!sbIn) return;
   const badge = D.createElement('i'); badge.className = 'sl-badge'; badge.hidden = true; const sbBtn = $('#sbBtn'); if (sbBtn) sbBtn.append(badge);
   const paint = () => { const L = items(); stars();
     $$('[data-sv]').forEach((b) => { const s = b.dataset.sv, on = API.has(s), p = proj(s), t = p ? X(p).title : ''; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? W.del(t) : W.add(t)); });
-    badge.hidden = !L.length; badge.textContent = L.length;
+    badge.hidden = !L.length; badge.textContent = L.length; box.hidden = !L.length;
     box.innerHTML = `<h4>${esc(W.h)}${L.length ? `<small dir="ltr">${L.length}</small>` : ''}</h4>` + (L.length
       ? L.map((p) => `<div class="sl-i"><a href="${url(p)}"><span>${esc(X(p).title)}</span><small dir="ltr">${esc(yearOf(p))}</small></a><button type="button" class="sl-x" data-rm="${p.slug}" aria-label="${esc(W.del(X(p).title))}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 6l8 8M14 6l-8 8"/></svg></button></div>`).join('')
         + `<div class="sl-a"><button type="button" data-a="copy">${esc(W.copy)}</button><button type="button" data-a="mail">${esc(W.mail)}</button>${navigator.share ? `<button type="button" data-a="share">${esc(W.share)}</button>` : ''}<button type="button" data-a="clear" class="sl-c">${esc(W.clear)}</button></div>`

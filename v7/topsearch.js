@@ -19,9 +19,9 @@
   const index = () => { if (INDEX) return INDEX; const out = [], L = AR ? 'ar' : 'en', sec = AR ? 'قسم' : 'Section', pre = AR ? 'ar/' : '';
     const go = (u) => () => { location.href = u; };
     const add = (label, sub, keys, act) => out.push({ label, sub, keys: keys.map(norm).filter(Boolean), act });
-    const tab = (n) => { const a = tabs.querySelectorAll('a')[n]; return a ? a.href : pre + 'index.html'; };
+    const tab = (n) => { const a = tabs.querySelectorAll('a')[n]; return a ? a.href : pre + 'index.html'; }, me = D.querySelector('.top .av');
     add(AR ? 'الأعمال' : 'Work', sec, ['work', 'projects', 'portfolio', 'home', 'الاعمال', 'المشاريع', 'اعمال', 'مشاريع', 'الرئيسيه'], go(tab(0)));
-    add(AR ? 'نبذة عني' : 'About me', sec, ['about', 'about me', 'me', 'who', 'bio', 'eslam', 'نبذه', 'عني'], go(tab(1)));
+    add(AR ? 'نبذة عني' : 'About me', sec, ['about', 'about me', 'me', 'who', 'bio', 'eslam', 'نبذه', 'عني'], me ? () => me.click() : go(tab(1)));
     add(AR ? 'السيرة الذاتية (PDF)' : 'CV (PDF)', sec, ['cv', 'resume', 'résumé', 'download', 'السيره الذاتيه', 'السيره', 'سيره'], go('assets/Eslam-ElShamy-CV.pdf'));
     add(AR ? 'تواصل بالبريد' : 'Email me', sec, ['contact', 'email', 'mail', 'write', 'hire', 'تواصل', 'بريد', 'راسلني', 'ايميل'], go('mailto:' + ['info', 'eslamshamy.com'].join('@')));
     add('LinkedIn', sec, ['linkedin', 'linked in', 'social', 'لينكدان'], () => window.open('https://linkedin.com/in/eslamshamy', '_blank', 'noopener'));
@@ -85,13 +85,14 @@
   function setOpen(o, back) {
     if (o === open) return; open = o; clearTimeout(shut);
     btn.setAttribute('aria-expanded', String(o)); inp.setAttribute('aria-expanded', String(o)); inp.tabIndex = x.tabIndex = o ? 0 : -1;
-    if (o) { render(); qs.classList.add('on'); D.body.classList.add('qs-open'); drop.removeAttribute('inert');
+    if (o) { render(); if (window.KLater && !window.KGuide && D.getElementById('h-work')) KLater('guide').then(() => { if (open) render(); }, () => {});   /* the guide's index knows more, and he walks there */ qs.classList.add('on'); D.body.classList.add('qs-open'); drop.removeAttribute('inert');
       setTimeout(() => inp.focus({ preventScroll: true }), REDUCE ? 0 : 120); }
     else { drop.setAttribute('inert', ''); qs.classList.add('folding'); qs.classList.remove('on');
       shut = setTimeout(() => { qs.classList.remove('folding'); inp.value = ''; qs.classList.remove('typing'); }, REDUCE ? 0 : 520);
       D.body.classList.remove('qs-open'); if (back) btn.focus({ preventScroll: true }); } }
   function pick(h) { if (!h) { none.hidden = false; return; } setOpen(false); setTimeout(() => h.act(), REDUCE ? 0 : 260); }
 
+  btn.addEventListener('pointerenter', () => { if (window.KLater && D.getElementById('h-work')) KLater('guide').catch(() => {}); }, { once: true });
   btn.addEventListener('click', () => (open ? inp.focus() : setOpen(true)));
   x.addEventListener('click', () => setOpen(false, true));
   inp.addEventListener('input', render);

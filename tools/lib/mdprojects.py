@@ -112,7 +112,7 @@ def load(folder, img_dir, Image=None, written=None):
                 if items: blocks.append({'type': 'links', 'links': items})
             else: notes.append('PROBLEM  %s: block %d has an unknown type "%s"' % (where, i, t))
 
-        case = {'style': look, **ACCENT, 'title': _pair('%s · Case study · Eslam ElShamy' % title, '%s · دراسة حالة · إسلام الشامي' % t_ar), 'name': _pair(title, t_ar), 'blocks': blocks}
+        case = {'style': look, **ACCENT, 'title': _pair('%s · Case study · Eslam El-Shamy' % title, '%s · دراسة حالة · إسلام الشامي' % t_ar), 'name': _pair(title, t_ar), 'blocks': blocks}
         listing = {'slug': slug, 'cats': cats, 'img': cover, 'scene': scene if re.match(r'^[a-z]+$', scene) else 'bauhaus', 'seed': int(hashlib.md5(slug.encode()).hexdigest()[:4], 16) % 40,
                    'href': None, 'caseId': slug, 'year': year, 'country': _pair(m.get('country') or '', m.get('country_ar')),
                    'en': {'kind': '%s · %s' % (kind, year) if year else kind, 'title': title, 'desc': summary},

@@ -18,7 +18,7 @@ from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VER = sys.argv[sys.argv.index('--src') + 1] if '--src' in sys.argv else 'v7'   # python3 tools/build.py --src v6  builds an older copy into dist-v6/; the default (v7) builds into dist/
-TITLE_EN, TITLE_AR = ('Eslam ElShamy - Architect and Designer', 'إسلام الشامي - معماري ومصمم') if VER == 'v2' else ('Eslam ElShamy - Product Designer', 'إسلام الشامي - مصمم منتجات')
+TITLE_EN, TITLE_AR = 'Eslam El-Shamy - Interdisciplinary Designer', 'إسلام الشامي - مصمم متعدد التخصصات'
 SRC, DIST = os.path.join(ROOT, VER), os.path.join(ROOT, 'dist' if VER == 'v7' else 'dist-' + VER)
 ESB = os.path.join(ROOT, 'tools', 'node_modules', '.bin', 'esbuild')
 CFG = json.load(open(os.path.join(ROOT, 'tools', 'site.config.json')))
@@ -61,7 +61,7 @@ first_sentence = lambda s: (re.match(r'^.*?[.!?؟](?=\s|$)', s) or [s])[0]
 EN = lambda x: x[0] if isinstance(x, list) else (x or '')
 AR = lambda x: (x[1] if len(x) > 1 else x[0]) if isinstance(x, list) else (x or '')
 ldjson = lambda o: json.dumps(o, ensure_ascii=False).replace('<', '\\u003c')     # structured data can never close its own <script>
-PERSON = {'@type': 'Person', 'name': 'Eslam ElShamy', 'url': SITE + '/'}
+PERSON = {'@type': 'Person', 'name': 'Eslam El-Shamy', 'url': SITE + '/'}
 def alternates(en_url, ar_url):
     return ('<link rel="alternate" hreflang="en" href="%s">\n<link rel="alternate" hreflang="ar" href="%s">\n<link rel="alternate" hreflang="x-default" href="%s">' % (en_url, ar_url, en_url)) if ar_url else ''
 
@@ -111,6 +111,15 @@ for p in POSTS:                                         # no cover chosen: the f
     if not p.get('cover'):
         c = next((b[1] for b in p['body'] if b[0] == 'img'), None)
         if c: p['cover'] = c
+for p in POSTS:                                         # a small copy of a large cover, for the blog's cards and the sidebar
+    c = p.get('cover') or ''
+    if not Image or not c.endswith('.webp') or c.endswith('-800.webp') or not os.path.exists(c): continue
+    im = Image.open(c)
+    if im.size[0] <= 1000: continue
+    sm = c[:-5] + '-800.webp'
+    if not os.path.exists(sm) or os.path.getmtime(sm) < os.path.getmtime(c):
+        im = im.convert('RGB'); im.thumbnail((800, 800 * im.size[1] // im.size[0] + 1), Image.LANCZOS); im.save(sm, 'WEBP', quality=78, method=6)
+    p['coverS'] = sm; WRITTEN.add(os.path.normpath(sm))
 
 # ---------------- share pictures (1200x630): the cover photo with the title set on it
 def font(sz):
@@ -152,6 +161,9 @@ def block(b, up, ar, raw):
         cap = b[2] if isinstance(b[2], str) else pick(b[2])
         return '<figure><img src="%s%s" alt="%s" loading="lazy" decoding="async">%s</figure>' % (up, b[1], esc(cap), '<figcaption class="mono">%s</figcaption>' % esc(cap) if cap else '')
     return ''
+PROJ = {q['caseId']: q for q in node_json('projects-data.js', 'c.ALL_PROJECTS') if q.get('caseId')}
+def post_projects(p):                                    # the projects an article links to, in its order
+    ids = re.findall(r'(?:^|[/"])work/([a-z0-9-]+)/', json.dumps([p.get('body'), p.get('refs')], ensure_ascii=False)); return list(dict.fromkeys(ids))
 def post_page(p, ar):
     pick = AR if ar else EN; lang = 'ar' if ar else 'en'; up = '../../../' if ar else '../../'
     title, tldr, tag = pick(p['title']), pick(p['tldr']), pick(p['tag'])
@@ -174,6 +186,11 @@ def post_page(p, ar):
     refs = (p.get('refsAr') or p.get('refs')) if ar else p.get('refs')
     if refs: heads.append(t['wRefs'])
     toc = ('<nav class="toc" aria-label="%s"><span class="mono">%s</span><ol>%s</ol></nav>' % (t['wToc'], t['wToc'], ''.join('<li><a href="#s%d">%s</a></li>' % (i + 1, h) for i, h in enumerate(heads)))) if len(heads) > 1 else ''
+    # beside the text: the projects the article links to, and the other articles (at the end of the text on a phone)
+    cmp_ = ''; pr = [PROJ[i] for i in post_projects(p) if i in PROJ][:3]; more = [q for q in POSTS if q is not p and not q.get('draft')][:3]
+    if pr: cmp_ += '<span class="mono">%s</span>%s' % ('مشاريع في هذا المقال' if ar else 'Projects in this article', ''.join('<a class="cr" href="%swork/%s/">%s<span>%s</span></a>' % (home, q['caseId'],
+        '<img src="%s%s" alt="" loading="lazy" decoding="async">' % (up, re.sub(r'\.webp$', '-800.webp', q['img'])) if q.get('img') else '<i></i>', esc(((q.get('ar') if ar else None) or q['en'])['title'])) for q in pr))
+    if more: cmp_ += '<span class="mono">%s</span>%s' % ('مقالات أخرى' if ar else 'More articles', ''.join('<a class="cm" href="%sblog/%s/">%s</a>' % (up + ('ar/' if ar and q.get('hasAr') else ''), q['slug'], esc(pick(q['title']))) for q in more))
     cover = p.get('cover') or next((b[1] for b in p['body'] if b[0] == 'img'), None)
     cover_html = '<img class="cov" src="%s%s" alt="" decoding="async">' % (up, cover) if cover else ''
     refs_html = ('<section class="refs"><h2 id="s%d">%s</h2><ol>%s</ol></section>' % (len(heads), t['wRefs'], ''.join('<li>%s</li>' % x for x in refs))) if refs else ''
@@ -188,7 +205,7 @@ def post_page(p, ar):
 <meta name="description" content="{esc(tldr)}">
 {'<meta name="robots" content="noindex">' if draft else '<link rel="canonical" href="%s">' % url}
 {alternates(en_url, ar_url)}
-<meta property="og:type" content="article"><meta property="og:site_name" content="Eslam ElShamy"><meta property="og:locale" content="{'ar_AR' if ar else 'en_US'}">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Eslam El-Shamy"><meta property="og:locale" content="{'ar_AR' if ar else 'en_US'}">
 <meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(tldr)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="article:published_time" content="{p['date']}">
@@ -210,6 +227,7 @@ def post_page(p, ar):
 <h1>{esc(title)}</h1>
 <p class="meta mono"><span dir="{'rtl' if ar else 'ltr'}">{esc(date)}</span>{mins}{' · <b>%s</b>' % t['wDraft'] if draft else ''}</p>
 {toc}
+{'<div class="cmp">%s</div>' % cmp_ if cmp_ else ''}
 </aside>
 <div class="main">
 <span class="mono art-l">{'المقال' if ar else 'Article'}</span>
@@ -217,6 +235,7 @@ def post_page(p, ar):
 {chr(10).join(parts)}
 {refs_html}
 {sign}
+{'<div class="cmp cmp-m">%s</div>' % cmp_ if cmp_ else ''}
 <div class="foot mono"><a href="{home}#blog">{back}</a></div>
 </div>
 </article>
@@ -244,7 +263,7 @@ def case_page(c, ar):
     name = pick(c['name']); desc = first_sentence(H.unescape(pick(c['p']) or pick(c['h']) or name)).replace('*', '')
     img = '%s/og/%s.jpg' % (SITE, cid) if Image else '%s/og-image.png' % SITE
     en_url, ar_url = '%s/work/%s/' % (SITE, cid), '%s/ar/work/%s/' % (SITE, cid)
-    url = ar_url if ar else en_url; t = '%s - %s' % (name, 'إسلام الشامي - معماري ومصمم' if ar else 'Eslam ElShamy - Architect and Designer')
+    url = ar_url if ar else en_url; t = '%s - %s' % (name, TITLE_AR if ar else TITLE_EN)
     pg = case_src
     if ar: pg = pg.replace('<html lang="en" dir="ltr">', '<html lang="ar" dir="rtl">', 1)
     pg = re.sub(r'<title>.*?</title>', lambda m: '<title>%s</title>' % esc(t), pg)
@@ -383,6 +402,17 @@ os.chdir(DIST)
 open('config.js', 'w').write('window.SITE = %s;\n' % json.dumps({'formEndpoint': CFG.get('formEndpoint', ''), 'formExtra': CFG.get('formExtra', {}), 'analytics': AN and {'src': AN['src']}}))
 if MDP:                                                  # the cards of the Markdown projects, first in the list (newest year first)
     open('projects-data.js', 'a').write('\nALL_PROJECTS.unshift(...%s);\n' % json.dumps([{k: v for k, v in p['listing'].items() if k != 'year'} for p in MDP], ensure_ascii=False))
+def _now():                                              # content/now.md: the Now panel in the sidebar
+    path = os.path.join(ROOT, 'content', 'now.md')
+    if not os.path.exists(path) or not mdposts.yaml: return {}
+    head, _ = mdposts.split_front(open(path, encoding='utf-8').read())
+    try: d = mdposts.yaml.safe_load(head or '') or {}
+    except Exception as e: print('  PROBLEM  content/now.md could not be read: %s' % str(e).split('\n')[0]); return {}
+    d['updated'] = str(d.get('updated') or '')[:10]
+    for k in ('working_on', 'reading', 'learning'): d[k] = [x if isinstance(x, dict) else {'text': str(x)} for x in (d.get(k) or [])]
+    return d
+open('now-data.js', 'w', encoding='utf-8').write('window.NOW = %s;\nwindow.POSTLINKS = %s;\n' % (json.dumps(_now(), ensure_ascii=False),
+    json.dumps([{'slug': p['slug'], 'title': p['title'], 'hasAr': bool(p.get('hasAr')), 'ids': post_projects(p)} for p in POSTS if not p.get('draft')], ensure_ascii=False)))
 LIVE = [{k: v for k, v in p.items() if k != 'updated'} for p in POSTS]
 open('posts-data.js', 'w').write('const POSTS = %s;\n' % json.dumps(LIVE, ensure_ascii=False))
 def esbuild(path, loader):

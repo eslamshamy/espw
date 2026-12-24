@@ -83,15 +83,45 @@ const tongue = (vt, f) => { if (f[3] > 4 && f[4] === innerWidth) { let touched =
 /* where a page lies: about, work, blog, archive; a project page is not in the row, its cover grows out of its card instead */
 const spot = (u) => { const p = u ? u.pathname : location.pathname, h = (u || location).hash.slice(1).split('/')[0]; if (/\/(basement|void)\//.test(p)) return -1; if (/\/work(\.html)?$/.test(p)) return 3; if (/\/(index\.html)?$/.test(p) && (u || D.getElementById('views'))) return ({ about: 0, blog: 2 })[(!u && D.body && D.body.dataset.v) || h] ?? 1; return -1; };
 const put = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} }, get = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
-addEventListener('pageswap', (e) => { const u = e.activation && e.activation.entry && e.activation.entry.url; put('k-spot', JSON.stringify([spot(), AR, Date.now(), Math.round(scrollY), innerWidth])); if (!e.viewTransition || CALM) return;
+/* door: opening and leaving a project, the same from every view. The picture that was pressed (a card, a grid picture, a wall picture, the list's preview)
+   and the project's cover are one object: it grows from the one into the other, and shrinks back into its place on the way out. Each page says
+   where its pictures are: door.cover() on a project page; door.find(id, link) and door.land(id) on a page with a view of projects. A row without a
+   picture gets one for the length of the trip (ghost). */
+const idOf = (u) => { try { return (new URL(u, D.baseURI).pathname.match(/\/work\/([^/]+)\/?$/) || [])[1] || ''; } catch (e) { return ''; } };
+const seen2 = (el) => { if (!el || !el.isConnected) return false; const r = el.getBoundingClientRect(), w = Math.min(r.right, innerWidth) - Math.max(r.left, 0), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return r.width > 8 && w > r.width * .12 && h > r.height * .12; };
+const door = { cover: null, find: null, land: null, last: null, worn: null, press: null,
+  ghost(row, src, slow) { const r = row.getBoundingClientRect(), s = innerWidth < 760, w = s ? 132 : Math.max(220, Math.min(300, innerWidth * .18)), h = w * .72, g = D.createElement('div'), im = new Image(); g.className = 'vtghost'; im.alt = ''; im.decoding = 'sync'; im.src = src; g.append(im);
+    const x = s ? (AR ? r.left + 8 : r.right - w - 8) : r.left + r.width * (AR ? .38 : .62) - w / 2, y = Math.max(76, Math.min(innerHeight - h - 24, r.top + r.height / 2 - h / 2)); g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`; D.body.append(g); g._bye = () => { g.classList.add('bye'); setTimeout(() => g.remove(), 420); }; if (!slow) setTimeout(() => g.remove(), 4000); return g; },
+  radius(el) { const cs = getComputedStyle(el), k = el.offsetWidth ? el.getBoundingClientRect().width / el.offsetWidth : 1; return (parseFloat(cs.borderTopLeftRadius) || 0) * k; },
+  wear(el) { door.doff(); door.worn = el; el.classList.add('vtpic'); R.classList.add('vtd'); },
+  doff() { const el = door.worn; door.worn = null; if (el) { el.classList.remove('vtpic'); if (el._bye) el._bye(); } R.classList.remove('vtd'); },
+  /* the picture inside any other link to a project (a quote, the recruiter view, About) */
+  any(a) { const im = a && [...a.querySelectorAll('img')].find((i) => i.checkVisibility() && i.getBoundingClientRect().width > 40); if (!im) return null; const p = im.parentElement; return p !== a && p.children.length === 1 && getComputedStyle(p).overflow !== 'visible' ? p : im; },
+  out(u) { const here = idOf(location.href), to = u ? idOf(u) : ''; if (!here && !to) return; let el = null;
+    if (here) el = door.cover && door.cover(); else { const a = door.press && performance.now() - door.press[1] < 6000 && idOf(door.press[0].href) === to ? door.press[0] : null; el = (door.find && door.find(to, a)) || door.any(a); put('k-src', JSON.stringify([location.href, Date.now()])); door.last = [to, el]; }
+    if (!seen2(el)) { if (el && el._bye) el.remove(); el = null; }
+    const im = el && ([...el.querySelectorAll('img')].find((i) => i.classList.contains('on')) || el.querySelector('img') || (el.matches('img') ? el : null));
+    put('k-door', JSON.stringify([here, to, el ? Math.round(door.radius(el)) : -1, Date.now(), im ? im.currentSrc || im.src : ''])); return el; },
+  came() { try { const d = JSON.parse(get('k-door')); return d && Date.now() - d[3] < 9000 ? d : null; } catch (e) { return null; } },
+  in(vt) { const d = door.came(), here = idOf(location.href); if (!d || (!d[0] && !here) || d[1] !== here) return; try { sessionStorage.removeItem('k-door'); } catch (e) {}
+    let el = here ? door.cover && door.cover() : door.land && door.land(d[0]); if (!here && !seen2(el) && door.last && door.last[0] === d[0] && seen2(door.last[1])) el = door.last[1]; if (!here) door.last = null;
+    if (!vt || CALM) { if (el && el._bye) el._bye(); return; }
+    R.classList.add('vtd'); if (seen2(el)) { const r1 = door.radius(el), r0 = d[2] < 0 ? r1 : d[2]; door.wear(el);
+      vt.ready.then(() => R.animate({ borderRadius: [r0 + 'px', r1 + 'px'] }, { duration: 720, easing: 'cubic-bezier(.6, 0, .1, 1)', fill: 'both', pseudoElement: '::view-transition-group(pcard)' })).catch(() => {}); }
+    vt.finished.catch(() => {}).finally(door.doff); } };
+/* the link that was pressed; and a project's page is fetched as soon as a link to it is pointed at, so it is there when it is pressed */
+D.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (a && idOf(a.href)) door.press = [a, performance.now()]; }, true);
+const got = new Set(), ahead = (e) => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.origin !== location.origin || !idOf(a.href) || got.has(a.href) || idOf(a.href) === idOf(location.href)) return; got.add(a.href); const l = D.createElement('link'); l.rel = 'prefetch'; l.as = 'document'; l.href = a.href; D.head.append(l); };
+D.addEventListener('pointerover', ahead, { passive: true }); D.addEventListener('focusin', ahead); D.addEventListener('touchstart', ahead, { passive: true });
+addEventListener('pageswap', (e) => { const u = e.activation && e.activation.entry && e.activation.entry.url; put('k-spot', JSON.stringify([spot(), AR, Date.now(), Math.round(scrollY), innerWidth])); const pic = u && /\/ar\//.test(new URL(u).pathname) === AR ? door.out(u) : null; if (!e.viewTransition || CALM) { if (pic && pic._bye) pic.remove(); return; } if (pic) door.wear(pic); else if (idOf(location.href) || (u && idOf(u))) R.classList.add('vtd');
   if (u && /\/ar\//.test(new URL(u).pathname) !== AR) { R.classList.add('klang'); return; } R.classList.add('vtk');
   const a = spot(), b = u ? spot(new URL(u)) : -1; if (FLOWS && a >= 0 && b >= 0 && a !== b) flow('o', Math.sign(b - a) * (AR ? -1 : 1)); });
 addEventListener('pagereveal', (e) => { let f = null; try { f = JSON.parse(get('k-spot')); } catch (er) {} try { sessionStorage.removeItem('k-spot'); } catch (er) {}
-  loose(); R.classList.remove('vtk', 'vts', 'vtp', 'vtf', 'vth', 'klang'); if (!f || Date.now() - f[2] > 8000) return; if (f[1] !== AR) { tongue(e.viewTransition, f); return; }
+  loose(); door.doff(); R.classList.remove('vtk', 'vts', 'vtp', 'vtf', 'vth', 'klang'); door.in(e.viewTransition); if (!f || Date.now() - f[2] > 8000) return; if (f[1] !== AR) { tongue(e.viewTransition, f); return; }
   const a = f[0], b = spot(), dir = a >= 0 && b >= 0 ? Math.sign(b - a) : 0;
   if (window.KS) { if (dir) KS.play('nav', dir); else if (a >= 0 && b < 0) KS.play('open'); else if (b >= 0 && a < 0) KS.play('close'); }
   if (!e.viewTransition || CALM) return; R.classList.add('vtk'); if (dir) { R.style.setProperty('--sd', dir * (AR ? -1 : 1)); R.classList.add('vts'); if (FLOWS) { R.classList.add('vtf', 'flowed'); flow('n', dir * (AR ? -1 : 1)); } }
   e.viewTransition.finished.catch(() => {}).finally(() => { loose(); R.classList.remove('vtk', 'vts', 'vtf'); }); });
 
-window.KM = { see, rise, lines, swap, slide, calm: CALM };
+window.KM = { see, rise, lines, swap, slide, door, calm: CALM };
 })();

@@ -21,7 +21,8 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
   font: 500 .625rem/1 var(--mono, ui-monospace, monospace); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-indent: -99px;
   transition: width .45s cubic-bezier(.16,1,.3,1), height .45s cubic-bezier(.16,1,.3,1), background .3s; }
 #kc.link span { width: 30px; height: 30px; background: color-mix(in srgb, var(--kc) 32%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
-#kc.tag span { width: 78px; height: 78px; text-indent: 0; }
+#kc.link.thin span { width: 52px; height: 52px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 55%, transparent); }   /* around the sound wave: an open ring, so the wave stays in sight */
+#kc.tag span { width: 64px; height: 64px; text-indent: 0; }
 /* over plain content of a long page the dot shows how far down you are: a ring that fills clockwise as you scroll (after quynh.moe's), with no number */
 #kc.pg span { width: 22px; height: 22px; background: conic-gradient(var(--kc) calc(var(--pg, 0) * 360deg), color-mix(in srgb, var(--kc) 24%, transparent) 0); box-shadow: inset 0 0 0 1.5px var(--kc); }
 #kc.pg.down span { width: 16px; height: 16px; }
@@ -69,7 +70,7 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
   const look = (t) => {
     const tag = tagOf(t); cur.classList.toggle('tag', !!tag); if (tag) lab.textContent = tag;
     const lnk = !tag && !!t.closest('a, button, [role=button], [role=tab], input, textarea, select, label, summary, canvas');
-    cur.classList.toggle('link', lnk); pgOn = !tag && !lnk && canPg(); cur.classList.toggle('pg', pgOn); if (pgOn) pgSet(); };
+    cur.classList.toggle('link', lnk); cur.classList.toggle('thin', lnk && !!t.closest('.hsnd')); pgOn = !tag && !lnk && canPg(); cur.classList.toggle('pg', pgOn); if (pgOn) pgSet(); };
   addEventListener('scroll', () => { if (pgq || !moved || !cur.classList.contains('on') || KC.fly) return; pgq = requestAnimationFrame(() => { pgq = 0; const t = D.elementFromPoint(px, py); if (t) look(t); }); }, { passive: true });
   const IDLE = 15000, KC = window.KCUR = { fly: false, x: 0, y: 0 };
   let W = innerWidth, H = innerHeight, px = W / 2, py = H * .4, cx = px, cy = py, rx = px, ry = py, last = performance.now(), fly = 0, moved = false, raf = 0, prev = 0;

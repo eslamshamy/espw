@@ -64,7 +64,7 @@ en: {
   endP: 'If you’d rather read than play, About has all of it in four short paragraphs. If you’d rather play, press P.',
   play: 'Play the game', about: 'Read About instead',
   credit: 'The idea of telling a story through game levels came from Thiago Costa’s <a href="https://tcosta.com/impermanence/" rel="noopener">Impermanence</a>. The three games here were built from scratch for this site.',
-  by: 'Eslam ElShamy'
+  by: 'Eslam El-Shamy'
 },
 ar: {
   idea: 'الفكرة', keys: 'في الصفحة الرئيسية، اضغط', keys2: 'للبدء، وأعد الضغط للإيقاف.',

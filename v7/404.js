@@ -10,7 +10,7 @@ let ar = /^\/ar(\/|$)/.test(location.pathname), acc0 = '';
 try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); { const lg = localStorage.getItem('lang'); if (lg === 'ar') ar = true; else if (lg === 'en') ar = false; }
   const acc = { architecture: '22 132 92', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; acc0 = acc || ''; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
 const base = ar ? '/ar/' : '/';
-if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة - إسلام الشامي - مصمم منتجات';
+if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة - إسلام الشامي - مصمم متعدد التخصصات';
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
   $('hint').textContent = 'حرّك المؤشر لتبعثر النقاط · اضغط مع الاستمرار لتجمعها'; $('links').setAttribute('aria-label', 'إلى أين بعد ذلك'); }
 /* header: the same sections as the home page, the language switch and the sheet colour */

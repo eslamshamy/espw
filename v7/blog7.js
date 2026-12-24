@@ -21,9 +21,9 @@ function render() {
   deck.innerHTML = POSTS.map((p, i) => { return `<article class="wf" data-i="${i}" data-t="${i % 5}">
       <div class="wf-pg" aria-hidden="true"><p>${B(p.tldr)}</p></div>
       <a class="wf-c" href="${postUrl(p)}" draggable="false">
-        <span class="wf-top mono"><span>${T('wLab')}:: N°${num(i)}</span></span>
+        <span class="wf-top mono"><span>${rtl() ? 'إسلام الشامي' : 'Eslam El-Shamy'}</span></span>
         ${p.draft ? `<span class="wf-draft mono">${T('wDraft')}</span>` : ''}
-        ${p.cover ? `<img class="wf-ph" src="${p.cover}" alt="" loading="lazy" decoding="async" draggable="false">` : `<b class="wf-n" aria-hidden="true" dir="ltr">${num(i)}</b>`}
+        ${p.cover ? `<img class="wf-ph" src="${p.coverS || p.cover}" alt="" loading="lazy" decoding="async" draggable="false">` : `<b class="wf-n" aria-hidden="true" dir="ltr">${num(i)}</b>`}
         <h2>${B(p.title)}</h2>
         <span class="wf-foot mono"><span class="tag">${B(p.tag)}</span><span dir="${rtl() ? 'rtl' : 'ltr'}">${fmt(p.date)}</span></span>
       </a><span class="wf-dim" aria-hidden="true"></span></article>`; }).join('');
@@ -84,17 +84,23 @@ function fill(i) { const p = POSTS[i];
     if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, () => {}); else done(); }); }
 /* the table of contents: a bar docked at the bottom of the reader. Its ring fills as you read; open it for the headings, the one you are in is marked */
 const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function tocBuild() { const old = $('#rdToc'); if (old) old.remove(); const hs = $$('.rd-body h2', sheet); if (!hs.length) return;
+/* under the contents: the projects the article links to, and the other articles */
+const extras = (p) => { if (!p) return ''; const lk = (window.POSTLINKS || []).find((x) => x.slug === p.slug), ids = lk ? lk.ids : [], ar = rtl(), pre = ar ? 'ar/' : '', X = (q) => (ar && q.ar) || q.en;
+  const pr = ids.map((id) => ALL_PROJECTS.find((q) => q.caseId === id)).filter(Boolean).slice(0, 3), more = POSTS.filter((q) => q !== p && !q.draft).slice(0, 3);
+  return (pr.length ? `<h4>${ar ? 'مشاريع في هذا المقال' : 'Projects in this article'}</h4>${pr.map((q) => `<a class="cp-r" href="${pre}work/${q.caseId}/">${q.img ? `<img src="${q.img.replace(/\.webp$/, '-800.webp')}" alt="" loading="lazy" decoding="async">` : `<i class="cp-n" aria-hidden="true">${E(X(q).title[0])}</i>`}<span>${E(X(q).title)}</span></a>`).join('')}` : '')
+    + (more.length ? `<h4>${ar ? 'مقالات أخرى' : 'More articles'}</h4>${more.map((q) => `<a class="rd-m" href="${postUrl(q)}" data-slug="${q.slug}">${B(q.title)}</a>`).join('')}` : ''); };
+function tocBuild() { const old = $('#rdToc'); if (old) old.remove(); const hs = $$('.rd-body h2', sheet), P = POSTS[open < 0 ? cur : open], ex = extras(P); if (!hs.length && !ex) return;
   const nav = document.createElement('nav'); nav.className = 'rd-toc'; nav.id = 'rdToc'; nav.setAttribute('aria-label', T('wToc'));
-  nav.innerHTML = `<button type="button" class="rd-th mono" aria-expanded="false" aria-controls="rdTl"><svg class="rd-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle class="rd-rp" cx="8" cy="8" r="6.5" pathLength="100"/></svg><span>${T('wToc')}</span><svg class="rd-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></button>
-    <ol id="rdTl" class="rd-tl2">${hs.map((h, k) => `<li><a href="#rdh${k}" data-k="${k}">${E(h.textContent)}</a></li>`).join('')}</ol>`;
+  nav.innerHTML = `<button type="button" class="rd-th mono" aria-expanded="false" aria-controls="rdTl"><svg class="rd-ring" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle class="rd-rp" cx="8" cy="8" r="6.5" pathLength="100"/></svg><span>${rtl() ? 'المحتويات' : 'Contents'}</span><span class="rd-min"></span><svg class="rd-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 10l4-4 4 4"/></svg></button>
+    <div id="rdTl" class="rd-tlb"><ol class="rd-tl2">${hs.map((h, k) => `<li><a href="#rdh${k}" data-k="${k}">${E(h.textContent)}</a></li>`).join('')}</ol>${ex}</div>`;
   rd.appendChild(nav);
   const bt = $('.rd-th', nav), setOpen = (o) => { nav.classList.toggle('open', o); bt.setAttribute('aria-expanded', String(o)); };
   bt.addEventListener('click', () => setOpen(!nav.classList.contains('open')));
-  $$('a', nav).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const h = $('#rdh' + a.dataset.k, sheet); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); setOpen(false); }));
+  $$('.rd-m', nav).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const j = POSTS.findIndex((p) => p.slug === a.dataset.slug); go(j); swap(j); }));
+  $$('.rd-tl2 a', nav).forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); const h = $('#rdh' + a.dataset.k, sheet); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); setOpen(false); }));
   prog(); }
 const prog = () => { const m = scr.scrollHeight - scr.clientHeight, f = m > 0 ? clamp(scr.scrollTop / m, 0, 1) : 0; $('#rdProg').style.transform = `scaleX(${f})`;
-  const t = $('#rdToc'); if (!t) return; $('.rd-rp', t).style.strokeDasharray = `${(f * 100).toFixed(1)} 100`;
+  const t = $('#rdToc'); if (!t) return; { const p = POSTS[open], n = p && p.mins ? Math.ceil(p.mins * (1 - f)) : 0; $('.rd-min', t).textContent = !p || !p.mins ? '' : f > .97 || !n ? '✓' : rtl() ? `بقي ${n} د` : `${n} min left`; } $('.rd-rp', t).style.strokeDasharray = `${(f * 100).toFixed(1)} 100`;
   const top = scr.getBoundingClientRect().top + 130; let a = -1; $$('.rd-body h2', sheet).forEach((h, k) => { if (h.getBoundingClientRect().top <= top) a = k; });
   $$('.rd-tl2 a', t).forEach((x, k) => x.classList.toggle('on', k === a)); };
 scr.addEventListener('scroll', prog, { passive: true });

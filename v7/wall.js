@@ -80,5 +80,8 @@ new MutationObserver(() => { art.forEach((a) => { if (a.im && a.dots) queue.push
 window.KWall = {
   show(list) { items = list; cells.forEach((e, k) => drop(k, e)); on = true; wall.hidden = cap.hidden = false; root.classList.add('walled'); size(); arrange(); P.x = P.y = V.x = V.y = G.x = G.y = 0; mid = -1; last = 0; lay(1); kick(); },
   hide() { if (!on) return; on = false; cancelAnimationFrame(raf); raf = 0; drag = null; wall.hidden = cap.hidden = true; root.classList.remove('walled'); cells.forEach((e, k) => drop(k, e)); },
+  /* the hanging of a project nearest to the middle; if none is well in view, the wall is turned to it */
+  to(slug) { const best = () => [...cells.values()].filter((e) => e.p.slug === slug).map((e) => [Math.hypot(e.c * GX - P.x, e.r * GY + offY(e.c) - P.y), e]).sort((a, b) => a[0] - b[0])[0]; let b = best();
+    if (!b || b[0] > Math.min(W, H) * .5) { const i = items.findIndex((p) => p.slug === slug); if (i < 0) return null; let o = null, d0 = 1e9; for (let c = -14; c <= 14; c++) for (let r = -14; r <= 14; r++) { if (at(c, r) !== i) continue; const x = c * GX, y = r * GY + offY(c), d = Math.hypot(x - P.x, y - P.y); if (d < d0) { d0 = d; o = [x, y]; } } if (!o) return null; P.x = G.x = o[0]; P.y = G.y = o[1]; V.x = V.y = 0; lay(1); kick(); b = best(); } return b && b[1].el; },
   pics: () => [...cells.values()].sort((a, b) => b.k - a.k || Math.hypot(a.c, a.r) - Math.hypot(b.c, b.r)).map((e) => [e.p.slug, e.el]) };
 })();

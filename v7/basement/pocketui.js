@@ -106,7 +106,7 @@ window.PocketUI = (function () {
 
   function hello() {
     win("hello", "hello.exe",
-      `<div class="pk-hello"><img src="img/portrait.webp" alt="Portrait of Eslam ElShamy">
+      `<div class="pk-hello"><img src="img/portrait.webp" alt="Portrait of Eslam El-Shamy">
         <div><b>Hi, I'm Eslam</b><span>Architect, designer and researcher</span><span>Let's design something.</span>
         <a class="pk-btn" href="mailto:info@eslamshamy.com">Write to me ›</a></div></div>`,
       { w: 420, cls: "pk-small", status: "1 new message", right: "Dessau, DE" });
@@ -117,7 +117,7 @@ window.PocketUI = (function () {
     const facts = [...document.querySelectorAll("#about .facts > div")].map((d) =>
       `<div><dt>${d.querySelector("dt").innerHTML}</dt><dd>${d.querySelector("dd").innerHTML}</dd></div>`).join("");
     win("about", "about_me.txt",
-      `<div class="pk-about"><figure><img src="img/portrait.webp" alt="Portrait of Eslam ElShamy"><figcaption>fig. 01 · Dessau</figcaption></figure>
+      `<div class="pk-about"><figure><img src="img/portrait.webp" alt="Portrait of Eslam El-Shamy"><figcaption>fig. 01 · Dessau</figcaption></figure>
         <div class="pk-prose">${ps}<dl class="pk-facts">${facts}</dl>
         <h4>Toolkit</h4><ul class="pk-chips">${D.toolkit.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div></div>`,
       { w: 720, status: "about_me.txt · read only", right: "51.84°N 12.24°E" });

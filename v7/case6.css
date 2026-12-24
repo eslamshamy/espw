@@ -168,7 +168,7 @@ blockquote cite { display: block; margin-top: 10px; font: 400 .75rem/1.5 var(--m
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* arriving from a card on the home page: that card glides into the middle (see home5.css); the current cover carries the name */
-/* page transitions: motion.css */ .cv-c.on { view-transition-name: pcard; }
+/* page transitions: door in motion.js and motion.css */
 
 /* ---------- interface preferences: the home page's panel (home5.css), same look ---------- */
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -18,8 +18,7 @@ const split = (t, c) => String(t).trim().split(/\s+/).map((w, i) => `<span class
 const q1 = AR ? '«' : '\u201C', q2 = AR ? '»' : '\u201D', many = voices.length > 1;
 sec.innerHTML = `<div class="vo-grid">
   <h2 class="c-head vo-h" id="h-voices">${split(String(L.vH || 'Kind words').replace(/<[^>]+>/g, ''), 'w')}</h2>
-  <div class="vo-say"><div class="vo-qs" aria-live="polite">${voices.map(([q, n, r, u]) => `<figure class="vo-q">${u ? `<a class="vo-l" href="${esc(u)}" target="_blank" rel="noopener">` : ''}<blockquote><p>${split(q1 + String(q).trim() + q2, 'vw')}</p></blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}${u ? '<i aria-hidden="true">↗</i>' : ''}</span></figcaption>${u ? '</a>' : ''}</figure>`).join('')}</div>
-    ${many ? `<p class="vo-note">${esc(L.vDune || '')}</p>` : ''}</div>
+  <div class="vo-say"><div class="vo-qs" aria-live="polite">${voices.map(([q, n, r, u]) => `<figure class="vo-q">${u ? `<a class="vo-l" href="${esc(u)}" target="_blank" rel="noopener">` : ''}<blockquote><p>${split(q1 + String(q).trim() + q2, 'vw')}</p></blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}${u ? '<i aria-hidden="true">↗</i>' : ''}</span></figcaption>${u ? '</a>' : ''}</figure>`).join('')}</div></div>
   ${many ? `<button type="button" class="vo-plate" aria-label="${esc(L.vWind || 'The next voice')}">` : '<div class="vo-plate">'}${many ? '</button>' : '</div>'}
 </div>`;
 contact.before(sec);

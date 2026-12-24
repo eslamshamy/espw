@@ -103,26 +103,6 @@
 .kg-follow b { flex: 1; font: 500 .6875rem/1 var(--mono, ui-monospace); color: var(--mute, #999); font-weight: 500; }
 .kg-soc { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--s2, #1f1f22); color: var(--fg, #fff); }
 .kg-soc:hover { background: var(--acc); color: #fff; } .kg-soc svg { width: 14px; height: 14px; }
-.kg-launch { position: fixed; right: clamp(22px, 2.6vw, 38px); bottom: clamp(22px, 2.6vw, 38px); z-index: 80; width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--s1, #151517); color: var(--fg, #fff);
-  box-shadow: inset 0 0 0 1px var(--line, rgba(255,255,255,.09)), 0 10px 30px -12px rgba(0,0,0,.6); cursor: pointer; opacity: 0; visibility: hidden; transform: scale(.4);
-  transition: opacity .25s, transform .45s cubic-bezier(.34,1.4,.64,1), visibility 0s .45s; }
-[dir=rtl] .kg-launch { right: auto; left: clamp(22px, 2.6vw, 38px); }
-.kg-launch.on { opacity: 1; visibility: visible; transform: none; transition: opacity .25s, transform .45s cubic-bezier(.34,1.4,.64,1); }
-.kg-hand { font-style: normal; font-size: 21px; line-height: 1; transform-origin: 70% 80%; transition: opacity .2s; }
-.kg-launch:hover .kg-hand { animation: kgwave 1s ease-in-out; } @keyframes kgwave { 20%, 60% { transform: rotate(16deg); } 40%, 80% { transform: rotate(-8deg); } }
-@media (prefers-reduced-motion: reduce) { .kg-launch:hover .kg-hand { animation: none; } }
-.kg-launch::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--acc); opacity: 0; }
-.kg-launch.on.hint::before { animation: kgping 2.4s ease-out 1.2s 2; }
-@keyframes kgping { 0% { opacity: .9; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.5); } }
-.kg-launch:hover { transform: scale(1.08); background: var(--s2, #1f1f22); } .kg-launch:active { transform: scale(.94); }
-.kg-launch.busy .kg-hand { opacity: .35; } .kg-launch.busy::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--fg, #fff); animation: kgspin .8s linear infinite; }
-@keyframes kgspin { to { transform: rotate(360deg); } }
-.kg-launch:focus-visible { box-shadow: 0 0 0 2px var(--bg, #000), 0 0 0 4px var(--fg, #fff); }
-.kg-launch .kg-tip { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 6px 10px; border-radius: 999px; background: var(--fg, #fff); color: var(--bg, #000); font: 500 .75rem/1 var(--sans, system-ui); opacity: 0; pointer-events: none; transition: opacity .2s; }
-[dir=rtl] .kg-launch .kg-tip { right: auto; left: calc(100% + 10px); }
-.kg-launch:hover .kg-tip, .kg-launch:focus-visible .kg-tip { opacity: 1; }
-.kg-tip kbd { margin-inline-start: 6px; padding: 2px 5px; border-radius: 5px; background: color-mix(in srgb, var(--bg, #000) 18%, transparent); font: 500 .6875rem/1 inherit; }
-@keyframes kgwave { 20%, 60% { transform: rotate(18deg); } 40%, 80% { transform: rotate(-10deg); } }
 .kg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .kg-say, .kg-panel, .kg-launch { transition: none; } }
 @media print { .kg, .kg-panel, .kg-launch { display: none !important; } }`;
@@ -175,8 +155,8 @@
       <div class="kg-follow"><b>${W.follow}</b><a class="kg-soc" href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">${svg.li}</a><a class="kg-soc" href="mailto:${EMAIL}" aria-label="${W.mail}" title="${W.mail}">${svg.mail}</a></div>`;
     panel.setAttribute('inert', '');
     D.body.appendChild(panel); fillPanel();
-    launcher = D.createElement('button'); launcher.type = 'button'; launcher.className = 'kg-launch'; launcher.setAttribute('aria-label', W.launchL);
-    launcher.innerHTML = `<i class="kg-hand" aria-hidden="true">👋🏼</i><span class="kg-tip" aria-hidden="true">${W.launch} <kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl '}K</kbd></span>`; launcher.tabIndex = -1; D.body.appendChild(launcher);
+    const was = D.querySelector('.kg-launch'); launcher = was || D.createElement('button'); launcher.type = 'button'; launcher.className = 'kg-launch'; launcher.setAttribute('aria-label', W.launchL);
+    launcher.innerHTML = `<i class="kg-hand" aria-hidden="true">👋🏼</i><span class="kg-tip" aria-hidden="true">${W.launch} <kbd>${/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl '}K</kbd></span>`; if (!was) { launcher.tabIndex = -1; D.body.appendChild(launcher); }
 
     panel.addEventListener('click', (e) => { const b = e.target.closest('[data-act]');
       if (b) { if (b.dataset.act === 'min') { setPanel(false); store.set(K_TIPS, '0'); hitBody.focus({ preventScroll: true }); } else closeGuide(); return; }
@@ -1019,7 +999,7 @@ vec4 lid(vec2 p, vec2 c, vec2 r, float up, float lo) {
   function bringBack() { popOut(true).then(() => setTimeout(() => hitBody && !away && hitBody.focus({ preventScroll: true }), 900)); }
 
   /* ---------- start: the round "i" button settles into the corner; he only appears when it's clicked ---------- */
-  function init() { build(); setTimeout(() => { setLauncher(true); launcher.classList.add('hint'); }, 900); }
+  function init() { const was = D.querySelector('.kg-launch'); build(); if (was) return;   /* later.js has already shown it */ setTimeout(() => { setLauncher(true); launcher.classList.add('hint'); }, 900); }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else init();
   /* Cmd+K (Ctrl+K elsewhere) wakes the guide: he comes back if he is away, and his panel opens if he is here */
   addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') { e.preventDefault(); e.stopPropagation(); window.KGuide.open(); } }, true);

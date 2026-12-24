@@ -95,7 +95,7 @@ function render() {
   renderWork();
   renderPhotos();
   $('#tk').innerHTML = TOOLS.map(t => `<li><span class="tile"><b>${t[0]}</b></span><span class="mono nm">${t[1]}</span></li>`).join('');
-  document.title = rtl() ? 'نبذة - إسلام الشامي - مصمم منتجات' : 'About - Eslam ElShamy - Product Designer';
+  document.title = rtl() ? 'نبذة - إسلام الشامي - مصمم متعدد التخصصات' : 'About - Eslam El-Shamy - Interdisciplinary Designer';
   $('#xp').innerHTML = [[T('gNow'), T('gNowRole'), T('gNowCo'), T('gNowWhere')], ...T('xp')].map((x, i) => `<div class="xrow rv" data-chip="${x[3]}" style="transition-delay:${i * 50}ms"><span class="mono yr">${x[0]}</span><b>${x[1]}</b><span class="org" dir="ltr">${x[2]}</span><span class="ar">↗</span></div>`).join('');
   $$('.xrow').forEach(r => r.addEventListener('pointerenter', e => { const b = r.getBoundingClientRect(); r.style.setProperty('--o', e.clientY < b.top + b.height / 2 ? 'top' : 'bottom'); }));
   $('#rs').innerHTML = RESEARCH.map((r, i) => `<div class="rrow rv" style="transition-delay:${i * 50}ms"><button type="button" aria-expanded="false"><span class="t" dir="ltr">${r[1]}</span><span class="mono kind">${T('kinds')[r[3]]}</span><i class="pm"></i></button>

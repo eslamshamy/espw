@@ -69,8 +69,8 @@ const tone = (f = 1800, d = .03, g = .03, type = 'sine') => { if (!on || !build(
 const set = (v) => { if (v === on) return; on = v; paint(); if (v) { if (!build()) return; ac.resume().catch(() => {}); out.gain.setTargetAtTime(1, ac.currentTime, .02); play('on'); begin(); }
   else if (ac) { still(); play('off', 0, true); setTimeout(() => { if (!on) { out.gain.setTargetAtTime(0, ac.currentTime, .08); } }, 700); } };
 
-/* ---------- the toggle in the settings, and the same one in the phone's drawer; the settings' one carries the value its next press sets ---------- */
-function paint() { D.querySelectorAll('#pref [data-k=sound] [role=switch], #sbSnd').forEach((b) => { b.setAttribute('aria-checked', String(on)); if (b.dataset.v) b.dataset.v = on ? 'off' : 'on'; }); }
+/* ---------- the toggle in the settings, the same one in the phone's drawer, and the wave in the hero; the settings' one carries the value its next press sets ---------- */
+function paint() { D.querySelectorAll('#pref [data-k=sound] [role=switch], #sbSnd, #hSnd').forEach((b) => { b.setAttribute('aria-checked', String(on)); if (b.dataset.v) b.dataset.v = on ? 'off' : 'on'; }); }
 paint();
 D.addEventListener('click', (e) => { if (e.target.closest('#pref [data-k=sound] [data-v]')) set(want()); });
 addEventListener('storage', (e) => { if (e.key === 'k-sound') set(want()); });
@@ -82,7 +82,7 @@ D.addEventListener('pointermove', (e) => { px = e.clientX; py = e.clientY; }, { 
 D.addEventListener('pointerover', (e) => { if (!on || e.pointerType !== 'mouse') return; const el = e.target.closest(CARD); if (el === over) return; over = el;
   if (!el || (e.clientX === px && e.clientY === py)) return;   /* a card that slides under a pointer at rest says nothing */
   play('note', el.dataset.i !== undefined ? +el.dataset.i : [...(el.closest('li') || el).parentElement.children].indexOf(el.closest('li') || el)); }, { passive: true });
-D.addEventListener('pointerdown', (e) => { if (!on || e.button > 0) return; const el = e.target.closest(CTL); if (el && !el.closest('#sbSnd, [data-k=sound]')) play('click'); }, { passive: true });
+D.addEventListener('pointerdown', (e) => { if (!on || e.button > 0) return; const el = e.target.closest(CTL); if (el && !el.closest('#sbSnd, #hSnd, [data-k=sound]')) play('click'); }, { passive: true });
 /* panels and drawers, however they are opened: by their button, a key or a click outside */
 new MutationObserver((ms) => { if (!on) return; for (const m of ms) { const v = m.target.getAttribute('aria-expanded'); if (v !== m.oldValue && (v === 'true' || m.oldValue === 'true')) { play(v === 'true' ? 'open' : 'close'); return; } } })
   .observe(D.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ['aria-expanded'] });

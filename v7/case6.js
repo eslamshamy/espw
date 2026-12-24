@@ -9,7 +9,7 @@ const AR = !!$('meta[name=page-lang]'); if (AR) { root.lang = 'ar'; root.dir = '
 const L = AR ? 1 : 0, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const W = {
   work: ['Work', 'الأعمال'], about: ['About', 'نبذة'], details: ['Project details', 'تفاصيل المشروع'], index: ['Index', 'المحتويات'],
-  overview: ['Overview', 'نظرة عامة'], gallery: ['Gallery', 'الصور'], top: ['Back to top', 'العودة إلى الأعلى'], copy: ['© 2026 Eslam ElShamy', '© 2026 إسلام الشامي'], back: ['Back to all work', 'العودة إلى كل الأعمال'],
+  overview: ['Overview', 'نظرة عامة'], gallery: ['Gallery', 'الصور'], top: ['Back to top', 'العودة إلى الأعلى'], copy: ['© 2026 Eslam El-Shamy', '© 2026 إسلام الشامي'], back: ['Back to all work', 'العودة إلى كل الأعمال'],
   close: ['Back to all work', 'العودة إلى كل الأعمال'], prev: ['Previous project', 'المشروع السابق'], next: ['Next project', 'المشروع التالي'],
   view: ['View full image', 'عرض الصورة كاملة'], viewOf: ['View full image: ', 'عرض الصورة كاملة: '], lang: ['اقرأ بالعربية', 'Read in English'],
   theme: ['Switch light or dark', 'التبديل بين الفاتح والداكن'], closeV: ['Close', 'إغلاق'], glance: ['At a glance', 'باختصار'], impact: ['Outcomes', 'النتائج'], dec: ['Decision', 'قرار'], nextP: ['Next project', 'المشروع التالي'],
@@ -74,16 +74,16 @@ const titleOf = (p, c) => X(p).title || (c ? t(c.name) : p.caseId);
 let i0 = ids.indexOf(cur0), cur = i0;
 
 /* ---------- the covers ---------- */
-const track = $('#cvT');
+const track = $('#cvT'), landed = KM.door.came(); KM.door.cover = () => $('.cv-c.on', track);
 track.innerHTML = PJ.map((p, i) => { const pic = p.img, svg = pic && /\.svg$/.test(pic);
   /* webp covers start as the 800px copy the home page already loaded (so a card arriving from there lands on its picture), then sharpen */
-  const sm = /\.webp$/.test(pic || '') ? pic.replace(/\.webp$/, '-800.webp') : pic;
-  const face = pic ? `<img src="${esc(sm)}"${sm !== pic ? ` data-full="${esc(pic)}"` : ''} alt="" decoding="async"${Math.abs(i - i0) > 2 ? ' loading="lazy"' : ''} draggable="false">`
+  const sm = /\.webp$/.test(pic || '') && !(i === i0 && landed && landed[4].endsWith(pic)) ? pic.replace(/\.webp$/, '-800.webp') : pic;   /* the picture that is on its way here is already loaded: the same file, so nothing blinks */
+  const face = pic ? `<img src="${esc(sm)}"${sm !== pic ? ` data-full="${esc(pic)}"` : ''} alt="" decoding="${i === i0 ? 'sync' : 'async'}"${Math.abs(i - i0) > 2 ? ' loading="lazy"' : ''} draggable="false">`
     : `<span class="ty" aria-hidden="true"><i>${esc(X(p).kind || '')}</i><b>${esc(X(p).title || p.caseId)}</b></span>`;
   return `<a class="cv-c${svg ? ' svg' : ''}" href="${pre}work/${p.caseId}/" data-i="${i}" draggable="false">${face}</a>`; }).join('');
 const cards = $$('.cv-c', track);
-const gapPx = () => parseFloat(getComputedStyle($('#cv')).getPropertyValue('--gap')) || 24;
-const cwPx = () => cards[0].offsetWidth;   /* layout width, not the scaled one */
+const gapPx = () => parseFloat(getComputedStyle(track).columnGap) || 24;   /* the real gap: the variable is still a clamp() when read */
+const cwPx = () => parseFloat(getComputedStyle(cards[0]).width) || cards[0].offsetWidth;   /* layout width, not the scaled one, with its fraction */
 /* the current card's centre sits on the page's centre; in Arabic the row runs right to left from its right edge */
 if (AR) { track.style.left = 'auto'; track.style.right = '50%'; }
 const place = (anim, extra = 0) => { const d = cur * (cwPx() + gapPx()) + cwPx() / 2;
@@ -170,8 +170,11 @@ const render = (id) => {
   KM.lines($('#ov h1', art)); KM.lines($('.next b', art)); KM.rise([...$$('section', art).filter((s) => s.id !== 'ov' && !s.parentElement.closest('section')), $('.next small', art)]);
   /* the bar and the page's own title */
   $('#nmT').textContent = nm; $('#nmY').textContent = yr;
-  D.title = `${nm} - ${AR ? 'إسلام الشامي - معماري ومصمم' : 'Eslam ElShamy - Architect and Designer'}`;
+  D.title = `${nm} - ${AR ? 'إسلام الشامي - مصمم متعدد التخصصات' : 'Eslam El-Shamy - Interdisciplinary Designer'}`;
   twin = (AR ? '' : 'ar/') + `work/${id}/`;
+  /* for the sidebar (companion.js) */
+  window.KCASE = { id, title: nm, year: yr, toc, facts: facts.map((r) => [t(r[0]).replace(/^\*|\*$/g, ''), plain(r[1]), r[0][0] || r[0]]), links: links.map(([tx, u]) => [t(tx), u]), next: [np.caseId, titleOf(np, cache[np.caseId]), ni], list: PJ, go: (i) => { go(i); scrollTo({ top: 0, behavior: CALM ? 'auto' : 'smooth' }); }, relay: jgSoon };
+  dispatchEvent(new Event('kcase'));
 };
 
 /* the gallery runs the page's full width, under the contents list's column: the list steps aside while it is on screen */
@@ -202,11 +205,17 @@ const go = (i, push = true) => { i = Math.max(0, Math.min(PJ.length - 1, i)); if
   const id = PJ[i].caseId, my = ++busy; cur = i; label(); arrows(); place(true);
   const nm = $('.nm'); nm.classList.remove('swap'); void nm.offsetWidth; nm.classList.add('swap');
   $('#nmT').textContent = titleOf(PJ[i], cache[id]); $('#nmY').textContent = yearOf(PJ[i], cache[id]);
-  if (push) history.pushState({ i }, '', `${pre}work/${id}/`);
+  if (push) history.pushState({ i, d: ((history.state && history.state.d) || 0) + 1, src: !!(history.state && history.state.src) }, '', `${pre}work/${id}/`);
   load(id).then(() => { if (my !== busy) return; render(id); art.classList.remove('swap'); void art.offsetWidth; art.classList.add('swap'); label(); })
     .catch(() => { location.href = `${pre}work/${id}/`; });
   [i - 1, i + 1].forEach((k) => { if (PJ[k]) load(PJ[k].caseId).catch(() => {}); });   /* the neighbours' text, ready for the next move */
 };
+/* leaving: back to the page this project was opened from, as it was left (its view, its filter, its place), however many projects were leafed through here.
+   Opened by itself, or from another language, the close button is a plain link to the home page's projects */
+try { const s = JSON.parse(sessionStorage.getItem('k-src') || 'null'), nav = performance.getEntriesByType('navigation')[0]; sessionStorage.removeItem('k-src'); if (s && Date.now() - s[1] < 9000 && landed && !landed[0] && nav && nav.type === 'navigate' && !history.state) history.replaceState({ i: i0, d: 0, src: true }, ''); } catch (e) {}
+{ let late = 0; const x = $('#close'); addEventListener('pagehide', () => clearTimeout(late));
+  x.addEventListener('click', (e) => { const s = history.state; if (!s || !s.src || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); try { sessionStorage.removeItem('k-back'); sessionStorage.removeItem('k-from'); } catch (er) {}
+    history.go(-((s.d || 0) + 1)); late = setTimeout(() => { location.href = x.href; }, 2500); }); }
 addEventListener('popstate', (e) => { const m = location.pathname.match(/work\/([^/]+)\/?$/), i = m ? ids.indexOf(m[1]) : -1; if (i >= 0) go(i, false); });
 $('#cvP').addEventListener('click', () => go(cur - 1)); $('#cvN').addEventListener('click', () => go(cur + 1));
 track.addEventListener('click', (e) => { const a = e.target.closest('.cv-c'); if (!a || moved) { e.preventDefault(); return; } e.preventDefault();
@@ -260,7 +269,7 @@ addEventListener('load', () => setTimeout(() => cards.forEach((a, i) => { if (Ma
 track.addEventListener('transitionend', () => cards.forEach((a, i) => { if (Math.abs(i - cur) <= 1) sharpen(a.querySelector('img')); }));
 /* leaving for the home page: remember which project, so its card there can take the cover back */
 D.addEventListener('click', (e) => { const a = e.target.closest('a[href]'); if (a && /index\.html/.test(a.getAttribute('href'))) { try { sessionStorage.setItem('k-from', PJ[cur].caseId); if (/#work$/.test(a.getAttribute('href'))) sessionStorage.setItem('k-back', '1'); else sessionStorage.removeItem('k-back'); } catch (er) {} } }, true);
-history.replaceState({ i: cur }, '');
+history.replaceState(Object.assign({}, history.state, { i: cur }), '');
 [cur - 1, cur + 1].forEach((k) => { if (PJ[k]) load(PJ[k].caseId).catch(() => {}); });
 /* a card without a picture takes its project's own colour */
 PJ.forEach((p, i) => { if (!p.img) { const c = cache[p.caseId]; if (c && c.acc) cards[i].style.setProperty('--cc', c.acc); else load(p.caseId).then((d) => d.acc && cards[i].style.setProperty('--cc', d.acc)).catch(() => {}); } });

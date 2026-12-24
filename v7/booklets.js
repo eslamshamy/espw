@@ -10,7 +10,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 /* [you] slots show as a soft highlighted chip, so it is clear what is left to fill in */
 const t = (a) => String(a[lang()] != null ? a[lang()] : a[0]);
 const R = (a) => esc(t(a)).replace(/\[you\]/g, '<mark class="byu">you</mark>');
-const AUTHOR = ['Eslam ElShamy', 'إسلام الشامي'], AUTH_UP = ['ESLAM ELSHAMY', 'إسلام الشامي'];
+const AUTHOR = ['Eslam El-Shamy', 'إسلام الشامي'], AUTH_UP = ['ESLAM EL-SHAMY', 'إسلام الشامي'];
 
 /* ---------------------------------------------------------------- the words */
 const W = {
