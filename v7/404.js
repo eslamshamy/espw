@@ -6,9 +6,11 @@ const root = document.documentElement, $ = id => document.getElementById(id), ca
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /* the visitor's own sheet colour, accent and language (the same choices the rest of the site remembers) */
-let ar = /^\/ar(\/|$)/.test(location.pathname), acc0 = '';
-try { if (localStorage.getItem('sheet') === 'blue') root.classList.add('blue'); { const lg = localStorage.getItem('lang'); if (lg === 'ar') ar = true; else if (lg === 'en') ar = false; }
-  const acc = { architecture: '22 132 92', design: '230 59 31', research: '242 185 15' }[localStorage.getItem('for')]; acc0 = acc || ''; if (acc && !root.classList.contains('blue')) root.style.setProperty('--hot', acc); } catch (e) {}
+let ar = /^\/ar(\/|$)/.test(location.pathname);
+try { const lg = localStorage.getItem('lang'); if (lg === 'ar') ar = true; else if (lg === 'en') ar = false; } catch (e) {}
+/* theme and tint come from cc-boot.js, as on every page; the tint is lifted on the dark page so that it can be read */
+const light = () => root.dataset.theme === 'light', tinted = () => { const h = (getComputedStyle(root).getPropertyValue('--tint').trim().match(/^#([0-9a-f]{6})$/i) || [])[1]; if (!h) { root.style.removeProperty('--hot'); return; }
+  root.style.setProperty('--hot', [0, 2, 4].map((i) => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(light() ? v : v + (255 - v) * .45); }).join(' ')); }; tinted();
 const base = ar ? '/ar/' : '/';
 if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غير موجودة - إسلام الشامي - مصمم متعدد التخصصات';
   $('code').textContent = 'خطأ 404'; $('title').innerHTML = '<span>الصفحة</span> <span>غير</span> <span>موجودة</span>'; $('msg').textContent = 'الصفحة التي تبحث عنها غير موجودة أو ربما نُقلت.';
@@ -17,9 +19,9 @@ if (ar) { root.lang = 'ar'; root.dir = 'rtl'; document.title = 'الصفحة غ�
 const nav = [...$('vnav').children], navAr = ['الأعمال', 'نبذة', 'المدونة', 'تواصل'];
 nav.forEach((a, i) => { a.href = base + ['#work', '#about', '#blog', '#contact'][i]; if (ar) a.textContent = navAr[i]; });
 $('lang').addEventListener('click', () => { try { localStorage.setItem('lang', ar ? 'en' : 'ar'); } catch (e) {} location.reload(); });
-const sheet = () => { const b = root.classList.contains('blue'); $('themeT').textContent = ar ? (b ? 'أزرق' : 'ورقي') : (b ? 'Blue' : 'Paper'); };
-$('theme').addEventListener('click', () => { const b = root.classList.toggle('blue'); try { localStorage.setItem('sheet', b ? 'blue' : 'paper'); } catch (e) {} if (b) root.style.removeProperty('--hot'); else if (acc0) root.style.setProperty('--hot', acc0); sheet(); colours(); });
-sheet();
+const sheet = () => { $('themeT').textContent = ar ? (light() ? 'فاتح' : 'داكن') : (light() ? 'Light' : 'Dark'); };
+$('theme').addEventListener('click', () => { const l = !light(); if (l) root.dataset.theme = 'light'; else delete root.dataset.theme; try { localStorage.setItem('k-mode', l ? 'light' : 'dark'); } catch (e) {} tinted(); sheet(); colours(); if (calm) draw(performance.now()); });
+if (ar) $('who').textContent = 'إسلام الشامي'; sheet();
 const names = ar ? ['الرئيسية', 'أرسل لي رسالة'] : null;
 [...$('links').children].forEach((a, i) => { a.href = [base, base + '#contact'][i]; if (names) a.textContent = names[i]; });
 document.querySelector('.mark').href = base;

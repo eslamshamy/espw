@@ -76,8 +76,8 @@ const tongue = (vt, f) => { if (f[3] > 4 && f[4] === innerWidth) { let touched =
   vt.ready.then(() => { const o = { duration: MS, easing: 'linear', fill: 'both' }; R.animate({ clipPath: neu }, { ...o, pseudoElement: '::view-transition-new(root)' }); R.animate({ clipPath: old }, { ...o, pseudoElement: '::view-transition-old(root)' }); }).catch(() => {});
   vt.finished.catch(() => {}).finally(() => R.classList.remove('klang')); };
 /* on a phone the page is quiet: the header and everything that floats leave while one reads down, and are back with the first pull up (bar.css) */
-{ const small = matchMedia('(max-width: 759px)'); let y0 = Math.max(0, scrollY), run = 0; const loud = () => { run = 0; D.body.classList.remove('quiet'); };
-  addEventListener('scroll', () => { const y = Math.max(0, Math.min(scrollY, R.scrollHeight - innerHeight)), d = y - y0; y0 = y; if (!small.matches || y < 70) return loud(); if (Math.sign(d) !== Math.sign(run)) run = 0; run += d;
+{ const small = matchMedia('(max-width: 759px)'); let y0 = Math.max(0, scrollY), run = 0; const loud = () => { run = 0; D.body.classList.remove('quiet'); }, top = (y) => D.body.classList.toggle('attop', y < 70); top(y0);
+  addEventListener('scroll', () => { const y = Math.max(0, Math.min(scrollY, R.scrollHeight - innerHeight)), d = y - y0; y0 = y; top(y); if (!small.matches || y < 70) return loud(); if (Math.sign(d) !== Math.sign(run)) run = 0; run += d;
     if (run < -28) loud(); else if (run > 24 && !D.querySelector('.top [aria-expanded=true], .top :focus-visible') && !D.body.matches('.sb-open, .playing, .smashing, .qs-open')) D.body.classList.add('quiet'); }, { passive: true });
   D.addEventListener('focusin', (e) => { if (e.target.closest('.top, .ctl, .archv, .totop')) loud(); }); small.addEventListener('change', loud); }
 /* where a page lies: about, work, blog, archive; a project page is not in the row, its cover grows out of its card instead */

@@ -40,7 +40,7 @@ function system() {
   /* ---------- colours and size ---------- */
   let ink = [], fg = '#fff', Wd = 0, Hd = 0, k = 1, dpr = 1, cy = 46, rx = 138, ry = 24;
   const colour = () => { const li = root.dataset.theme === 'light'; ink = li ? ['#16845c', '#d93a1b', '#a86e00'] : ['#46d79a', '#ff6a45', '#f4b92a']; fg = li ? '#3a3a3a' : '#d6d8e0'; box.style.setProperty('--uc', KU.get() === 'all' ? 'var(--fg)' : ink[WHO.indexOf(KU.get())]); };
-  const size = () => { k = (innerWidth < 760 ? .94 : 1) * (innerHeight < 700 ? .8 : 1); Wd = Math.round(388 * k); Hd = Math.round(112 * k); cy = 44 * k; rx = 142 * k; ry = 25 * k; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px'; box.style.width = Wd + 'px'; box.style.setProperty('--uh', Hd + 'px'); };
+  const size = () => { k = (innerWidth < 760 ? .94 : 1) * (innerHeight < 700 ? .8 : 1); Wd = Math.round(388 * k); Hd = Math.round(112 * k); cy = 44 * k; rx = 142 * k; ry = 25 * k; if (innerWidth < 760 && innerHeight >= 740) { Hd = 168; cy = 70; rx = 138; ry = 46; }   /* a tall phone has the room: the path opens up, so the planets and their names keep clear of each other */ dpr = Math.min(2, devicePixelRatio || 1); cv.width = Wd * dpr; cv.height = Hd * dpr; cv.style.width = Wd + 'px'; cv.style.height = Hd + 'px'; box.style.width = Wd + 'px'; box.style.setProperty('--uh', Hd + 'px'); };
 
   /* ---------- the turning: one angle for the whole system. With a planet chosen it is a spring that brings it to the front; otherwise it drifts, and waits while you point at it ---------- */
   const DIR = AR ? -1 : 1, off = (i) => UP - DIR * i * TAU / 3, near = (to, from) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));

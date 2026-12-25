@@ -50,8 +50,9 @@ const pair = () => {
    by how far the page can scroll, so the last heading always gets there. */
 const leg = (from, el) => { const hr = el.getBoundingClientRect(), toStart = from - H, toEnd = Math.min(hr.top - H * .24, root.scrollHeight - H - scrollY);   /* in pixels of scroll still to go */
   if (toStart >= 0) return 0; return Math.min(1, Math.max(0, -toStart / Math.max(1, toEnd - toStart))); };
+const say = D.querySelector('.voices .vo-say'), tight = () => !!say && innerWidth < 760;
 const prog = () => { if (!two) return [leg(hero.getBoundingClientRect().bottom, head), 0];
-  const a = leg(hero.getBoundingClientRect().bottom, kw), b = leg(head.getBoundingClientRect().top, head);   /* the second leg starts as the contact heading comes into view */
+  const a = leg(hero.getBoundingClientRect().bottom, kw), b = leg(tight() ? say.getBoundingClientRect().bottom + H - 64 : head.getBoundingClientRect().top, head);   /* the second leg starts as the contact heading comes into view; on a phone the quote stands right under its heading, so the dots wait until it has been read and scrolled away */
   return [a, b]; };
 const ez = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2, mix = (a, b, k) => a + (b - a) * k;
 
@@ -67,7 +68,7 @@ const frame = (t) => { raf = 0; t = t || performance.now();
   const [uA, uB] = prog(); fin = two ? uB : uA; ready = resting(uA, uB); near0 = two && uB < .5 ? kw : head;
   if (uA <= 0) { if (last !== 0) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); cv.style.opacity = '0'; DOTS.hide(false); head.classList.remove('dotted'); if (kw) kw.classList.remove('dotted'); } last = 0; return; }
   if (!T.length && !pair()) { clearTimeout(again); again = setTimeout(go, 200); return; }   /* the name's dots are not there yet (the page opened here, not at the top): ask again */
-  cv.style.opacity = '1'; DOTS.hide(true); head.classList.toggle('dotted', two ? uB > 0 : true);
+  cv.style.opacity = '1'; DOTS.hide(true); head.classList.toggle('dotted', two ? uB > 0 || tight() : true);
   if (kw) kw.classList.toggle('dotted', two);   /* the notes' heading is drawn by the dots, and goes with them when they leave: no solid word is left behind */
   const H0 = DOTS.halo(), hr = head.getBoundingClientRect(), kr = two ? kw.getBoundingClientRect() : null, s = DOTS.dot(), fg = DOTS.fg(), acc = DOTS.acc();
   mg += (mgT - mg) * .12;

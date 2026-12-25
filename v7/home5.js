@@ -819,7 +819,7 @@ const justify = () => {
   if (W < 50) return;
   const G = innerWidth < 760 ? 8 : 12, T = Math.max(210, Math.min(340, innerWidth * .21));
   const vis = itemsG.filter((li) => !li.hidden), ratio = (li) => { const im = li.querySelector('img'); return im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.4; };
-  const put = (li, w, h) => { li.style.width = w + 'px'; li.style.height = h + 'px'; };
+  const put = (li, w, h) => { li.style.width = w + 'px'; li.style.height = h + 'px'; li.style.setProperty('--ih', h + 'px'); };   /* on a phone the title stands under the picture, so the picture keeps this height and the card grows */
   if (innerWidth < 640) { vis.forEach((li) => put(li, Math.floor(W), Math.round(W / ratio(li)))); return; }
   let row = [], sum = 0;
   const close = (last) => { if (!row.length) return; const gaps = G * (row.length - 1);

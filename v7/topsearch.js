@@ -7,8 +7,8 @@
   const D = document, root = D.documentElement, tabs = D.getElementById('tabs') || D.querySelector('.top .tabs');
   if (!tabs || D.getElementById('qs')) return;
   const AR = root.lang === 'ar' || !!D.querySelector('meta[name=page-lang][content=ar]'), REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const T = AR ? { open: 'ابحث في الموقع', close: 'إغلاق البحث', ph: 'مشروع، السيرة، القبو…', start: 'ابدأ من هنا', hits: 'نتائج', none: 'لا شيء بهذا الاسم. جرّب «السيرة» أو اسم مشروع.' }
-    : { open: 'Search the site', close: 'Close search', ph: 'A project, the CV, the basement…', start: 'Start here', hits: 'Results', none: 'Nothing by that name. Try “CV” or a project.' };
+  const T = AR ? { open: 'ابحث في الموقع', close: 'إغلاق البحث', ph: innerWidth < 760 ? 'ابحث' : 'مشروع، السيرة، القبو…', start: 'ابدأ من هنا', hits: 'نتائج', none: 'لا شيء بهذا الاسم. جرّب «السيرة» أو اسم مشروع.' }
+    : { open: 'Search the site', close: 'Close search', ph: innerWidth < 760 ? 'Search' : 'A project, the CV, the basement…', start: 'Start here', hits: 'Results', none: 'Nothing by that name. Try “CV” or a project.' };
   const START = AR ? ['الأعمال', 'نبذة', 'السيرة', 'القبو', 'بريد'] : ['work', 'about', 'cv', 'basement', 'email'];
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   /* the home page asks the guide (guide.js), which walks to what you picked; a case page has no guide, so it keeps a small index

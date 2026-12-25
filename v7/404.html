@@ -6,36 +6,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Page not found - Eslam El-Shamy - Interdisciplinary Designer</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f2efe8">
+<meta name="theme-color" content="#101113">
+<script src="/cc-boot.js?v=1"></script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- Written with root-relative addresses on purpose: a 404 can be served at any path, so nothing here may depend on a relative one. -->
 <link rel="stylesheet" href="/fonts.css?v=1">
 <style>
-  :root { --bg: 242 239 232; --ink: 17 17 17; --red: 230 59 31; --blue: 16 52 166; --yel: 242 185 15; --hot: 16 52 166; --hot-t: 16 52 166; --pad: clamp(18px, 3vw, 48px); --e: cubic-bezier(.2, .7, .2, 1); }
-  :root.blue { --bg: 16 52 166; --ink: 244 243 238; --hot: 242 185 15; --hot-t: 242 185 15; --blue: 244 243 238; }
+  :root { --bg: 16 17 19; --ink: 242 240 235; --hot: 242 240 235; --hot-t: var(--hot); --pad: clamp(18px, 3vw, 48px); --e: cubic-bezier(.2, .7, .2, 1); color-scheme: dark; }
+  :root[data-theme=light] { --bg: 245 243 239; --ink: 20 20 22; --hot: 20 20 22; color-scheme: light; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; }
   body { overflow: hidden; background: rgb(var(--bg)); color: rgb(var(--ink)); font-family: 'Readex Pro', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
   /* the same film grain as the rest of the site */
   body::after { content: ''; position: fixed; inset: 0; z-index: 999; pointer-events: none; opacity: .11; mix-blend-mode: multiply;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.3 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px; }
-  :root.blue body::after { mix-blend-mode: soft-light; opacity: .35; }
-  .mono { font-family: 'Readex Pro', ui-monospace, monospace; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+  :root:not([data-theme=light]) body::after { mix-blend-mode: soft-light; opacity: .35; }
+  .mono { font-family: 'Readex Pro', ui-monospace, monospace; font-size: 12px; letter-spacing: .02em; }
   [lang=ar] .mono { font-size: 13px; letter-spacing: 0; text-transform: none; }
   a { color: inherit; text-decoration: none; } button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   :focus-visible { outline: 2px solid rgb(var(--hot)); outline-offset: 3px; }
 
   /* the header: the same bar as the home page */
-  #nav { position: fixed; top: 0; left: 0; right: 0; z-index: 800; height: 56px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; background: rgb(var(--bg) / .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgb(var(--ink) / .14); }
-  .mark { font-family: 'Archivo', sans-serif; font-weight: 900; font-size: 20px; letter-spacing: -.02em; font-variation-settings: 'wdth' 125; } .mark span { color: rgb(var(--hot-t)); display: inline-block; transition: transform .5s var(--e); } .mark:hover span { transform: rotate(180deg) scale(1.3); }
-  .mark .beta { margin-inline-start: 6px; font: 500 9px 'Readex Pro', monospace; letter-spacing: .1em; text-transform: uppercase; vertical-align: super; opacity: .6; font-variation-settings: normal; }
+  #nav { position: fixed; top: 0; left: 0; right: 0; z-index: 800; height: 72px; padding: 0 var(--pad); display: flex; align-items: center; justify-content: space-between; background: rgb(var(--bg) / .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .mark { display: flex; align-items: center; gap: 12px; } .mark img { border-radius: 50%; object-fit: cover; object-position: 50% 18%; } .mark b { font-weight: 500; font-size: 15px; }
   .vnav { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid rgb(var(--ink) / .2); border-radius: 999px; background: rgb(var(--bg) / .8); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .vnav a { padding: 7px 12px; border-radius: 999px; transition: background .25s, color .25s; white-space: nowrap; } .vnav a:hover, .vnav a:focus-visible { background: rgb(var(--ink) / .08); }
   .nav-r { display: flex; align-items: center; gap: clamp(14px, 2vw, 30px); }
   #lang { width: 34px; height: 34px; border: 1px solid rgb(var(--ink) / .35); border-radius: 50%; display: inline-grid; place-items: center; padding: 0 0 7px; font: 600 15px/1 'Readex Pro', sans-serif; transition: background .3s, color .3s, transform .6s var(--e); }
   [lang=ar] #lang { padding: 0; font-size: 11px; } #lang:hover { background: rgb(var(--ink)); color: rgb(var(--bg)); transform: rotate(-12deg); }
   #theme { display: flex; align-items: center; gap: 8px; } #theme i { width: 22px; height: 12px; border: 1px solid currentColor; border-radius: 12px; position: relative; }
-  #theme i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--hot)); transition: transform .5s var(--e); } .blue #theme i::after { transform: translateX(10px); }
+  #theme i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 6px; height: 6px; border-radius: 50%; background: rgb(var(--hot)); transition: transform .5s var(--e); } :root:not([data-theme=light]) #theme i::after { transform: translateX(10px); }
 
   /* the point cloud: a field of dots that spells 404 in the middle; the script draws and moves them */
   #cloud { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
@@ -43,24 +43,24 @@
   main { position: fixed; z-index: 2; left: var(--pad); right: var(--pad); top: 58%; margin: 0 auto; max-width: 720px; text-align: center; pointer-events: none; display: flex; flex-direction: column; align-items: center; }
   main a { pointer-events: auto; }
   .code { opacity: .6; }
-  h1 { margin: 12px 0 14px; font: 400 clamp(34px, 6.4vw, 84px)/1.05 'Milan Display', sans-serif; letter-spacing: -.02em; word-spacing: .22em; text-transform: uppercase; }
+  h1 { margin: 12px 0 14px; font: 400 clamp(34px, 6.4vw, 84px)/1.05 'Milan Display', sans-serif; letter-spacing: -.01em; }
   [lang=ar] h1 { font-family: 'Milan Display', 'Readex Pro', sans-serif; line-height: 1.3; letter-spacing: 0; word-spacing: .1em; font-size: clamp(30px, 5.4vw, 70px); }
   h1 span:last-child { color: rgb(var(--hot-t)); }
   .msg { max-width: 38ch; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; opacity: .8; }
-  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
+  .links { font-size: 14px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 24px; }
   .links a { padding: 12px 22px; border: 1px solid rgb(var(--ink)); border-radius: 999px; transition: background .25s, color .25s; }
   .links a:hover, .links a:focus-visible { background: rgb(var(--ink)); color: rgb(var(--bg)); }
   .links a.primary { background: rgb(var(--ink)); color: rgb(var(--bg)); } .links a.primary:hover, .links a.primary:focus-visible { background: transparent; color: rgb(var(--ink)); }
   .hint { position: fixed; z-index: 3; left: 50%; bottom: 18px; transform: translateX(-50%); opacity: .55; pointer-events: none; white-space: nowrap; }
   @media (pointer: coarse) { .links a { min-height: 44px; display: inline-flex; align-items: center; } }
   @media (max-width: 900px) { .vnav { display: none; } }
-  @media (max-width: 767px) { #nav { padding-inline: 14px; } .nav-r { gap: 6px; } #lang { width: 44px; height: 44px; } #theme { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px; } #themeT { display: none; }
+  @media (max-width: 767px) { #nav { padding-inline: 18px; } .nav-r { gap: 6px; } #lang { width: 44px; height: 44px; } #theme { min-width: 44px; min-height: 44px; justify-content: center; padding: 0 8px; } #themeT { display: none; }
     main { top: 52%; } .hint { white-space: normal; text-align: center; width: calc(100% - 2 * var(--pad)); } }
 </style>
 </head>
 <body>
 <header id="nav">
-  <a class="mark" href="/" dir="ltr" aria-label="Home">E<span>/</span>S<small class="beta">beta</small></a>
+  <a class="mark" href="/" id="mark"><img src="/assets/portrait-240.webp" alt="" width="38" height="38"><b id="who">Eslam El-Shamy</b></a>
   <nav class="vnav mono" id="vnav" aria-label="Sections"><a href="/#work">Work</a><a href="/#about">About</a><a href="/#blog">Blog</a><a href="/#contact">Contact</a></nav>
   <div class="nav-r"><button id="lang" type="button" aria-label="Switch language / تغيير اللغة">ع</button><button id="theme" class="mono" type="button" aria-label="Switch sheet colour"><i></i><span id="themeT">Paper</span></button></div>
 </header>

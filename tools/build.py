@@ -210,7 +210,8 @@ def post_page(p, ar):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{img}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="article:published_time" content="{p['date']}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{esc(title)}"><meta name="twitter:description" content="{esc(tldr)}"><meta name="twitter:image" content="{img}">
-<meta name="theme-color" content="{'#040b1f' if VER == 'v4' else '#f2efe8'}"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#101113" media="(prefers-color-scheme: dark)"><meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)"><link rel="icon" href="{up}favicon.svg" type="image/svg+xml">
+<script src="{up}cc-boot.js?v=1"></script>
 <script src="{up}boot.js?v=1"></script>
 <script src="{up}sig.js?v=2" defer></script>
 <script src="{up}post.js?v=1" defer></script>
@@ -220,7 +221,7 @@ def post_page(p, ar):
 </head>
 <body>
 <a class="skip" href="#post">{'انتقل إلى المقال' if ar else 'Skip to the post'}</a>
-<header><a class="mark" href="{home}" dir="ltr">{'eslam<span>.</span>' if VER == 'v4' else 'E<span>/</span>S'}</a><span><a class="pill mono" href="{home}#blog">{back}</a> <a class="pill mono" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></span></header>
+<header><a class="x" href="{home}#blog" aria-label="{t['wAll']}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5.5 5.5 9 9m0-9-9 9"/></svg></a><a class="who" href="{home}"><b>{'إسلام الشامي' if ar else 'Eslam El-Shamy'}</b><span>{'المدونة' if ar else 'Blog'}</span></a><a class="pill" href="{up}{'' if ar else 'ar/'}blog/{slug}/" hreflang="{'en' if ar else 'ar'}">{'English' if ar else 'العربية'}</a></header>
 <article id="post">
 <aside class="side">
 {cover_html}

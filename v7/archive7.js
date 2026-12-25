@@ -98,7 +98,7 @@ const justify = () => { const items = $$('li', G);
   if (Wd < 50) return;
   const Gp = innerWidth < 760 ? 8 : 12, T = Math.max(210, Math.min(340, innerWidth * .21));
   const ratio = (li) => { const im = li.querySelector('img'); return im && im.naturalWidth ? im.naturalWidth / im.naturalHeight : 1.4; };
-  const put = (li, w2, h) => { li.style.width = w2 + 'px'; li.style.height = h + 'px'; };
+  const put = (li, w2, h) => { li.style.width = w2 + 'px'; li.style.height = h + 'px'; li.style.setProperty('--ih', h + 'px'); };
   if (innerWidth < 640) { items.forEach((li) => put(li, Math.floor(Wd), Math.round(Wd / ratio(li)))); return; }
   let row = [], sum = 0;
   const closeRow = (last) => { if (!row.length) return; const gaps = Gp * (row.length - 1);

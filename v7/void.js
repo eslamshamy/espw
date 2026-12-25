@@ -331,7 +331,7 @@ const bootN = document.getElementById('bootN'), bootBar = document.getElementByI
 const GEO_URL = new URL('void-geo.js' + (new URL(document.currentScript.src).search || ''), document.currentScript.src);
 let ready = false, have = 0; const warm = [];
 async function build() {
-  const U0 = WHO.indexOf(uni), title = async j => ({ k: 100 + j, words: await mask(TI[WHO[j]][L], tall ? 3.9 : 3.1, 25 * TW) }), jobs = [await title(U0)];
+  const U0 = WHO.indexOf(uni), title = async j => ({ k: 100 + j, words: await mask(TI[WHO[j]][L], tall ? 3.4 : 3.1, 25 * TW * (tall ? .87 : 1)) }), jobs = [await title(U0)];
   ROOMS.forEach((r, k) => { if (k) jobs.push({ k, geo: r.g, ox: OXS[k] }); }); jobs.splice(4, 0, ...await Promise.all([0, 1, 2, 3].filter(j => j !== U0).map(title)));
   const w = new Worker(GEO_URL), need = 2; let got = 0;
   await new Promise((ok, bad) => { w.onerror = e => bad(new Error(e.message || 'worker')); w.onmessage = e => { const { k, pos, nrm } = e.data, r = { p: buf(pos), n: buf(nrm) }; got++;
