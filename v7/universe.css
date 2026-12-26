@@ -10,7 +10,7 @@
 .uv-l b { display: inline-block; font-weight: 500; color: var(--uc, var(--fg)); }
 body:is(.mazing, .stacking, .smashing) .uv { opacity: 0; visibility: hidden; }
 body.playing .uv { pointer-events: none; }   /* in the brick game the planets are bricks (home5.js) */
-.pseg.uv-p button { padding: 0 4px; font-size: .75rem; }
+.pseg.uv-p { display: grid; grid-template-columns: 1fr 1fr; height: auto; } .pseg.uv-p button { height: 32px; padding: 0 4px; font-size: .8125rem; white-space: nowrap; }   /* two by two: Multiverse and Researcher need the room */
 .uv ~ .go { margin-top: 18px; }
 @media (prefers-reduced-motion: reduce) { .uv { animation: none; cursor: default; } }
 body:not(.playing) .hero-tx p .sub-l:first-child { display: grid; align-content: center; min-height: 3.1em; text-wrap: balance; }   /* a one-line sentence takes the room of two, so the name keeps its place when the universe changes */

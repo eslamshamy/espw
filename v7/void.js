@@ -7,18 +7,18 @@
 (() => {
 const AR = document.documentElement.lang === 'ar', L = AR ? 1 : 0, MIR = AR ? -1 : 1;
 const S = {
-  title: ['The void', 'الفراغ'], classicL: ['Back to the site', 'العودة إلى الموقع'], uniL: ['Universe', 'العالم'],
+  title: ['The void', 'الفراغ'], classicL: ['Back to the site', 'العودة إلى الموقع'], uniL: ['Viewing', 'تتصفّح'], pref: ['Interface preferences', 'تفضيلات الواجهة'], theme: ['Theme', 'السمة'], light: ['Light', 'فاتح'], dark: ['Dark', 'داكن'], style: ['Style', 'النمط'], square: ['Square', 'مربّع'], rounded: ['Rounded', 'دائري'], glass: ['Glass', 'زجاجي'], tint: ['Tint', 'اللون'], noTint: ['No tint', 'بلا لون'], ownTint: ['Your own colour', 'لونك الخاص'], langL: ['العربية', 'English'],
   soundOff: ['Sound off', 'الصوت مغلق'], soundOn: ['Sound on', 'الصوت مفتوح'], chap: ['Chapter', 'الفصل'], read: ['Read my story', 'اقرأ قصتي'], introH: ['Eslam El-Shamy', 'إسلام الشامي'],
   hint: ['Scroll to walk in. Click a planet to enter its universe. Move the cursor to stir the sand, hold to blow it away.', 'مرّر للدخول. انقر كوكبًا لتدخل عالمه. حرّك المؤشر لتحريك الرمال، واضغط مطولًا لتذروها الرياح.'], hintT: ['Scroll to walk in. Tap a planet to enter its universe, hold to blow the sand away.', 'مرّر للدخول. انقر كوكبًا لتدخل عالمه، واضغط مطولًا لتذرو الرياح الرمال.'],
   tips: ['Click: ripple · Hold: wind', 'انقر: موجة · اضغط مطولًا: رياح'], tipsT: ['Tap: ripple · Hold: wind', 'انقر: موجة · اضغط مطولًا: رياح'], rooms: ['Scenes', 'المشاهد'],
-  exK: ['Keep scrolling', 'واصل التمرير'], exT: ['Back to the classic site', 'العودة إلى الموقع الكلاسيكي'], exGo: ['Go now', 'اذهب الآن'],
+  exK: ['Keep scrolling', 'واصل التمرير'], exT: ['Back to the site', 'العودة إلى الموقع'], exGo: ['Go now', 'اذهب الآن'],
   philK: ['The principles I work by', 'المبادئ التي أعمل بها'], philH: ['My philosophy', 'فلسفتي'],
   contact: ['Get in touch', 'تواصل معي'], cv: ['CV', 'السيرة الذاتية'], all: ['All projects', 'كل المشاريع'],
   tEnd: ["Let's talk", 'لنتحدث'], pj: ['Selected projects', 'مشاريع مختارة'], pjGo: ['See its projects', 'شاهد مشاريعه'], skip: ['Skip to the story', 'انتقل إلى القصة'], again: ['Begin again', 'ابدأ من جديد'], globeB: ['The globe', 'الكرة الأرضية'], pick: ['Pick a place', 'اختر مكانًا'] };
 const s = k => S[k][L], pre = AR ? 'ar/' : '';
 /* the universes, named and coloured as on the classic site; each one also has its own opening line */
 const WHO = ['all', 'architecture', 'design', 'research'];
-const UNI = { all: ['All', 'الكل'], architecture: ['Architect', 'معماري'], design: ['Designer', 'مصمم'], research: ['Researcher', 'باحث'] };
+const UNI = { all: ['Multiverse', 'الكون المتعدد'], architecture: ['Architecture', 'العمارة'], design: ['Design', 'التصميم'], research: ['Research', 'البحث'] };
 const TI = { all: ['Welcome to the void', 'أهلاً بك في الفراغ'], architecture: ['Let\'s build something', 'لنبنِ شيئاً'], design: ['Let\'s design something', 'لنصمم شيئاً'], research: ['Let\'s explore something', 'لنستكشف شيئاً'] };
 /* what each planet holds, in the words of my earlier site: a city, a globe of shapes, a cloud of points */
 const UQ = { architecture: ['Plans that think', 'مخططات تفكّر'], design: ['Shapes', 'أشكال'], research: ['Points', 'نقاط'] };
@@ -37,8 +37,8 @@ const PHIL = [['Collaboration before ownership', 'التعاون قبل التم
   ['Tools in service of people', 'الأدوات في خدمة الناس'], ['A clear process, no surprises', 'عملية واضحة بلا مفاجآت']];
 document.querySelectorAll('[data-s]').forEach(e => { e.textContent = s(e.dataset.s); });
 document.querySelectorAll('[data-s-label]').forEach(e => e.setAttribute('aria-label', s(e.dataset.sLabel)));
-document.querySelectorAll('.logo, .classic').forEach(a => a.setAttribute('href', AR ? 'ar/' : 'index.html'));
-const lang = document.getElementById('lang'); lang.href = AR ? 'void.html' : 'ar/void.html'; lang.textContent = AR ? 'EN' : 'ع'; lang.lang = AR ? 'en' : 'ar';
+document.querySelectorAll('.classic').forEach(a => { a.setAttribute('href', AR ? 'ar/' : 'index.html'); a.setAttribute('aria-label', s('classicL')); a.title = s('classicL'); });
+const lang = document.getElementById('lang'); lang.href = AR ? 'void.html' : 'ar/void.html'; lang.textContent = AR ? 'EN' : 'ع'; lang.lang = AR ? 'en' : 'ar'; lang.title = s('langL'); lang.setAttribute('aria-label', s('langL'));
 lang.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || !window.LSW) return; e.preventDefault(); LSW.nav(!AR, lang.href); });   /* the reading-direction sweep plays on the other side */
 document.querySelector('.skip').textContent = s('skip');
 try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -80,9 +80,9 @@ const ROOMS = [
   { id: 'end', g: 'end', ox: 0, e: [0, 4.6], l: [0, 5.6], ink: [220, 228, 255], k: ['The other side', 'الجانب الآخر'], h: ['Let\'s talk', 'لنتحدث'], d: ['Write to me from here, or keep scrolling to step back out to the site.', 'راسلني من هنا، أو واصل التمرير لتخرج إلى الموقع.'] }];
 const N = ROOMS.length, SP = 58, at = id => ROOMS.findIndex(r => r.id === id), WORK = at('work'), GLOBE = at('globe'), PH = at('phil');
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const main = document.getElementById('rooms'), arrow = AR ? '←' : '→';
+const main = document.getElementById('rooms'), arrow = `<svg viewBox="0 0 16 16"><path d="${AR ? 'M13 8H3M7.500 3.500 3 8l4.500 4.500' : 'M3 8h10M8.500 3.500 13 8l-4.500 4.500'}"/></svg>`;
 const HW = t => t.split(' ').map(w => `<span class="w" aria-hidden="true">${(AR ? [w] : [...w]).map(c => `<span class="lt" style="--d:${(Math.random() * .7).toFixed(2)}s">${esc(c)}</span>`).join('')}</span>`).join(' ');   /* a letter at a time and out of order, like film credits (Arabic a word at a time, so its letters stay joined) */
-const about = `${pre}#about`, goL = (h, t, x = '') => `<a class="go" href="${h}"${x}>${esc(t)} <span aria-hidden="true">${arrow}</span></a>`;
+const about = `${pre}#about`, goL = (h, t, x = '') => `<a class="go" href="${h}"${x}>${esc(t)} <i aria-hidden="true">${arrow}</i></a>`;
 main.innerHTML = ROOMS.map((r, k) => { const H = r.h ? r.h[L] : '', head = `${r.k ? `<p class="k">${esc(r.k[L])}</p>` : ''}<h2 class="t" aria-label="${esc(H)}">${HW(H)}</h2>${r.d ? `<p class="d">${esc(r.d[L])}</p>` : ''}`;
   const more = { one: goL(about, s('read')), old: '', frame: '', work: goL(`${pre}work.html`, s('all')), born: '',
     globe: `<div class="pl" role="group" aria-label="${esc(s('pick'))}">${CH.map((c, i) => `<button type="button" data-p="${i}" aria-pressed="false">${esc(c.place[L])} <small>${c.yr}</small></button>`).join('')}<button type="button" class="back" data-p="-1" hidden>${esc(s('globeB'))}</button></div>`,
@@ -99,7 +99,7 @@ main.insertAdjacentHTML('beforebegin', `<nav class="pjs" id="pjs" aria-label="${
 const secs = [...main.querySelectorAll('.room')], labs = secs.map(x => x.querySelector('.lab'));
 /* the chapter navigator: one mark per room down the side; click one to walk straight there */
 const rnav = document.createElement('nav'); rnav.className = 'rnav'; rnav.setAttribute('aria-label', s('rooms'));
-rnav.innerHTML = ROOMS.map((r, k) => `<button type="button" data-k="${k}"><span class="n">${String(k).padStart(2, '0')}</span><span class="t">${esc(k ? r.h[L] : r.k[L])}</span><i></i></button>`).join('');
+rnav.innerHTML = ROOMS.map((r, k) => `<button type="button" data-k="${k}"><span class="t">${esc(k ? r.h[L] : r.k[L])}</span><i></i></button>`).join('');
 document.body.appendChild(rnav); const rbtn = [...rnav.querySelectorAll('button')];
 const roomTop = k => { const s0 = secs[0], h = s0.offsetHeight; return s0.offsetTop + k * h + h / 2 - innerHeight / 2; };
 const walk = k => scrollTo({ top: roomTop(k), behavior: calm ? 'auto' : 'smooth' });
@@ -268,14 +268,20 @@ const FB = `#version 300 es
 precision highp float; in vec2 v; out vec4 o; uniform sampler2D uS; uniform vec2 uD;
 void main() { vec3 c = texture(uS, v).rgb * .227; c += (texture(uS, v + uD * 1.385).rgb + texture(uS, v - uD * 1.385).rgb) * .316; c += (texture(uS, v + uD * 3.231).rgb + texture(uS, v - uD * 3.231).rgb) * .0703; o = vec4(c, 1.0); }`;
 const FC = `#version 300 es
-precision highp float; in vec2 v; out vec4 o; uniform sampler2D uS, uS1, uS2; uniform float uVig;
-void main() { vec3 c = texture(uS, v).rgb, b = texture(uS1, v).rgb, w = texture(uS2, v).rgb; vec2 q = v - .5; c = c + b * .34 + w * .3; c *= 1.0 - uVig * smoothstep(.12, .62, dot(q, q) * 1.3); c = 1.0 - exp(-c * 1.35);
-  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (n - .5) / 255.0; c = max(c, 0.0); float a = max(c.r, max(c.g, c.b)); o = vec4(c, a); }`;
+precision highp float; in vec2 v; out vec4 o; uniform sampler2D uS, uS1, uS2; uniform float uVig, uLt;
+void main() { vec3 c = texture(uS, v).rgb, b = texture(uS1, v).rgb, w = texture(uS2, v).rgb; vec2 q = v - .5; c = c + b * mix(.34, .2, uLt) + w * mix(.3, .1, uLt); c *= 1.0 - uVig * smoothstep(.12, .62, dot(q, q) * 1.3); c = 1.0 - exp(-c * 1.35);
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); c += (n - .5) / 255.0; c = max(c, 0.0); float a = max(c.r, max(c.g, c.b)); o = vec4(c, a);
+  /* on the light sheet the same light is laid down as ink: the more of it, the darker, and a coloured light keeps its colour */
+  if (uLt > .5) { vec3 h = c / max(a, .001); float sat = 1.0 - min(h.r, min(h.g, h.b)); vec3 k = mix(vec3(.1, .098, .092), h * h * .62, smoothstep(.12, .6, sat)); a = min(1.0, a * 1.08); o = vec4(k * a, a); } }`;
+/* the projects' pictures cannot be turned into ink, so on the light sheet they are laid over it in their own colours */
+const FL = `#version 300 es
+precision mediump float; in vec4 vCol; in float vBig; out vec4 o;
+void main() { vec2 d = gl_PointCoord - .5; float l = dot(d, d) * 4.0; if (l > 1.0) discard; float a = min(1.0, vCol.a * (1.0 - l * l) * 1.3); o = vec4((1.0 - exp(-vCol.rgb * 2.6)) * a, a); }`;
 function sh(t, src) { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; }
 function program(v, f) { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
   const u = {}; for (let i = 0, k = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < k; i++) { const n = gl.getActiveUniform(p, i).name.replace('[0]', ''); u[n] = gl.getUniformLocation(p, n); } return { p, u }; }
-let pS, pG, pD, pB, pC, pP, pJ, pK;
-try { pS = program(VS, FS); pG = program(VG, FS); pD = program(VD, FS); pP = program(VP_, FS); pJ = program(VJ, FS); pK = program(VK, FK); pB = program(VQ, FB); pC = program(VQ, FC); } catch (err) { console.error(err); document.body.classList.add('nogl'); document.getElementById('boot').remove(); return; }
+let pS, pG, pD, pB, pC, pP, pJ, pJL, pK;
+try { pS = program(VS, FS); pG = program(VG, FS); pD = program(VD, FS); pP = program(VP_, FS); pJ = program(VJ, FS); pJL = program(VJ, FL); pK = program(VK, FK); pB = program(VQ, FB); pC = program(VQ, FC); } catch (err) { console.error(err); document.body.classList.add('nogl'); document.getElementById('boot').remove(); return; }
 const HDR = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); gl.getExtension('OES_texture_float_linear');
 const rnd = Math.random;
 
@@ -353,21 +359,40 @@ function goPlace(i, quiet) { if (i === GL.on) return; const was = GL.on; GL.on =
 plB.forEach(b => b.addEventListener('click', () => goPlace(+b.dataset.p)));
 
 /* ---------------- universes: the same picker as the classic site (and remembered with it); a line sweeps across and the new universe takes over behind it */
-const INK = [236, 240, 252], BG = [2, 4, 11];   /* almost black, with a trace of the home page's night blue */
+const root = document.documentElement, INK = [242, 240, 235]; let LIGHT = root.dataset.theme === 'light';   /* the site's own sand; on the light sheet the finished picture is turned into ink (FC) */
 const PAL = { all: { p: [INK, INK, INK], a: [127, 216, 255], h: 0 }, architecture: { p: [[40, 170, 115], [120, 215, 160], [22, 132, 92]], a: [120, 230, 170], h: 0 },
   design: { p: [[230, 59, 31], [242, 185, 15], [70, 100, 240]], a: [255, 92, 60], h: 1 }, research: { p: [[242, 185, 15], [222, 142, 18], [255, 214, 102]], a: [242, 185, 15], h: 0 } };
-const palOf = w => new Float32Array([...(w === 'all' ? [inkN, inkN.map((v, i) => v * .8 + [255, 214, 170][i] * .2), INK] : PAL[w].p).flat(), ...PAL[w].a].map(v => v / 255));
+const palOf = w => new Float32Array([...(w === 'all' ? [inkN, inkN.map((v, i) => v * .45 + CUR[i] * .55), INK] : PAL[w].p).flat(), ...PAL[w].a].map(v => v / 255));
 let uni = KU.get();   /* saved with the rest of the site, or named by a link: void?for=architect (cc-boot.js) */
 /* the cursor and its light carry the site's tint, lifted so that a deep one like Egyptian blue still glows on the dark; without a tint they are the sand's own white */
-let CUR = INK; function curTint() { const m = /^#([0-9a-f]{6})$/i.exec(KU.tint()); CUR = INK; if (m) { const n = parseInt(m[1], 16), c = [n >> 16, n >> 8 & 255, n & 255].map(v => v / 255), hi = Math.max(...c), lo = Math.min(...c), l = (hi + lo) / 2;
-    if (l >= .6) CUR = c.map(v => v * 255); else { const s = hi === lo ? 0 : (hi - lo) / (1 - Math.abs(2 * l - 1)), k = hi === lo ? 0 : s * (1 - Math.abs(2 * .64 - 1)) / (hi - lo); CUR = c.map(v => Math.round((.64 + (v - l) * k) * 255)); } }
-  document.body.style.setProperty('--cur', CUR.map(Math.round).join(' ')); }
-curTint(); addEventListener('storage', curTint); pics(uni);
+let CUR = INK; function curTint() { const m = /^#([0-9a-f]{6})$/i.exec(root.style.getPropertyValue('--tint').trim()); let c = INK, out = LIGHT ? [75, 75, 78] : INK; if (m) { const n = parseInt(m[1], 16), v = [n >> 16, n >> 8 & 255, n & 255].map(q => q / 255), hi = Math.max(...v), lo = Math.min(...v), l = (hi + lo) / 2, s0 = hi === lo ? 0 : (hi - lo) / (1 - Math.abs(2 * l - 1)),
+      at = (to) => { const k = hi === lo ? 0 : s0 * (1 - Math.abs(2 * to - 1)) / (hi - lo); return v.map(q => Math.round((to + (q - l) * k) * 255)); }; c = at(Math.max(l, .64)); out = LIGHT ? at(Math.min(l, .4)) : c; }
+  CUR = c; document.body.style.setProperty('--cur', out.map(Math.round).join(' ')); }
+curTint(); pics(uni);
 const US = { a: uni, b: uni, t: 0, on: false }, glog = document.createElement('div'); glog.className = 'glog'; glog.setAttribute('aria-live', 'polite'); document.body.appendChild(glog);
-function paintUni() { document.body.dataset.u = uni;
+function paintUni() { document.body.dataset.u = uni; pref.querySelectorAll('[data-k=uni] button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === uni)));
   document.querySelectorAll('.uni button').forEach(b => { b.classList.toggle('on', b.dataset.u === uni); b.setAttribute('aria-pressed', String(b.dataset.u === uni)); }); }
+/* the site's settings, the same panel and the same saved choices as on every other page; cc-boot.js applied them before the first paint */
+const PREF = { theme: 'system', style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() }; try { const t = localStorage.getItem('k-mode'); if (t === 'light' || t === 'dark') PREF.theme = t; } catch (e) {}
+const MQ = matchMedia('(prefers-color-scheme: light)'), prefBtn = document.getElementById('prefBtn'), pref = document.createElement('div'); pref.className = 'pref'; pref.id = 'pref'; pref.hidden = true; pref.setAttribute('role', 'dialog'); pref.setAttribute('aria-label', s('pref')); prefBtn.setAttribute('aria-label', s('pref')); prefBtn.title = s('pref');
+{ const seg = (k, vs, x = '') => `<div class="pseg${x}" data-k="${k}" role="group" aria-label="${esc(s({ uni: 'uniL' }[k] || k))}">${vs.map(([v, t, i]) => `<button type="button" data-v="${v}">${i || ''}<span>${esc(t)}</span></button>`).join('')}</div>`, lb = k => `<p class="plb">${esc(s(k))}</p>`;
+  pref.innerHTML = lb('uniL') + seg('uni', WHO.map(w => [w, UNI[w][L]]), ' two') + lb('theme') + seg('theme', [['light', s('light'), '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="3.4"/><path d="M10 2.500v2M10 15.500v2M2.500 10h2M15.500 10h2M4.700 4.700l1.400 1.400M13.900 13.900l1.400 1.400M4.700 15.300l1.400-1.400M13.900 6.100l1.400-1.400"/></svg>'], ['dark', s('dark'), '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.500 12.500A6.500 6.500 0 0 1 7.500 4.500a6.500 6.500 0 1 0 8 8z"/></svg>']])
+    + lb('style') + seg('style', [['square', s('square'), '<i class="sw sw-s"></i>'], ['rounded', s('rounded'), '<i class="sw sw-r"></i>'], ['glass', s('glass'), '<i class="sw sw-b"></i>']])
+    + lb('tint') + `<div class="tints" data-k="tint" role="group" aria-label="${esc(s('tint'))}"><button type="button" data-v="" class="t0" aria-label="${esc(s('noTint'))}"></button>${[['#f0643c', 'Orange', 'برتقالي'], ['#e8467c', 'Pink', 'وردي'], ['#8b6cf6', 'Violet', 'بنفسجي'], ['#1034a6', 'Blue', 'أزرق'], ['#4caf50', 'Green', 'أخضر']].map(c => `<button type="button" data-v="${c[0]}" style="--c:${c[0]}" aria-label="${c[1 + L]}"></button>`).join('')}<label class="tplus"><input type="color" value="#f6c544" aria-label="${esc(s('ownTint'))}"><span aria-hidden="true">+</span></label></div>`; }
+document.body.append(pref);
+function applyPref(save) { LIGHT = PREF.theme === 'system' ? MQ.matches : PREF.theme === 'light'; if (LIGHT) root.dataset.theme = 'light'; else delete root.dataset.theme; if (PREF.style === 'rounded') delete root.dataset.style; else root.dataset.style = PREF.style;
+  if (PREF.tint) { root.style.setProperty('--tint', PREF.tint); root.dataset.tint = PREF.tint === '#1034a6' ? 'base' : ''; } else { root.style.removeProperty('--tint'); delete root.dataset.tint; } document.querySelector('meta[name=theme-color]').content = LIGHT ? '#f5f3ef' : '#101113';
+  const now = { theme: LIGHT ? 'light' : 'dark', style: PREF.style, tint: PREF.tint }; let own = !!PREF.tint; for (const k in now) pref.querySelectorAll(`[data-k=${k}] [data-v]`).forEach(b => { const on = b.dataset.v === now[k]; b.setAttribute('aria-pressed', String(on)); if (on && k === 'tint') own = false; }); pref.querySelector('.tplus').classList.toggle('on', own); curTint();
+  if (save) try { localStorage.setItem('k-mode', PREF.theme); localStorage.setItem('k-style', PREF.style); localStorage.setItem('k-tint', PREF.tint || 'none'); } catch (e) {} }
+pref.addEventListener('click', e => { const b = e.target.closest('[data-k] [data-v]'); if (!b) return; const k = b.closest('[data-k]').dataset.k; if (k === 'uni') setUni(b.dataset.v); else { PREF[k] = b.dataset.v; applyPref(true); } });
+pref.querySelector('input').addEventListener('input', e => { PREF.tint = e.target.value; applyPref(true); }); MQ.addEventListener('change', () => { if (PREF.theme === 'system') applyPref(); });
+addEventListener('storage', () => { try { const g = k => localStorage.getItem(k), t = g('k-mode'); PREF.theme = t === 'light' || t === 'dark' ? t : 'system'; PREF.style = /^(square|glass)$/.test(g('k-style')) ? g('k-style') : 'rounded'; PREF.tint = KU.tint(); applyPref(); } catch (e) {} });   /* changed in another tab */
+const prefOpen = o => { if (pref.hidden === !o) return; pref.hidden = !o; prefBtn.setAttribute('aria-expanded', String(o)); if (o) pref.querySelector('[aria-pressed=true]').focus({ preventScroll: true }); else if (pref.contains(document.activeElement) || document.activeElement === document.body) prefBtn.focus({ preventScroll: true }); };
+prefBtn.addEventListener('click', () => prefOpen(pref.hidden)); document.addEventListener('pointerdown', e => { if (!pref.hidden && !pref.contains(e.target) && !prefBtn.contains(e.target)) prefOpen(false); });
+addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('input, textarea'))) return; if (e.key === ',') { e.preventDefault(); prefOpen(pref.hidden); } else if (e.key === 'Escape') prefOpen(false); });
+applyPref();
 function setUni(w) { if (w === uni) return; if (US.on) US.a = US.b; US.b = w; US.t = performance.now(); US.o = P.on > .3 ? P.x : 0; US.on = !calm; if (calm) US.a = w;
-  uni = w; pics(w); try { localStorage.setItem('for', w); } catch (e) {} KU.sync(); curTint(); paintUni(); tone();
+  uni = w; pics(w); try { localStorage.setItem('for', w); } catch (e) {} KU.sync(); PREF.tint = KU.tint(); applyPref(); paintUni(); tone();
   /* and a console line says what just loaded, as on the classic site */
   const cmd = `/eslamverse.load("${w}")`; let i = 0; clearInterval(glog._i); clearTimeout(glog._t); glog.classList.add('on'); glog.innerHTML = '<span></span><b></b>';
   glog._i = setInterval(() => { glog.firstChild.textContent = cmd.slice(0, ++i); if (i >= cmd.length) { clearInterval(glog._i); setTimeout(() => { glog.lastChild.textContent = ': Done;'; }, 160); glog._t = setTimeout(() => glog.classList.remove('on'), 1800); } }, 18); }
@@ -379,7 +404,7 @@ function unglitch() { glitching.forEach((o, n) => { clearTimeout(n._gt); n.nodeV
 function peek(w) { PK.w = w; const g = document.querySelector('.uni'); clearInterval(pkI); unglitch();
   if (w) { pics(w); g.dataset.peek = w; document.body.dataset.peek = w; document.body.classList.add('peek'); } else { g.removeAttribute('data-peek'); document.body.removeAttribute('data-peek'); document.body.classList.remove('peek'); }
   if (!w || calm) return;
-  pkI = setInterval(() => { const pool = [...document.querySelectorAll('.hud a, .hud-t, .lab.on .hint, .lab.on .k:not(.uni), .lab.on .d, .lab.on .ph li')].flatMap(el => [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim().length > 1 && !glitching.has(n)));
+  pkI = setInterval(() => { const pool = [...document.querySelectorAll('.nm b, .lab.on .hint, .lab.on .k:not(.uni), .lab.on .d, .lab.on .ph li')].flatMap(el => [...el.childNodes].filter(n => n.nodeType === 3 && n.nodeValue.trim().length > 1 && !glitching.has(n)));
     const n = pool[Math.random() * pool.length | 0]; if (!n) return; const o = n.nodeValue; glitching.set(n, o);
     n.nodeValue = [...o].map(c => c === ' ' || Math.random() < .85 ? c : GLY[Math.random() * GLY.length | 0]).join('');
     n._gt = setTimeout(() => { n.nodeValue = o; glitching.delete(n); }, 90 + Math.random() * 60); }, 420); }
@@ -432,7 +457,7 @@ addEventListener('pageshow', e => { cutGo = null; armed = false; document.body.c
 const HOMEP = AR ? 'ar/' : 'index.html';
 
 /* ---------------- scrolling past "Let's talk": the dunes rise with the scroll, and once they cover everything the classic site opens under them */
-const railF = document.getElementById('railF'), railN = document.getElementById('railN'), exSec = document.getElementById('exitSec'), exIn = document.getElementById('exIn'), exBar = document.getElementById('exBar');
+const nmS = document.getElementById('nmS'), exSec = document.getElementById('exitSec'), exIn = document.getElementById('exIn'), exBar = document.getElementById('exBar');
 let exS = 0, armed = false;
 const exitQ = () => { const a = exSec.offsetTop - innerHeight * .55, b = document.documentElement.scrollHeight - innerHeight; return Math.max(0, Math.min(1, (scrollY - a) / Math.max(1, b - a))); };
 
@@ -449,8 +474,8 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 function pulse(px, py) { PUL.unshift({ x: px / W * 2 - 1, y: -(py / H * 2 - 1), t: performance.now() }); if (PUL.length > 4) PUL.length = 4; ping(); }
 /* ---------------- sound: a low hum that rises with your walking speed, off until asked for */
 let ac = null, hum = null, flt = null, soundOn = false;
-const snd = document.getElementById('snd');
-snd.addEventListener('click', () => { soundOn = !soundOn; snd.setAttribute('aria-pressed', String(soundOn)); snd.textContent = s(soundOn ? 'soundOn' : 'soundOff');
+const snd = document.getElementById('snd'); snd.setAttribute('aria-label', s('soundOn').replace(/ .*/, '')); snd.title = s('soundOff');
+snd.addEventListener('click', () => { soundOn = !soundOn; snd.setAttribute('aria-pressed', String(soundOn)); snd.setAttribute('aria-label', s('soundOn').replace(/ .*/, '')); snd.title = s(soundOn ? 'soundOn' : 'soundOff');
   if (soundOn && !ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); hum = ac.createGain(); hum.gain.value = 0; flt = ac.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 300; flt.Q.value = 6;
     for (const [f, t, g] of [[55, 'sine', .5], [55.4, 'sine', .4], [110.3, 'triangle', .12]]) { const o = ac.createOscillator(), gg = ac.createGain(); o.type = t; o.frequency.value = f; gg.gain.value = g; o.connect(gg).connect(flt); o.start(); }
     const nb = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = nb.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = rnd() * 2 - 1;
@@ -466,7 +491,7 @@ function tone() { if (!soundOn || !ac) return; const o = ac.createOscillator(), 
 /* ---------------- frame */
 const pbtn = [...document.querySelectorAll('.planets button')], plV = new Float32Array(12), plC = new Float32Array(12), plG = new Float32Array(12), plS = new Float32Array(9); let pT0 = 0, inkN = INK;
 const boot = document.getElementById('boot');
-let t0 = 0, last = performance.now(), vel = 0, camV = 0, frame = 0;
+let crN = -1, t0 = 0, last = performance.now(), vel = 0, camV = 0, frame = 0;
 const TR = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]], um = new Float32Array(12), pu = new Float32Array(16), ink = c => c.map(v => v / 255), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* a spring without overshoot: the walk starts and stops softly whatever the wheel does */
 function damp(x, to, time, dt) { const w = 2 / time, k = w * dt, ex = 1 / (1 + k + .48 * k * k + .235 * k * k * k), d = x - to, t = (camV + w * d) * dt; camV = (camV - w * t) * ex; return to + (d + t) * ex; }
@@ -496,8 +521,6 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
   vxOut = calm ? 0 : cutGo ? cutGo.v + (1 - cutGo.v) * sm(Math.min(1, cutP * 1.3)) : sm(clamp((ux - .06) / .9, 0, 1)); if (KF) KF.out = vxOut; const vx = Math.max(calm ? 0 : Math.pow(1 - ip, 1.3), vxOut), vf = cutGo ? 1 - clamp((cutP - .72) / .28, 0, 1) : rel ? Math.min(1, (now - t0) / 480) : 0;
   const b = document.body; if (ux > .002) { b.classList.add('scrub'); b.style.setProperty('--q', ux.toFixed(3)); } else if (b.classList.contains('scrub')) b.classList.remove('scrub');
   exBar.style.transform = `scaleX(${eq.toFixed(3)})`;
-  const sp = Math.max(0, Math.min(1, scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight))); railF.style.transform = `scaleY(${sp.toFixed(4)})`;
-  if (frame % 3 === 0) railN.textContent = String(Math.round(sp * 100)).padStart(3, '0');
   if (armed && !calm && ux > .985 && eq > .985 && !cutGo) { armed = false; walkedOut = true; if (KF) KF.go(HOMEP); else location.href = HOMEP; }
   if (hum) { hum.gain.value = lerp(hum.gain.value, soundOn ? .05 + Math.min(.25, vel * .16) + hold * .1 : 0, .08); flt.frequency.value = lerp(flt.frequency.value, 220 + Math.min(1400, vel * 1100) + hold * 900, .08); }
 
@@ -510,7 +533,7 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
   const gNow = GL.to || RB[GLOBE], word = u => TB[WHO.indexOf(u)] || RB[0], ob = i => i === GLOBE ? gNow : i ? RB[i] : word(US.b); let morph = null; if (GL.m && k === GLOBE) { const p = Math.min(1, (now - GL.t) / 2300); wipe = lerp(0, 3.1, sm(p)); morph = GL.from; if (p >= 1) { GL.m = false; morph = null; wipe = 9; } } else if (GL.m && now - GL.t > 2300) GL.m = false;
   const A = ob(k), B = ob(k + 1) || A, C = morph || (k ? A : word(US.a)), live = Math.max(0, 1 - vxOut * 1.2), spinOf = r => [GL.a, TILT, OXS[GLOBE], r.globe ? 1 : 0];
   /* the light of the place: each scene has its own; inside a universe it only hints at it */
-  { const m = uni === 'all' ? 1 : .3, f = sm(F), c0 = ROOMS[k].ink, c1 = ROOMS[k + 1].ink; inkN = INK.map((v, i) => v + (c0[i] + (c1[i] - c0[i]) * f - v) * m); }
+  { const m = uni === 'all' ? .7 : .25, f = sm(F), c0 = ROOMS[k].ink, c1 = ROOMS[k + 1].ink; inkN = INK.map((v, i) => v + (c0[i] + (c1[i] - c0[i]) * f - v) * m); }
   if (warm.length && frame % 2) { const r = warm.shift(); gl.bindVertexArray(vaoS); feed(0, r); gl.useProgram(pS.p); gl.uniform1f(pS.u.uGain, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, RT[3].f); gl.drawArrays(gl.POINTS, 0, M); }   /* new sand is read once, unseen, so the card has it before it is needed */
   gl.bindVertexArray(vaoS); feed(0, A); feed(1, B); feed(2, C);
   /* the planets: hung at a point on the screen, a little behind the words, so they never cover them; they lag behind the walk and drift against the pointer */
@@ -532,7 +555,7 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
   { const l = [-.5 + Math.sin(t * .11) * .3, .55, .62], q = Math.hypot(...l); gl.uniform3f(u.uLight, l[0] / q * MIR, l[1] / q, l[2] / q); }
   gl.uniform1f(u.uWipe, wipe); gl.uniform1f(u.uWO, US.o || 0); gl.uniform1f(u.uHA, PAL[US.a].h); gl.uniform1f(u.uHB, PAL[US.b].h); gl.uniform3fv(u.uPA, palOf(US.a)); gl.uniform3fv(u.uPB, palOf(US.b));
   if (PK.w) PK.k = PK.w; PK.m += ((PK.w && PK.w !== uni ? 1 : 0) - PK.m) * (calm ? 1 : .08); const pk = PK.k || uni; gl.uniform1f(u.uPeek, calm ? 0 : PK.m); gl.uniform1f(u.uPH, PAL[pk].h); gl.uniform3fv(u.uPK, palOf(pk));
-  gl.bindVertexArray(vaoS); gl.drawArrays(gl.POINTS, 0, M * Q.n | 0);
+  gl.bindVertexArray(vaoS); gl.drawArrays(gl.POINTS, 0, M * Q.n | 0); let over = null;
   /* the projects of the universe you are in: they rise as you come to the dune, sink back as you walk on, and turn into the next four when the universe changes */
   { const w = uni, ok = has(w) && Math.abs(cam.f - WORK) < .6; if (ok && JS.b !== w) { if (JS.r < .06) { JS.a = JS.b = w; JS.m = 1; name3(w); } else if (JS.m >= 1) { JS.a = JS.b; JS.b = w; JS.m = 0; name3(w); } }
     if (JS.m < 1) JS.m = calm ? 1 : Math.min(1, JS.m + dt / 3.4); JS.r = calm ? (ok ? 1 : 0) : clamp(JS.r + (ok && Math.abs(cam.f - WORK) < .25 ? dt / 3.4 : Math.abs(cam.f - WORK) < .5 ? 0 : -1), 0, 1); const away = clamp(1.7 - Math.abs(cam.f - WORK) * 3.8, 0, 1), r = Math.min(JS.r, away), show = r > .72 && (JS.m >= .8 || calm) && !cutGo;
@@ -541,12 +564,13 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
     if (r > .001 && JS.b) { const D = 6.2, jv = new Float32Array(16), js = new Float32Array(12), jg = new Float32Array(4); gl.useProgram(pK.p); gl.uniformMatrix4fv(pK.u.uVP, false, VP); gl.uniform3f(pK.u.uUp, vm[1], vm[5], vm[9]); gl.uniform1f(pK.u.uHW, JP[0].h / JP[0].w); gl.uniform1f(pK.u.uT, t); gl.bindVertexArray(vaoQ); gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
       JP.forEach((q, i) => { const n = tall ? i : [2, 0, 1, 3][i], rr = calm ? r : clamp(r * 1.35 - n * .13, 0, 1); q.s = lerp(q.s, q.v, calm ? 1 : 1 - Math.pow(.002, dt)); const y = q.y + (calm ? 0 : Math.sin(t * .5 + i * 1.9) * 1.5), sx = (q.x / W * 2 - 1) * asp * tn * D, sy = (1 - y / H * 2) * tn * D; for (let a = 0; a < 3; a++) jv[i * 4 + a] = eye[a] + vm[a * 4] * sx + vm[a * 4 + 1] * sy - vm[a * 4 + 2] * D; jv[i * 4 + 3] = q.w / H * tn * D; jg[i] = (q.g - y) / H * 2 * tn * D; js[i * 3] = rr; js[i * 3 + 1] = q.s; js[i * 3 + 2] = -q.a;
         { const c = Math.cos(-q.a), d = Math.sin(-q.a); gl.uniform3f(pK.u.uRt, ...[0, 1, 2].map(a => vm[a * 4] * c + fwd[a] * d)); } gl.uniform4f(pK.u.uB, ...jv.subarray(i * 4, i * 4 + 4)); gl.uniform1f(pK.u.uI, i); gl.uniform1f(pK.u.uA, .94 * sm(clamp(rr * 2.4 - 1.4, 0, 1)) * sm(clamp(Math.abs(JS.m * 2 - 1) * 2 - 1, 0, 1)) * (1 - blow) * (1 - hold)); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); });
-      gl.blendFunc(gl.ONE, gl.ONE); const v = pJ.u; gl.useProgram(pJ.p); shared(v, VP, eye, vm, t, asp); gl.uniform4fv(v.uJ, jv); gl.uniform3fv(v.uJs, js); gl.uniform1fv(v.uG, jg); gl.uniform3f(v.uInk, ...I); gl.uniform1f(v.uMix, JS.m); gl.uniform1f(v.uHold, calm ? 0 : hold); gl.uniform1f(v.uBlow, blow); gl.uniform1f(v.uPs, JP[0].w / jv[3] / JX * dpr * 1.45); gl.uniform1f(v.uHW, JP[0].h / JP[0].w); gl.uniform1f(v.uFade, live); gl.uniform2f(v.uCell, 1 / JX, 1 / JY); gl.uniform3f(v.uFw, ...fwd);
-      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, JT[JS.b]); gl.uniform1i(v.uTb, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, JT[JS.a]); gl.uniform1i(v.uTa, 0); gl.bindVertexArray(vaoJ); gl.drawArrays(gl.POINTS, 0, JN); } }
+      gl.blendFunc(gl.ONE, gl.ONE); const pics4 = (pg) => { const v = pg.u; gl.useProgram(pg.p); shared(v, VP, eye, vm, t, asp); gl.uniform4fv(v.uJ, jv); gl.uniform3fv(v.uJs, js); gl.uniform1fv(v.uG, jg); gl.uniform3f(v.uInk, ...(LIGHT ? [.07, .068, .064] : I)); gl.uniform1f(v.uMix, JS.m); gl.uniform1f(v.uHold, calm ? 0 : hold); gl.uniform1f(v.uBlow, blow); gl.uniform1f(v.uPs, JP[0].w / jv[3] / JX * dpr * 1.45); gl.uniform1f(v.uHW, JP[0].h / JP[0].w); gl.uniform1f(v.uFade, live); gl.uniform2f(v.uCell, 1 / JX, 1 / JY); gl.uniform3f(v.uFw, ...fwd);
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, JT[JS.b]); gl.uniform1i(v.uTb, 1); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, JT[JS.a]); gl.uniform1i(v.uTa, 0); gl.bindVertexArray(vaoJ); gl.drawArrays(gl.POINTS, 0, JN); }; if (LIGHT) over = pics4; else pics4(pJ); } }
   /* the glow, then the picture */
   gl.disable(gl.BLEND); gl.bindVertexArray(vaoQ); gl.activeTexture(gl.TEXTURE0); gl.useProgram(pB.p); gl.uniform1i(pB.u.uS, 0);
   blur(RT[0], RT[1], 1.2 / RT[0].w, 1.2 / RT[0].h); blur(RT[1], RT[2], 1 / RT[1].w, 0); blur(RT[2], RT[1], 0, 1 / RT[1].h); blur(RT[1], RT[3], 1.5 / RT[1].w, 1.5 / RT[1].h); blur(RT[3], RT[4], 1 / RT[3].w, 0); blur(RT[4], RT[3], 0, 1 / RT[3].h); blur(RT[3], RT[4], 2 / RT[3].w, 0); blur(RT[4], RT[3], 0, 2 / RT[3].h);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pC.p); [RT[0], RT[1], RT[3]].forEach((r, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, r.t); }); gl.uniform1i(pC.u.uS, 0); gl.uniform1i(pC.u.uS1, 1); gl.uniform1i(pC.u.uS2, 2); gl.uniform1f(pC.u.uVig, .75); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(pC.p); [RT[0], RT[1], RT[3]].forEach((r, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, r.t); }); gl.uniform1i(pC.u.uS, 0); gl.uniform1i(pC.u.uS1, 1); gl.uniform1i(pC.u.uS2, 2); gl.uniform1f(pC.u.uVig, LIGHT ? .45 : .75); gl.uniform1f(pC.u.uLt, LIGHT ? 1 : 0); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+  if (over) { gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); over(pJL); gl.disable(gl.BLEND); }
 
   const fade = Math.max(0, 1 - ux * 3); labs.forEach((l, i) => { const d = cam.f - i, v = sm(clamp(1.3 - Math.abs(d) / .3, 0, 1)) * fade * (i ? 1 : sm(clamp((ip - .62) * 2.6, 0, 1))); l.style.opacity = v.toFixed(3); l.style.transform = `translate3d(0,${(-d * 34).toFixed(1)}px,0)`; if (i !== GLOBE || v < .05 || v > .25) l.classList.toggle('on', v > .25); });
   /* the names that hang in the scenes */
@@ -554,7 +578,7 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
       if (q.i >= 0) { const a = Math.cos(GL.a), b2 = Math.sin(GL.a), c = Math.cos(TILT), d = Math.sin(TILT), x1 = X * a + Z * b2, z1 = Z * a - X * b2, y2 = Y * c - z1 * d, z2 = Y * d + z1 * c; X = x1 * MIR; Y = y2 + 6.1; Z = z2; front = clamp((z2 - .6) / 1.4, 0, 1); }
       X = (X + OXS[q.k]) * MIR; Z -= q.k * SP; const w = VP[3] * X + VP[7] * Y + VP[11] * Z + VP[15]; if (w > 2) { x = ((VP[0] * X + VP[4] * Y + VP[8] * Z + VP[12]) / w * .5 + .5) * W; y = (.5 - (VP[1] * X + VP[5] * Y + VP[9] * Z + VP[13]) / w * .5) * H; o = front * sm(clamp((.34 - near) / .14, 0, 1)) * fade * (q.i < 0 || (gNow && gNow.globe) ? 1 : 0); } }
     if (o > 0 || q.o > 0) { q.o = o; q.el.style.opacity = o.toFixed(2); q.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; } }
-  const cr = Math.round(cam.f); rbtn.forEach((x, i) => x.classList.toggle('on', i === cr)); }
+  const cr = Math.round(cam.f); if (cr !== crN) { crN = cr; rbtn.forEach((x, i) => { x.classList.toggle('on', i === cr); if (i === cr) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }); nmS.textContent = cr ? ROOMS[cr].h[L] : ''; } }
 requestAnimationFrame(draw);
 build().then(() => { boot.classList.add('gone'); }).catch(err => { console.error(err); document.body.classList.add('nogl'); boot.classList.add('gone'); });
 })();

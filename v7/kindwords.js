@@ -17,7 +17,7 @@ const sec = D.createElement('section'); sec.className = 'voices'; sec.id = 'voic
 const split = (t, c) => String(t).trim().split(/\s+/).map((w, i) => `<span class="${c}" style="--i:${i}">${esc(w)}</span>`).join(' ');
 const q1 = AR ? '«' : '\u201C', q2 = AR ? '»' : '\u201D', many = voices.length > 1;
 sec.innerHTML = `<div class="vo-grid">
-  <h2 class="c-head vo-h" id="h-voices">${split(String(L.vH || 'Kind words').replace(/<[^>]+>/g, ''), 'w')}</h2>
+  <div class="vo-top"><h2 class="c-head vo-h" id="h-voices">${split(String(L.vH || 'Kind words').replace(/<[^>]+>/g, ''), 'w')}</h2>${many ? `<button type="button" class="vo-more">${esc(L.vMore || 'Click to see more')}</button>` : ''}</div>
   <div class="vo-say"><div class="vo-qs" aria-live="polite">${voices.map(([q, n, r, u]) => `<figure class="vo-q">${u ? `<a class="vo-l" href="${esc(u)}" target="_blank" rel="noopener">` : ''}<blockquote><p>${split(q1 + String(q).trim() + q2, 'vw')}</p></blockquote><figcaption><b>${esc(n)}</b><span>${esc(r)}${u ? '<i aria-hidden="true">↗</i>' : ''}</span></figcaption>${u ? '</a>' : ''}</figure>`).join('')}</div></div>
   ${many ? `<button type="button" class="vo-plate" aria-label="${esc(L.vWind || 'The next voice')}">` : '<div class="vo-plate">'}${many ? '</button>' : '</div>'}
 </div>`;
@@ -45,7 +45,7 @@ const show = (i, by) => { if (i === now) return; now = i; at = i + 1; point(-1);
 /* the dune under the pointer, and its word */
 let hit = -1; const point = (k) => { if (k === hit) return; hit = k; sec.querySelectorAll('.vw.hit').forEach((e) => e.classList.remove('hit')); const w = k >= 0 && now >= 0 && figs[now].querySelectorAll('.vw')[k]; if (w) w.classList.add('hit'); };
 plate.addEventListener('pointermove', (e) => { const r = plate.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, L = LAND[at]; let z = 0; while (z < 1 && .56 + .44 * Math.pow(z, 1.15) - rise(L, x, z) < y) z += .04; point(z > 0 && z < .55 ? L.W[Math.max(0, Math.min(LUT - 1, wind(L, x, z) * LUT | 0))] : -1); });
-plate.addEventListener('pointerleave', () => point(-1)); if (many) plate.addEventListener('click', () => { if (started) show((now + 1) % voices.length, true); });
+plate.addEventListener('pointerleave', () => point(-1)); if (many) for (const b of [plate, sec.querySelector('.vo-more')]) b.addEventListener('click', () => { if (started) show((now + 1) % voices.length, true); });
 new IntersectionObserver((e) => D.body.classList.toggle('atv', e[e.length - 1].isIntersecting && e[e.length - 1].intersectionRatio > .3), { threshold: [0, .3, .35] }).observe(plate);
 KM.see(sec.querySelector('.vo-h'), () => sec.querySelector('.vo-h').classList.add('in'), .12);
 KM.see(sec.querySelector('.vo-say'), () => { if (started) return; started = true; sec.classList.add('live'); show(0); }, .3);

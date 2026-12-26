@@ -78,12 +78,22 @@ const sizeRing = () => { if (!built) return; const W = innerWidth, H = innerHeig
   /* a phone's column: photographs stand tall, a drawing, a logo or an interface lies in its own shape, so nothing of it is cut away */
   if (col) { cw = RW - PAD * 2; GAP = 132; travel = 0; let y = 0; CH = [...cam.children].map((a) => Math.round(a.classList.contains('tall') ? Math.min(cw * 1.25, H * .68) : cw / 1.5)); ch = CH[0] || cw; CY = CH.map((h) => { const c = y + h / 2 - ch / 2; y += h + GAP; return c; }); CY.end = y; }
   else { const top = rb.width ? rb.top - st.top : 230; ch = Math.round(Math.min(Math.max(250, H - top - 154), RW * .5)); cw = Math.round(Math.min(ch * 1.62, RW * .78)); GAP = 14; travel = Math.max(0, PAD * 2 + N * cw + (N - 1) * GAP - RW); }
-  ring.style.setProperty('--cw', cw + 'px'); ring.style.setProperty('--ch', ch + 'px'); ring.style.setProperty('--rh', (col ? CY.end - 40 : ch) + 'px'); [...cam.children].forEach((a, i) => (col ? a.style.setProperty('--ch', CH[i] + 'px') : a.style.removeProperty('--ch')));
+  ring.style.clipPath = ''; ring.style.setProperty('--cw', cw + 'px'); ring.style.setProperty('--ch', ch + 'px'); ring.style.setProperty('--rh', (col ? CY.end - 40 : ch) + 'px'); [...cam.children].forEach((a, i) => (col ? a.style.setProperty('--ch', CH[i] + 'px') : a.style.removeProperty('--ch')));
   spacer.style.height = rowOn() ? `calc(90svh + ${Math.round(travel * SPX)}px)` : ''; draw(); };
 const rowX = (n) => DIR * (PAD + cw / 2 + n * (cw + GAP) - RW / 2 - pos), rowY = (n) => CY[n] || 0;
 const rowPos = (n) => Math.min(travel, Math.max(0, PAD + cw / 2 + n * (cw + GAP) - RW / 2));   /* where the row stands with card n in the middle */
+/* the cards are dug out of the sand by the scroll: the one in front stands free and straight, the ones beside it lean away and are buried deeper the further
+   off they are (sand.js heaps the sand on them and lets it run off as they rise). The pointer pulls a buried one part of the way out */
+const DEEP = .24, UP = []; let upI = -1, upRaf = 0, upT = 0;
+const dig = (d) => { const v = Math.min(1, Math.max(0, (Math.abs(d) - .3) / .7)); return v * v * (3 - 2 * v); };
+const pose = (n, k = 1) => { if (!window.KSand || !KSand.up || col || shelf.dataset.mode !== 'ring') return ''; const d = DIR * rowX(n) / (cw + GAP), s = dig(d) * (1 - .6 * (UP[n] || 0)) * k; if (s < .001) return '';
+  return ` translateY(${(s * ch * DEEP + ch / 2).toFixed(2)}px) rotate(${(DIR * s * (Math.sign(d) * 3.2 + Math.sin(n * 2.4) * .8)).toFixed(3)}deg) translateY(${-ch / 2}px)`; };
+const upTick = (t) => { const dt = Math.min(50, t - upT); upT = t; let busy = false; for (let i = 0; i < N; i++) { const g = i === upI ? 1 : 0, u = UP[i] || 0; if (u === g) continue; UP[i] = Math.abs(g - u) < .004 ? g : u + (g - u) * (1 - Math.exp(-dt / 150)); busy = true; } if (busy) draw(); upRaf = busy ? requestAnimationFrame(upTick) : 0; };
+const upGo = (i) => { if (i === upI) return; upI = i; if (!upRaf && !CALM) { upT = performance.now(); upRaf = requestAnimationFrame(upTick); } };
+cam.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse') upGo([...cam.children].indexOf(e.target.closest('a'))); }); cam.addEventListener('pointerleave', () => upGo(-1));
+addEventListener('k-sand', () => draw());
 const draw = () => { if (!built || CALM) return; if (body.classList.contains('morph')) { hFrame(true); return; }
-  $$('a', cam).forEach((a, i) => { a.style.transform = col ? `translate3d(0, ${rowY(i)}px, 0)` : `translate3d(${rowX(i)}px, 0, 0)`; a.style.opacity = ''; a.style.visibility = ''; a.tabIndex = 0; });
+  $$('a', cam).forEach((a, i) => { a.style.transform = col ? `translate3d(0, ${rowY(i)}px, 0)` : `translate3d(${rowX(i)}px, 0, 0)${pose(i)}`; a.style.opacity = ''; a.style.visibility = ''; a.tabIndex = 0; });
   const f = col ? front : Math.max(0, Math.min(N - 1, Math.round((pos + RW / 2 - PAD - cw / 2) / (cw + GAP))));
   ahead(); if (f !== front) { if (rdrag && window.__ktick) window.__ktick(); front = f; } };
 const rowGoal = () => (rowOn() && HL0 ? Math.min(travel, Math.max(0, (scrollY - HL0.top - HL0.span) / SPX)) : 0);
@@ -219,14 +229,14 @@ const hFrame = (force) => { hRaf = 0; if (!FX || !HL0 || body.dataset.v !== 'wor
   shelf.style.setProperty('--xc', Math.min(1, Math.max(0, (p - .55) / .4)));
   if (!now) return;
   cam.style.transform = 'none';
-  const g = HL0, cards = cam.children, w0 = cw * g.s0;
+  const g = HL0, cards = cam.children, w0 = cw * g.s0, dk = ease(Math.min(1, Math.max(0, (e - .6) / .4)));
   for (let i = 0; i < cards.length; i++) { const c = cards[i];
     const X0 = col ? 0 : DIR * (PAD + w0 / 2 + i * (w0 + 10) - RW / 2), Y0 = g.hy - g.oy + (col ? rowY(i) : 0); let o = 1;
     if (g.tg) {   /* grid or list: the hero cards are dealt straight onto their cells, a little staggered, all landing as the scroll ends */
       const t = g.tg[+c.dataset.i], d = Math.min(.24, i * .014), ei = ease(Math.min(1, Math.max(0, (p - d) / (1 - d))));
       const BX = t ? t.x : X0, BY = t ? t.y : Y0 + 260, BS = t ? t.s : g.s0 * .6; o = t ? 1 : 1 - ei;
       c.style.transform = `translate3d(${mix(X0, BX, ei)}px, ${mix(Y0, BY, ei)}px, 0) scale(${mix(g.s0, BS, ei)})`; }
-    else c.style.transform = `translate3d(${mix(X0, col ? 0 : rowX(i), e)}px, ${mix(Y0, col ? rowY(i) : 0, e)}px, 0) scale(${mix(g.s0, 1, e)})`;
+    else c.style.transform = `translate3d(${mix(X0, col ? 0 : rowX(i), e)}px, ${mix(Y0, col ? rowY(i) : 0, e)}px, 0) scale(${mix(g.s0, 1, e)})${pose(i, dk)}`;
     const yy = mix(Y0, col ? rowY(i) : 0, e), seen = g.tg || (col ? yy < innerHeight : Math.abs(mix(X0, rowX(i), e)) < RW / 2 + cw);   /* what is out of the window is not blurred for nothing */
     c.style.opacity = o; c.style.visibility = o > .01 && seen ? 'visible' : 'hidden'; c.tabIndex = o > .5 ? 0 : -1; }
 };
@@ -646,8 +656,11 @@ const DOTS = (() => { if (CALM) return null;
   let P = [], WV = [], wink = null, W = 0, H = 0, dpr = 1, s = 3, c0 = { x: 0, y: 0 }, first = true, raf = 0, vis = true, fr = 0;
   let fg = '#fff', acc = '#6a6a6e', mx = -1e4, my = -1e4, mg = 0, mgT = 0, lastTick = 0, hold0 = 0, gone = false;
   /* where the row of projects stands, for the sand under it (sand.js): the ground's place in the window and how far the row has gone. A dot of the name lands on that ground */
-  const floor = () => { const sr = stage.getBoundingClientRect(); return { x: sr.left, top: sr.top, w: RW, yc: sr.top + (HL0 ? HL0.oy + ch / 2 : 600), bot: sr.top + innerHeight, pos, travel, vel, S: cw + GAP, pad: PAD, gap: GAP, rise: Math.min(52, ch * .1), e: hE, on: !!HL0 && !col && shelf.dataset.mode === 'ring',
-    btn: ['.archv', '.ctl', '.totop'].map((q) => $(q)).filter(Boolean).map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 2, r.height / 2 + 2]) }; };
+  const floor = () => { const sr = stage.getBoundingClientRect(), up = UP.map((u, i) => [i, u || 0]).filter((q) => q[1]).sort((a, b) => b[1] - a[1]); const F = { x: sr.left, top: sr.top, w: RW, yc: sr.top + (HL0 ? HL0.oy + ch / 2 : 600), bot: sr.top + innerHeight, pos, travel, vel, S: cw + GAP, pad: PAD, gap: GAP, rise: Math.min(52, ch * .1), e: hE, on: !!HL0 && !col && shelf.dataset.mode === 'ring',
+    btn: ['.archv', '.ctl', '.totop'].map((q) => $(q)).filter(Boolean).map((b) => b.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left + r.width / 2, r.top + r.height / 2, r.width / 2 + 2, r.height / 2 + 2]), cw, ch, n: N, deep: ch * DEEP, up: [...(up[0] || [-1, 0]), ...(up[1] || [-1, 0])] };
+    /* how far below the row the sand still covers a card; there the buried ones are cut, so that they never lie under the view switcher. On their way up the cards hang lower, and the switcher is not there yet */
+    const lo = Math.max(8, Math.min(48, ...F.btn.map((q) => q[1] - q[3] - F.yc - 4))); F.lo = lo + (170 - lo) * (1 - Math.max(0, Math.min(1, (hE - .85) / .15)));
+    const cut = F.on && hE > .6 && KSand.up ? `inset(-400px -100vw ${-Math.round(F.lo * .6)}px)` : ''; if (ring.style.clipPath !== cut) ring.style.clipPath = cut; return F; };
   let FL = null; const spot = (p) => { const q = window.KSand && FL && FL.on ? KSand.ground(FL, p.u, p.z) : [FL ? FL.x + p.u * W : 0, FL ? FL.bot : 0, 0]; p.l = q[2]; return [q[0] - (FL ? FL.x : 0), q[1] - (FL ? FL.top : 0)]; };
   const lit = (p) => { const l = p.l === undefined ? .5 : p.l; return (root.dataset.theme === 'light' ? .25 + .7 * (1 - l) : .15 + .8 * l) * (.5 + p.k * .5); };
   const colours = () => { [fg, acc] = LT.inks(); };

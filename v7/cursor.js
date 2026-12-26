@@ -23,7 +23,7 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
 #kc.link span { width: 30px; height: 30px; background: color-mix(in srgb, var(--kc) 32%, transparent); -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 #kc.link.thin span { width: 52px; height: 52px; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kc) 55%, transparent); }   /* around the sound wave: an open ring, so the wave stays in sight */
 #kc.tag span { width: 64px; height: 64px; text-indent: 0; }
-/* over plain content of a long page the dot shows how far down you are: a ring that fills clockwise as you scroll (after quynh.moe's), with no number */
+/* over plain content of a project or an article the dot shows how far down you are: a ring that fills clockwise as you scroll (after quynh.moe's), with no number */
 #kc.pg span { width: 22px; height: 22px; background: conic-gradient(var(--kc) calc(var(--pg, 0) * 360deg), color-mix(in srgb, var(--kc) 24%, transparent) 0); box-shadow: inset 0 0 0 1.5px var(--kc); }
 #kc.pg.down span { width: 16px; height: 16px; }
 #kc.down span { width: 10px; height: 10px; }
@@ -61,10 +61,10 @@ html.kc-on .curb { display: none !important; }   /* one cursor: the card's own O
     return '';
   };
   const pad = (n) => String(n).padStart(4, '0');
-  /* scroll progress: only on a page long enough to be worth it, and not while playing */
+  /* scroll progress: only inside a project or an article, where there is something to read to the end, and only if it is long enough to be worth it */
   let pgOn = false, pgq = 0;
   const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
-  const canPg = () => !REDUCE && maxY() > 400 && !D.body.classList.contains('playing');
+  const canPg = () => !REDUCE && /\/(work|blog)\/(?!index\.html)[^/]+/.test(location.pathname) && maxY() > 400;
   const pgSet = () => { const m = maxY(), p = m ? Math.min(1, Math.max(0, (window.scrollY || root.scrollTop) / m)) : 0; cur.style.setProperty('--pg', p.toFixed(4)); };
   /* what is under the pointer decides the cursor's look; scrolling moves the page under a still pointer, so it is asked again then too */
   const look = (t) => {

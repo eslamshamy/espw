@@ -1281,6 +1281,8 @@ html body.home #main .voices .vo-h.c-head, .voices .vo-h.c-head { font-size: cla
 .vo-plate { grid-column: 1 / -1; position: relative; width: 100vw; height: clamp(300px, 56vh, 560px); margin: -4vh calc(50% - 50vw) 0; padding: 0; border: 0; background: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 button.vo-plate { cursor: pointer; } button.vo-plate:focus-visible { outline: 2px solid var(--fg); outline-offset: -4px; }
 .vo-say { display: grid; gap: 22px; }
+.vo-more { position: relative; z-index: 1; margin: 18px 0 0; padding: 0; border: 0; background: none; color: var(--mute); font: 400 .9375rem/1.4 var(--sans); cursor: pointer; opacity: 0; transition: opacity .6s .5s, color var(--t1); } .vo-more::before { content: ''; position: absolute; inset: -12px; }
+.voices.live .vo-more { opacity: 1; } .vo-more:focus-visible { outline: 2px solid var(--fg); outline-offset: 6px; border-radius: 4px; } @media (hover: hover) { .vo-more:hover { color: var(--fg); } }
 .vo-qs { display: grid; } .vo-q { grid-area: 1 / 1; margin: 0; visibility: hidden; opacity: 0; transition: opacity .22s, visibility 0s .22s; } .vo-q.on { visibility: visible; opacity: 1; transition: opacity .3s .2s; }
 .vo-q blockquote { margin: 0; } .vo-q p { margin: 0; font: 400 clamp(1.25rem, 2vw, 1.8125rem)/1.42 var(--sans); letter-spacing: -.015em; color: var(--fg); text-wrap: pretty; } [lang=ar] .vo-q p { letter-spacing: 0; line-height: 1.62; }
 .vw { display: inline-block; opacity: 0; filter: blur(6px); transform: translateY(.35em); } .voices.live .vo-q.on .vw { opacity: 1; filter: none; transform: none; transition: opacity .5s, filter .5s, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: calc(.2s + var(--i) * 90ms); }
@@ -1572,3 +1574,5 @@ body:is(.playing, .smashing, .mazing) .hsnd { opacity: 0; visibility: hidden; po
   .contact .c-head { font-size: clamp(1.75rem, 9.1vw, 3.5rem); line-height: 1.08; margin-bottom: 44px; }
   body[data-v=blog] .c-top { visibility: hidden; }   /* that view does not scroll, and the guide's button stands there */
 }
+/* a lifted card stands in sand: its shadow would lie on top of the dune */
+@media (hover: hover) and (min-width: 760px) { .shelf[data-mode=ring] .ring-cam a:hover .rp { box-shadow: 0 0 0 1px var(--line); } }

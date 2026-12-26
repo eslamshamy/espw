@@ -5,9 +5,9 @@
 (() => {
 'use strict';
 const D = document, root = D.documentElement, KU = window.KU, AR = root.lang === 'ar' || !!D.querySelector('meta[name=page-lang]'), L = AR ? 1 : 0; if (!KU) return;
-const W = { h: ['View as', 'شاهد الموقع كـ'], all: ['All', 'الكل'], architecture: ['Architect', 'معماري'], design: ['Designer', 'مصمم'], research: ['Researcher', 'باحث'] };
-/* the line under the system: "View as all three", "View as Architect" (Arabic: seen through the eye of...) */
-const SAY = { h: ['View as', 'شاهد بعين'], all: ['all three', 'الثلاثة معًا'], architecture: ['Architect', 'المعماري'], design: ['Designer', 'المصمم'], research: ['Researcher', 'الباحث'] };
+const W = { h: ['Viewing', 'تتصفّح'], all: ['Multiverse', 'الكون المتعدد'], architecture: ['Architecture', 'العمارة'], design: ['Design', 'التصميم'], research: ['Research', 'البحث'] };
+/* the line under the system: "Viewing Multiverse", "Viewing Architecture" */
+const SAY = { h: ['Viewing', 'تتصفّح'], all: ['Multiverse', 'الكون المتعدد'], architecture: ['Architecture', 'العمارة'], design: ['Design', 'التصميم'], research: ['Research', 'البحث'] };
 const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2, UP = Math.PI / 2, WHO = KU.all.slice(1);
 const pref = D.getElementById('pref'), tx = D.querySelector('.hero-tx');
 const paint = () => D.querySelectorAll('[data-uv]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.uv === KU.get())));

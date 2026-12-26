@@ -31,7 +31,7 @@ const I18N = {
     marquee: ['Product design', 'UX research', 'Design systems', 'Prototyping in code', 'Human-AI co-design'],
     workK: 'Featured', workH: '<em>Work</em>', workHint: 'Scroll, drag or use ← →',
     cFor: 'Context', cYear: 'Year', cSheet: 'Country', curOpen: 'Open', curCopy: 'Copy', curDrag: 'Drag',
-    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vWind: 'Let the wind bring the next voice', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
+    xpH: 'Experience', resH: 'Research <em>&amp;</em> talks', vK: '(Testimonials)', vH: 'Kind <em>words</em>', vMore: 'Click to see more', vWind: 'Let the wind bring the next voice', vHint: 'Pick a note up and move it around', nVoices: 'Kind words',
     /* from the recommendations on linkedin.com/in/eslamshamy: shortened, every word theirs. [quote, name, title] */
     voices: [
       ['He showed an outstanding eye for design right from the start… He always delivered on time.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
@@ -104,7 +104,7 @@ const I18N = {
     marquee: ['تصميم المنتجات', 'أبحاث تجربة المستخدم', 'أنظمة التصميم', 'النماذج الأولية بالكود', 'التصميم التشاركي مع الذكاء الاصطناعي'],
     workK: 'مميّز', workH: '<em>أعمال</em>', workHint: 'مرّر أو اسحب أو استخدم ← →',
     cFor: 'السياق', cYear: 'السنة', cSheet: 'البلد', curOpen: 'افتح', curCopy: 'انسخ', curDrag: 'اسحب',
-    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vWind: 'دع الريح تأتي بالصوت التالي', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
+    xpH: 'الخبرة', resH: 'الأبحاث <em>و</em>المحاضرات', vK: '(شهادات)', vH: 'كلمات <em>طيبة</em>', vMore: 'انقر لرؤية المزيد', vWind: 'دع الريح تأتي بالصوت التالي', vHint: 'التقط ورقة وحرّكها', nVoices: 'كلمات طيبة',
     voices: [
       ['أظهر منذ البداية حسًا تصميميًا استثنائيًا… وكان يسلّم دائمًا في الموعد.', 'Stefan Hassels', 'Chief Product Officer, Compredict GmbH', 'https://compredict.ai'],
       ['أكثر ما أثار إعجابي هو سرعته في العمل من دون التضحية بجودة التصميم.', 'Ksenia Gecse', 'UI/UX Manager, Compredict GmbH', 'https://compredict.ai'],

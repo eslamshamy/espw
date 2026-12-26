@@ -8,7 +8,9 @@
 (() => {
 const D = document, R = D.documentElement, CALM = matchMedia('(prefers-reduced-motion: reduce)').matches, isVoid = (p) => /(^|\/)void(\.html)?$/.test(p), VOID = isVoid(location.pathname);
 const WORDS = ['#h-work', '.voices .vo-h', '.contact .c-head', '.arc-hd h1', 'h1'];   /* the texts written in particles, and any page's title */
-const IN = 1700, OUT = 1350, WRITE = 2300, SAND = [236, 240, 252], TAU = Math.PI * 2;
+const IN = 1700, OUT = 1350, WRITE = 2300, SAND = [242, 240, 235], TAU = Math.PI * 2;
+/* the sheet and the sand are the site's own: pale sand on the dark one, dark sand on the light one */
+let SHEET = '#101113'; const tones = () => { const l = R.dataset.theme === 'light'; SHEET = l ? '#f5f3ef' : '#101113'; (l ? [44, 43, 40] : [242, 240, 235]).forEach((v, i) => { SAND[i] = v; }); };
 let cv = null, g = null, raf = 0, busy = false, clock = 0, last = 0, act = null, bg = 0, show = 0, dots = [], ink = SAND, px = innerWidth / 2, py = innerHeight / 2;
 
 /* ---------- the vortex: where grain (s1 s2 s3 s4) stands at time t, in pixels from the middle. The same lines are in void.js, in the shader */
@@ -22,7 +24,7 @@ const make = () => { if (cv) return true; cv = D.createElement('canvas'); g = cv
 const Q = [0, 0];
 /* k: 0 every dot in the vortex, 1 every dot in its place. On the way it is flung round the middle, so the vortex unwinds into the text */
 function paint(k) { const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
-  g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, h); if (bg > 0) { g.globalAlpha = Math.min(1, bg); g.fillStyle = '#02040b'; g.fillRect(0, 0, w, h); }
+  g.setTransform(d, 0, 0, d, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, w, h); if (bg > 0) { g.globalAlpha = Math.min(1, bg); tones(); g.fillStyle = SHEET; g.fillRect(0, 0, w, h); }
   const cx = w / 2, cy = h / 2, r = rad(), z1 = innerWidth < 760 ? .77 : .96, n = COUNT(); g.fillStyle = `rgb(${ink.map(Math.round).join()})`; if (show <= 0) return;
   for (let i = 0; i < dots.length; i++) { const p = dots[i], s = p.s; vortex(s, clock, Q); const e = k <= 0 ? 0 : k >= 1 ? 1 : ez(cl(k * 1.4 - s[0] * .28 - s[3] * .12)), f = Math.sin(e * Math.PI), z = 1.15 + (z1 - 1.15) * e;   /* in the text each dot is as large as the text's own (letters.js) */
     let x = Q[0] * r, y = Q[1] * r, a = i < n ? .3 + .6 * s[2] : 0;
