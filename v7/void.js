@@ -14,7 +14,7 @@ const S = {
   exK: ['Keep scrolling', 'واصل التمرير'], exT: ['Back to the site', 'العودة إلى الموقع'], exGo: ['Go now', 'اذهب الآن'],
   philK: ['The principles I work by', 'المبادئ التي أعمل بها'], philH: ['My philosophy', 'فلسفتي'],
   contact: ['Get in touch', 'تواصل معي'], cv: ['CV', 'السيرة الذاتية'], all: ['All projects', 'كل المشاريع'],
-  tEnd: ["Let's talk", 'لنتحدث'], pj: ['Selected projects', 'مشاريع مختارة'], pjGo: ['See its projects', 'شاهد مشاريعه'], skip: ['Skip to the story', 'انتقل إلى القصة'], again: ['Begin again', 'ابدأ من جديد'], globeB: ['The globe', 'الكرة الأرضية'], pick: ['Pick a place', 'اختر مكانًا'] };
+  tEnd: ["Let's talk", 'لنتحدث'], pj: ['Selected projects', 'مشاريع مختارة'], pjGo: ['See its projects', 'شاهد مشاريعه'], skip: ['Skip to the story', 'انتقل إلى القصة'], fall: ['Fall through the sand', 'انزل مع الرمل'], again: ['Begin again', 'ابدأ من جديد'], globeB: ['The globe', 'الكرة الأرضية'], pick: ['Pick a place', 'اختر مكانًا'] };
 const s = k => S[k][L], pre = AR ? 'ar/' : '';
 /* the universes, named and coloured as on the classic site; each one also has its own opening line */
 const WHO = ['all', 'architecture', 'design', 'research'];
@@ -86,7 +86,7 @@ const about = `${pre}#about`, goL = (h, t, x = '') => `<a class="go" href="${h}"
 main.innerHTML = ROOMS.map((r, k) => { const H = r.h ? r.h[L] : '', head = `${r.k ? `<p class="k">${esc(r.k[L])}</p>` : ''}<h2 class="t" aria-label="${esc(H)}">${HW(H)}</h2>${r.d ? `<p class="d">${esc(r.d[L])}</p>` : ''}`;
   const more = { one: goL(about, s('read')), old: '', frame: '', work: goL(`${pre}work.html`, s('all')), born: '',
     globe: `<div class="pl" role="group" aria-label="${esc(s('pick'))}">${CH.map((c, i) => `<button type="button" data-p="${i}" aria-pressed="false">${esc(c.place[L])} <small>${c.yr}</small></button>`).join('')}<button type="button" class="back" data-p="-1" hidden>${esc(s('globeB'))}</button></div>`,
-    shipped: r.ls ? `<ul class="sh">${r.ls.map(q => `<li><a href="${pre}work/${q[0]}/"><b>${esc(q[1][L])}</b> <span>${esc(q[2][L])}</span></a></li>`).join('')}</ul>` : '', next: goL(`${pre}#contact`, s('contact')),
+    shipped: r.ls ? `<ul class="sh">${r.ls.map(q => `<li><a href="${pre}work/${q[0]}/"><b>${esc(q[1][L])}</b> <span>${esc(q[2][L])}</span></a></li>`).join('')}</ul>` : '', next: goL(`${pre}#contact`, s('contact')) + `<a class="go skl plain" href="basement/${AR ? '?l=ar' : ''}">${esc(s('fall'))}</a>`,
     end: `<p class="acts"><a class="btn" href="${pre}#contact">${esc(s('contact'))}</a><a class="btn o" href="assets/Eslam-ElShamy-CV.pdf">${esc(s('cv'))}</a><button type="button" class="btn o" id="again">${esc(s('again'))}</button></p>` };
   if (r.id === 'intro') return `<section class="room intro" data-k="0"><div class="lab c"><h1 class="sr">${esc(s('introH'))}</h1><p class="hint">${esc(s(touch ? 'hintT' : 'hint'))}</p><i class="arrow" aria-hidden="true"></i></div></section>`;
   if (r.id === 'phil') return `<section class="room" data-k="${k}"><div class="lab e"><p class="k">${esc(s('philK'))}</p><h2 class="t" aria-label="${esc(H)}">${HW(H)}</h2>
@@ -95,7 +95,7 @@ main.innerHTML = ROOMS.map((r, k) => { const H = r.h ? r.h[L] : '', head = `${r.
 main.insertAdjacentHTML('beforeend', `<section class="exit" id="exitSec"><div class="ex-in" id="exIn"><p class="k">${esc(s('exK'))}</p><p class="ex-t">${esc(s('exT'))}</p><i class="ex-bar"><b id="exBar"></b></i>
   <a class="ex-go" href="${AR ? 'ar/' : 'index.html'}">${esc(s('exGo'))}</a></div></section>`);
 main.insertAdjacentHTML('beforebegin', `<div class="uni planets" id="planets" role="group" aria-label="${esc(s('uniL'))}">${WHO.slice(1).map(w => `<button type="button" data-u="${w}"><span class="pn">${esc(UNI[w][L])}</span><span class="pq" aria-hidden="true">${esc(UQ[w][L])}</span></button>`).join('')}</div>`);
-main.insertAdjacentHTML('beforebegin', `<nav class="pjs" id="pjs" aria-label="${esc(s('pj'))}">${[0, 1, 2, 3].map(() => '<a class="pj"><img alt="" decoding="async" draggable="false"><span><b></b><small></small></span></a>').join('')}</nav><button type="button" class="pgo" id="pgo">${esc(s('pjGo'))}</button><div class="pins" id="pins" aria-hidden="true"></div>`);
+main.insertAdjacentHTML('beforebegin', `<nav class="pjs" id="pjs" aria-label="${esc(s('pj'))}">${[0, 1, 2, 3].map(() => '<a class="pj"><img alt="" decoding="async" draggable="false"><span><b></b><small></small></span></a>').join('')}</nav><button type="button" class="pgo" id="pgo">${esc(s('pjGo'))}</button><a class="skl" id="skA" href="basement/${AR ? '?l=ar' : ''}"><span>${esc(s('fall'))}</span></a><i class="fallv" aria-hidden="true"></i><div class="pins" id="pins" aria-hidden="true"></div>`);
 const secs = [...main.querySelectorAll('.room')], labs = secs.map(x => x.querySelector('.lab'));
 /* the chapter navigator: one mark per room down the side; click one to walk straight there */
 const rnav = document.createElement('nav'); rnav.className = 'rnav'; rnav.setAttribute('aria-label', s('rooms'));
@@ -135,7 +135,7 @@ vec4 stir(vec3 p, float r) { vec4 o = vec4(0.0); vec4 c = uVP * vec4(p, 1.0); if
 `;
 const VS = LIB + `
 layout(location=0) in vec3 aA; layout(location=1) in vec4 aAn; layout(location=2) in vec3 aB; layout(location=3) in vec4 aBn; layout(location=4) in vec3 aC; layout(location=5) in vec4 aCn; layout(location=6) in vec4 aR; 
-uniform float uVx, uVt, uVs, uVf; uniform vec3 uVc; uniform float uMir, uZA, uZB, uF, uWipe, uWO, uHold, uBlow, uHA, uHB, uPeek, uPH, uCxA, uCxB, uAcc; uniform vec4 uSA, uSB, uSC; uniform vec3 uInk, uPA[4], uPB[4], uPK[4], uLight;
+uniform float uVx, uVt, uVs, uVf; uniform vec3 uVc; uniform float uMir, uZA, uZB, uF, uWipe, uWO, uHold, uBlow, uHA, uHB, uPeek, uPH, uCxA, uCxB, uAcc, uSkT, uDive; uniform vec2 uSk; uniform vec4 uSA, uSB, uSC; uniform vec3 uInk, uPA[4], uPB[4], uPK[4], uLight;
 out vec4 vCol; out float vBig;
 float ease(float t) { return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
 /* the vortex the sand comes out of and goes back into: the same formula as in sandveil.js, so the dots that cross from page to page stand among these */
@@ -145,28 +145,34 @@ void spin(inout vec3 p, inout vec3 n, vec4 s) { if (s.w < .5) return; vec3 c = v
   q = vec3(q.x * a + q.z * b, q.y, q.z * a - q.x * b); q = vec3(q.x, q.y * d - q.z * e, q.y * e + q.z * d); p = c + q * vec3(uMir, 1.0, 1.0); n = vec3(n.x * a + n.z * b, n.y, n.z * a - n.x * b); n = vec3(n.x, n.y * d - n.z * e, n.y * e + n.z * d) * vec3(uMir, 1.0, 1.0); }
 /* running sand: from the middle of the rings down to where it lands, over and over */
 vec3 pour(vec3 p, float cx, float t, out float k) { float f = fract(t * .16 + aR.x + aR.y * .37); k = smoothstep(0.0, .04, f) * smoothstep(1.0, .9, f); float y = 5.9 * (1.0 - f * f); vec2 c = vec2(cx, 0.0); return vec3(mix(c, p.xz, pow(f, .85) * (.92 + .08 * aR.z)), y).xzy; }
+/* the hole in the floor: sand circles it, faster the closer it gets, tips over the edge and falls. From above only the edge shows; on the way down, all of it */
+vec3 sink(out float k) { float f = fract(uSkT * (.06 + .03 * aR.y) + aR.x), g = min(f / .7, 1.0), h = max(f - .7, 0.0) / .3, r = mix(2.9, .95, pow(g, 1.5)) - .3 * h + (aR.w - .5) * .22, a = (floor(aR.z * 5.0) + pow(fract(aR.z * 5.0), 1.7)) * 1.2566 + 4.6 * g * g + 5.0 * h, y = .42 * exp(-(r - 2.2) * (r - 2.2) * 3.5) - .5 * smoothstep(1.7, .9, r) - 15.0 * h * h + .05 * aR.y;
+  k = smoothstep(0.0, .1, f) * smoothstep(1.0, .85, f) * mix(smoothstep(-1.3, -.4, y), 1.0, uDive); return vec3(uSk.x + cos(a) * r, y, uSk.y + sin(a) * r); }
+/* the figures are never still: a slow wave runs down their strands */
+vec3 sway(vec3 p, float t) { float h = p.y * 1.5 - t * 1.1; return vec3(sin(h + p.z * 1.3), .3 * sin(h * .8 + p.x * 2.0), cos(h * .85 + p.x * 1.6)) * .085; }
 void main() {
-  vec3 A = aA, B = aB, C = aC; float ea = aAn.w, eb = aBn.w, ka = 1.0, kb = 1.0;
-  if (ea < 0.0) { A = pour(A, uCxA, uT, ka); ea = .34; } if (eb < 0.0) { B = pour(B, uCxB, uT, kb); eb = .34; }
+  vec3 A = aA, B = aB, C = aC; float ea = aAn.w, eb = aBn.w, ka = 1.0, kb = 1.0; bool ska = ea < -.7 && ea > -.9, skb = eb < -.7 && eb > -.9;
+  if (ska) { A = sink(ka); ea = .6; } if (skb) { B = sink(kb); eb = .6; }
+  if (ea < -.7) { A = pour(A, uCxA, uT, ka); ea = .34; } else if (ea < 0.0) { A += sway(A, uT); ea = -ea; } if (eb < -.7) { B = pour(B, uCxB, uT, kb); eb = .34; } else if (eb < 0.0) { B += sway(B, uT); eb = -eb; }
   vec3 na = aAn.xyz, nb = aBn.xyz, nc = aCn.xyz; spin(A, na, uSA); spin(B, nb, uSB); spin(C, nc, uSC);
   A.x *= uMir; B.x *= uMir; C.x *= uMir; A.z += uZA; B.z += uZB; C.z += uZA; na.x *= uMir; nb.x *= uMir; nc.x *= uMir;
   /* changing universe, or picking a place on the globe: the sand is swept up and laid down again as the next thing, outwards from where you clicked */
   float sw = 1.0;
   if (uWipe < 8.0) { vec4 q = uVP * vec4(C, 1.0); sw = ease(clamp((uWipe - abs(q.x / max(q.w, .1) - uWO) - aR.x * .25) / .7, 0.0, 1.0));
-    { float h = sin(sw * 3.14159); na = mix(nc, na, sw); A = mix(C, A, sw) + (swirl(mix(C, A, sw) + aR.y, uT) * vec3(1.6, 1.0, 1.6) + vec3(0.0, -.9 * aR.z, .8 * aR.y)) * h; ea = mix(aCn.w, ea, sw); } }
+    { float h = sin(sw * 3.14159); na = mix(nc, na, sw); A = mix(C, A, sw) + (swirl(mix(C, A, sw) + aR.y, uT) * vec3(1.6, 1.0, 1.6) + vec3(0.0, -.9 * aR.z, .8 * aR.y)) * h; ea = mix(abs(aCn.w), ea, sw); } }
   /* from one room to the next: a building crumbles from the top, its sand runs low along the ground, and the next one is built from the ground up */
-  float lead = aR.x * .3 + (1.0 - clamp(A.y / 12.0, 0.0, 1.0)) * .1 + clamp(B.y / 12.0, 0.0, 1.0) * .1, m = clamp(uF * 1.5 - lead, 0.0, 1.0), e = ease(m), fly = 4.0 * e * (1.0 - e);
+  float lead = aR.x * .3 + (1.0 - clamp(A.y / 12.0, 0.0, 1.0)) * .1 + clamp(B.y / 12.0, 0.0, 1.0) * .1, m = clamp(uF * 1.5 - lead, 0.0, 1.0), e = ease(m), skf = (ska ? 1.0 - e : 0.0) + (skb ? e : 0.0), fly = 4.0 * e * (1.0 - e);
   vec3 p; float form = 1.0;
   if (uCalm > .5) { float q = step(.5, uF); p = mix(A, B, q); form = abs(uF * 2.0 - 1.0); e = q; }
   else { float low = pow(aR.y, 2.0) * 4.6 + .05, xz = e, y1 = mix(A.y, low, ease(clamp(m * 2.0, 0.0, 1.0))), y2 = mix(low, B.y, ease(clamp(m * 2.0 - 1.0, 0.0, 1.0)));
-    p = vec3(mix(A.x, B.x, xz), m < .5 ? y1 : y2, mix(A.z, B.z, xz)); vec3 s = swirl(vec3(p.x * .5, p.y * .8, p.z * .28) + aR.w * .9, uT); p += s * vec3(4.6, .8 + low * .5, 3.0) * fly; p.x += (aR.z - .5) * 11.0 * fly * fly; p.y = max(p.y, .02 + aR.y * .05); }
+    p = vec3(mix(A.x, B.x, xz), m < .5 ? y1 : y2, mix(A.z, B.z, xz)); vec3 s = swirl(vec3(p.x * .5, p.y * .8, p.z * .28) + aR.w * .9, uT); p += s * vec3(4.6, .8 + low * .5, 3.0) * fly; p.x += (aR.z - .5) * 11.0 * fly * fly; p.y = max(p.y, skf > .97 ? -40.0 : .02 + aR.y * .05); }
   vec3 nn = normalize(mix(na, nb, e) + 1e-5); float flat_ = step(.2, length(mix(na, nb, e))), edge = mix(ea, eb, e) , built = max(1.0 - fly * 3.0, 0.0), vq = 1.0 - ease(clamp((1.0 - uVx) * 1.8 - aR.x * .4 - aR.y * .4, 0.0, 1.0)); built *= 1.0 - smoothstep(0.0, .3, vq);
   if (uCalm < .5) { /* at rest the sand still breathes, and a few grains keep slipping off and falling */
     p += swirl(p * 1.6 + aR.w * 3.0, uT * .9) * .014; float slip = step(.955, aR.w) * built, ph = fract(uT * (.05 + aR.y * .05) + aR.z); vec3 fall = swirl(p + aR.x, uT * .8) * vec3(1.7, .2, 1.1) * ph; fall.x += ph * .8; p += fall * slip; p.y = mix(p.y, p.y * (1.0 - ph * ph) + .03, slip); edge = mix(edge, .5 * (1.0 - ph), slip); flat_ *= 1.0 - slip; }
   vec4 st = stir(p, aR.y); p += st.xyz * (1.0 - uCalm);
   /* holding: a wind takes it apart; letting go lets it settle again. blow: the same wind carries everything off when a page opens */
   float hw = uHold * (.25 + aR.y) ; if (hw > 0.0) p += (swirl(p * .55 + aR.w, uT * 1.6) * vec3(3.4, 2.2, 2.6) + vec3(1.4 * uMir, .5, .9)) * hw;
-  float bl = clamp(uBlow * 1.5 - aR.x * .5, 0.0, 1.0); bl *= bl; p += (vec3(15.0 * uMir, 2.0, 5.0) * (.4 + aR.y) + swirl(p * .4, uT * 2.0) * 6.0) * bl; p.y = max(p.y, .02);
+  float bl = clamp(uBlow * 1.5 - aR.x * .5, 0.0, 1.0); bl *= bl; p += (vec3(15.0 * uMir, 2.0, 5.0) * (.4 + aR.y) + swirl(p * .4, uT * 2.0) * 6.0) * bl; p.y = max(p.y, skf > .97 ? -40.0 : .02);
   /* the way in and the way out: every grain unwinds from the vortex to its place, or is wound back into it */
   if (vq > 0.0) { vec3 d = p - uVc; float x = dot(d, uRt), y = dot(d, uUp), h = sin(vq * 3.14159), an = -h * (.7 + aR.z * 1.5); vec3 rest = d - uRt * x - uUp * y; vec2 o = mix(vec2(x, y), vortex(aR, uVt) * uVs, vq); o = vec2(o.x * cos(an) - o.y * sin(an), o.x * sin(an) + o.y * cos(an)) * (1.0 + .16 * h); p = uVc + uRt * o.x + uUp * o.y + rest * (1.0 - vq) + swirl(p * .5 + aR.w, uT) * 1.3 * h; }
   vec3 to = uEye - p; float dist = length(to); vec4 c = uVP * vec4(p, 1.0); float depth = max(c.w, .05);
@@ -174,6 +180,7 @@ void main() {
   float nv = dot(nn, to / max(dist, .01)), face = mix(1.0, smoothstep(-.06, .1, nv), flat_ * built), L = .22 + .78 * max(dot(nn, uLight), 0.0), rim = pow(1.0 - clamp(nv, 0.0, 1.0), 3.0) * flat_;
   float lum = mix(mix(.2, .36 * L, flat_) + rim * .5, 1.0, clamp(edge, 0.0, 1.0)); lum = mix(.36 + .8 * aR.z, lum, built); lum *= .38 + .5 * aR.z + 3.4 * step(.965, fract(aR.z * 37.0 + aR.x * 11.0));   /* most grains are dull, a few catch the light */
   float tw = .8 + .2 * sin(uT * (.8 + aR.z * 2.0) + aR.w * 60.0), sp = pow(.5 + .5 * sin(uT * (.5 + aR.y) + aR.x * 400.0), 36.0); lum = lum * tw + sp * 1.3 * (.25 + edge) * built + st.w * (.12 + min(length(uM[0].zw) * 9.0, .4));
+  lum *= 1.0 + 6.0 * uDive * skf;
   float foot = 1.0 + .5 * exp(-max(p.y, 0.0) * 1.4) * built;
   vec2 ls = lens(.021 * (.7 + .7 * aR.z), depth); float hs = mix(1.0, .5 + 1.5 * fract(aR.w * 5.17), max(mix(uHA, uHB, sw), uPeek * uPH * .6));
   float nf = smoothstep(1.0, mix(13.0, 4.0, built), depth) * step(0.0, c.w), fog = 1.0 - smoothstep(46.0, 104.0, depth), a = lum * face * ls.y * nf * fog * foot * form * mix(ka, kb, e) * (1.0 - bl) * uGain * .27 * mix(1.0, .16 * uVf, smoothstep(.3, 1.0, vq));
@@ -185,7 +192,7 @@ void main() {
   vCol = vec4(col, a); vBig = smoothstep(3.0, 9.0, ps / uDpr); gl_Position = a < .002 ? vec4(2.0, 2.0, 2.0, 1.0) : c; gl_PointSize = ps; }`;
 /* the ground: dunes that go on for ever (the same grains wrap round the camera), lit by whatever stands on them, with gusts running over */
 const VG = LIB + `
-layout(location=0) in vec4 aR; uniform vec4 uPA_, uPB_, uPl[3], uPc[3]; uniform float uFade; uniform vec3 uInk; out vec4 vCol; out float vBig;
+layout(location=0) in vec4 aR; uniform vec4 uPA_, uPB_, uPl[3], uPc[3]; uniform float uFade; uniform vec3 uInk, uHole; out vec4 vCol; out float vBig;
 float dune(vec2 q) { return sin(q.x * .16 + sin(q.y * .11) * 1.3) * .34 + sin(q.y * .21 - q.x * .07) * .3 + sin(q.x * .9 + sin(q.y * .5) * 1.6 + q.y * 1.7) * .035; }
 void main() { bool near = aR.w < .42; float LZ = near ? 30.0 : 118.0, WX = near ? 44.0 : 190.0; vec3 p; float back = uEye.z + 1.5;
   p.x = (aR.x - .5) * WX; p.x += uEye.x - mod(uEye.x, .0001); p.z = back - mod(back - aR.y * LZ, LZ); float cell = floor((back - aR.y * LZ) / LZ); p.x += (fract(sin(cell * 12.9898 + aR.z * 78.233) * 43758.5453) - .5) * 6.0;
@@ -199,6 +206,7 @@ void main() { bool near = aR.w < .42; float LZ = near ? 30.0 : 118.0, WX = near 
   vec3 tn = vec3(0.0); float tg = 0.0; for (int i = 0; i < 3; i++) { vec2 d = q - uPl[i].xz; float g = exp(-dot(d, d) / 34.0) * uPc[i].w; tn += uPc[i].rgb * g; tg += g; }
   vec3 gc = mix(uInk, tn / max(tg, 1e-4), tg / (tg + lum * .5 + 1e-4)); lum += tg * (.2 + .8 * aR.z);   /* the planets colour the dunes under them */
   vec2 ls = lens(.026 * (.6 + .9 * aR.z), depth); float nf = smoothstep(.6, 2.6, depth) * step(0.0, c.w), fog = 1.0 - smoothstep(30.0, 100.0, depth), late = fract(aR.x * 91.7 + aR.z * 37.3) * .82, on = smoothstep(late, late + .18, uFade), a = lum * ls.y * nf * fog * on * uGain;   /* the ground comes and goes grain by grain: dimmed all at once, its faint colours would end in hard edges */
+  a *= 1.0 - uHole.z * (1.0 - smoothstep(.95, 1.7, length(q - uHole.xy)));   /* no floor over the hole */
   float lz = laser(c); a = a * (1.0 + lz * 2.4) + lz * .34 * ls.y * nf * fog * on;
   vCol = vec4(mix(gc, uLc, min(1.0, lz * 1.1)), a); vBig = smoothstep(3.0, 9.0, ls.x / uDpr); gl_Position = a < .002 ? vec4(2.0, 2.0, 2.0, 1.0) : c; gl_PointSize = ls.x; }`;
 /* the air: a few slow motes, out of focus close to the lens */
@@ -335,6 +343,7 @@ async function mask(str, y0, wid) { const font = '190px "Milan Display"'; try { 
 /* ---------------- make the rooms: the page opens once the first few are there, the rest arrive while you read */
 const bootN = document.getElementById('bootN'), bootBar = document.getElementById('bootBar'), OXS = ROOMS.map(r => r.ox * (tall ? .3 : 1));
 const GEO_URL = new URL('void-geo.js' + (new URL(document.currentScript.src).search || ''), document.currentScript.src);
+const HOLE = tall ? [3.1, 2] : [6.4, 5];
 let ready = false, have = 0; const warm = [];
 async function build() {
   const U0 = WHO.indexOf(uni), title = async j => ({ k: 100 + j, words: await mask(TI[WHO[j]][L], tall ? 3.4 : 3.1, 25 * TW * (tall ? .87 : 1)) }), jobs = [await title(U0)];
@@ -345,7 +354,7 @@ async function build() {
       if (k >= 100) { TB[k - 100] = r; if (k - 100 === U0) RB[0] = r; } else RB[k] = r; r.globe = k === GLOBE; while (RB[have + 1]) have++; warm.push(r);
       if (got <= need) { const p = Math.round(got / need * 100); bootN.textContent = String(p).padStart(3, '0'); bootBar.style.transform = `scaleX(${p / 100})`; } if (got === need) ok();
       if (got === jobs.length) w.postMessage({ M, jobs: GEOS.map((g, i) => ({ k: 200 + i, geo: g, ox: OXS[GLOBE] })) }); };   /* the landmarks last, while you walk */
-    w.postMessage({ M, jobs }); });
+    w.postMessage({ M, jobs, hole: HOLE }); });
   ready = true; t0 = performance.now(); document.body.classList.add('ready'); }
 
 /* ---------------- the globe turns by itself; a picked place turns to you, then its landmark is built from the globe's own sand */
@@ -420,6 +429,8 @@ addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; P.
 const laser = document.getElementById('laser'), laserB = laser.querySelector('b');
 document.addEventListener('pointerleave', () => { P.ton = 0; });
 function roomF() { const s0 = secs[0], h = s0.offsetHeight; return Math.max(0, Math.min(N - 1, (scrollY + innerHeight / 2 - s0.offsetTop - h / 2) / h)); }
+/* the way down: the hole in the scene before last, the link that lies over it, and the fall (g: when it began) */
+const SK = { d: 0, g: 0, t: 0, h: 0, v: 0 }, NEXT = at('next'), skA = document.getElementById('skA');
 const sm = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
 function along(f, fn) { const a = Math.floor(f), b = Math.min(N - 1, a + 1); return lerp(fn(a), fn(b), sm(f - a)); }
 function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), nf = 1 / (n - f); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) * nf, -1, 0, 0, 2 * f * n * nf, 0]; }
@@ -455,6 +466,11 @@ addEventListener('resize', size); size();
 let cutGo = null, walkedOut = false, vxOut = 0, rel = 0, seenF = 0; addEventListener('k-fly', () => { cutGo = { t: performance.now(), v: vxOut }; document.body.classList.add('cutting'); tone(); });
 addEventListener('pageshow', e => { cutGo = null; armed = false; document.body.classList.remove('cutting'); if (e.persisted && walkedOut) scrollTo(0, roomTop(N - 1)); walkedOut = false; });   /* back after scrolling out: to the last scene, not onto the way out again */
 const HOMEP = AR ? 'ar/' : 'index.html';
+/* falling: the eye goes to the edge, looks down and drops with the sand; the basement catches it (room.js) */
+{ const v = n => () => { SK.v = n; }; skA.addEventListener('pointerenter', v(1)); skA.addEventListener('focus', v(1)); skA.addEventListener('pointerleave', v(0)); skA.addEventListener('blur', v(0)); }
+document.querySelectorAll('.skl').forEach(a => a.addEventListener('click', e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; try { sessionStorage.setItem('k-down', 'fall'); } catch (er) { /* it simply opens */ }
+  e.preventDefault(); if (calm || !ready || document.body.classList.contains('nogl')) { location.href = a.href; return; } if (SK.g || cutGo) return; SK.g = performance.now(); document.body.classList.add('cutting', 'falling'); tone(); setTimeout(() => { location.href = a.href; }, 2250); }));
+addEventListener('pageshow', () => { SK.g = 0; document.body.classList.remove('falling'); });
 
 /* ---------------- scrolling past "Let's talk": the dunes rise with the scroll, and once they cover everything the classic site opens under them */
 const nmS = document.getElementById('nmS'), exSec = document.getElementById('exitSec'), exIn = document.getElementById('exIn'), exBar = document.getElementById('exBar');
@@ -499,7 +515,7 @@ function damp(x, to, time, dt) { const w = 2 / time, k = w * dt, ex = 1 / (1 + k
 function pace(ms) { if (!ready || document.hidden || ms > 250 || performance.now() - t0 < 1200) return; Q.t += ms; if (++Q.c < 40) return; const avg = Q.t / Q.c; Q.t = Q.c = 0; if (avg < 21) return;
   if (Q.res > .72 && Q.n < .8) { Q.res = .7; size(); } else if (Q.n > .3) Q.n = Math.max(.28, Q.n * (avg > 34 ? .6 : .78)); }
 function shared(u, VP, eye, vm, t, asp) { gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniform3f(u.uEye, ...eye); gl.uniform3f(u.uRt, vm[0], vm[4], vm[8]); gl.uniform3f(u.uUp, vm[1], vm[5], vm[9]); gl.uniform1f(u.uT, t); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uH, cv.height * VP[5] * .5 / 1);
-  gl.uniform1f(u.uFocus, tall ? 25 : 21); gl.uniform1f(u.uAp, tall ? 1.5 : 2.2); gl.uniform1f(u.uAspect, asp); gl.uniform1f(u.uGain, 1 / Math.pow(Q.n, .55)); gl.uniform1f(u.uCalm, calm ? 1 : 0); gl.uniform1f(u.uLx, touch ? Math.sin(t * .4) * .92 : P.x); gl.uniform1f(u.uLon, touch ? (calm ? 0 : .7) : P.on); gl.uniform3f(u.uLc, ...ink(CUR)); gl.uniform4fv(u.uM, um); gl.uniform4fv(u.uPulse, pu); }
+  gl.uniform1f(u.uFocus, lerp(tall ? 25 : 21, 7, SK.d)); gl.uniform1f(u.uAp, (tall ? 1.5 : 2.2) * (1 - .6 * SK.d)); gl.uniform1f(u.uAspect, asp); gl.uniform1f(u.uGain, 1 / Math.pow(Q.n, .55)); gl.uniform1f(u.uCalm, calm ? 1 : 0); gl.uniform1f(u.uLx, touch ? Math.sin(t * .4) * .92 : P.x); gl.uniform1f(u.uLon, touch ? (calm ? 0 : .7) : P.on); gl.uniform3f(u.uLc, ...ink(CUR)); gl.uniform4fv(u.uM, um); gl.uniform4fv(u.uPulse, pu); }
 function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = clamp(ms / 1000, .001, .05); last = now; frame++; pace(ms);
   const tf = Math.min(roomF(), ready ? have : 0); if (calm) cam.f = tf; else cam.f = damp(cam.f, tf, .62, dt); vel = lerp(vel, Math.abs(camV), .1);
   P.on = lerp(P.on, P.ton, 1 - Math.pow(.001, dt));
@@ -510,6 +526,9 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
   pu.fill(0); PUL.forEach((q, i) => { const age = (now - q.t) / 1000; if (age < 2.3) pu.set([q.x, q.y, age, 1], i * 4); });
   const T = now / 1000, t = calm ? 0 : T, z = -cam.f * SP + (tall ? 25 : 21) - sm(exS) * 12, R_ = (n, i) => along(cam.f, r => ROOMS[r][n][i]), cx = R_('e', 0) * MIR * (tall ? .4 : 1), lx = (R_('l', 0) + (tall ? 0 : 0)) * MIR * (tall ? .4 : 1);
   const eye = [cx + TR[1][0] * P.on * .7 + Math.sin(t * .13) * .35, R_('e', 1) + TR[1][1] * P.on * .3 + Math.sin(t * .17 + 1) * .1, z], at = [lx + TR[1][0] * P.on * 1.2, tall ? R_('l', 1) * .62 : R_('l', 1), z - 20];
+  SK.h = lerp(SK.h, SK.v, 1 - Math.pow(.01, dt)); SK.t += calm ? 0 : dt * (1 + SK.h * 1.6 + (SK.g ? 2 : 0)); const skX = (OXS[NEXT] + HOLE[0]) * MIR, skZ = HOLE[1] - NEXT * SP;
+  SK.d = SK.g ? sm(clamp((now - SK.g) / 900, 0, 1)) : 0;
+  if (SK.g) { const p = Math.min(1, (now - SK.g) / 2300), a = sm(clamp(p / .5, 0, 1)), d = clamp((p - .4) / .6, 0, 1), y = 7.2 - 17 * d * d * d; [skX, y, skZ + .7].forEach((v, i) => { eye[i] = lerp(eye[i], v, a); }); [skX, Math.min(-1, y - 9), skZ].forEach((v, i) => { at[i] = lerp(at[i], v, a); }); }
   const asp = W / H, fov = (small && asp < 1 ? 74 : 56) * Math.PI / 180, vm = look(eye, at), VP = mul(persp(fov, asp, .1, 160), vm);
   if (!ready || !RB[0]) return;
   /* the vortex opens once the first pictures have really been drawn, so nothing of the way in is lost to loading */
@@ -547,11 +566,11 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
   { const g = document.getElementById('planets'); g.style.setProperty('--big', big.toFixed(3)); g.style.opacity = (Math.max(0, 1 - ux * 3) * sm(clamp(pf * 2 - 1, 0, 1))).toFixed(3); g.classList.toggle('off', ux > .3); }
   gl.bindFramebuffer(gl.FRAMEBUFFER, RT[0].f); gl.viewport(0, 0, cv.width, cv.height); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   const I = ink(inkN), pa = [OXS[k] * MIR, -k * SP, (1 - sm(F)) * (k === 0 ? sm(clamp(ip * 1.6 - .5, 0, 1)) * .75 : 1)], pb = [OXS[k + 1] * MIR, -(k + 1) * SP, sm(F) * (k + 1 === N - 1 ? .5 : 1)], g0 = calm ? 1 : sm(clamp(ip * 2.4 - .3, 0, 1)), fwd = [-vm[2], -vm[6], -vm[10]];
-  if (live > .002) { gl.useProgram(pG.p); shared(pG.u, VP, eye, vm, t, asp); gl.uniform4f(pG.u.uPA_, ...pa, 0); gl.uniform4f(pG.u.uPB_, ...pb, 0); gl.uniform1f(pG.u.uFade, live * g0); gl.uniform4fv(pG.u.uPl, plV); gl.uniform4fv(pG.u.uPc, plG); gl.uniform3f(pG.u.uInk, ...I); gl.bindVertexArray(vaoG); gl.drawArrays(gl.POINTS, 0, MG * Q.n | 0);
+  if (live > .002) { gl.useProgram(pG.p); shared(pG.u, VP, eye, vm, t, asp); gl.uniform4f(pG.u.uPA_, ...pa, 0); gl.uniform4f(pG.u.uPB_, ...pb, 0); gl.uniform1f(pG.u.uFade, live * g0); gl.uniform3f(pG.u.uHole, skX, skZ, clamp(1.35 - Math.abs(cam.f - NEXT) * 2.4, 0, 1)); gl.uniform4fv(pG.u.uPl, plV); gl.uniform4fv(pG.u.uPc, plG); gl.uniform3f(pG.u.uInk, ...I); gl.bindVertexArray(vaoG); gl.drawArrays(gl.POINTS, 0, MG * Q.n | 0);
     gl.useProgram(pD.p); shared(pD.u, VP, eye, vm, t, asp); gl.uniform1f(pD.u.uFade, live * g0); gl.uniform3f(pD.u.uInk, ...I); gl.bindVertexArray(vaoD); gl.drawArrays(gl.POINTS, 0, MD);
-    const v = pP.u; gl.useProgram(pP.p); shared(v, VP, eye, vm, t, asp); gl.uniform4fv(v.uPl, plV); gl.uniform4fv(v.uPc, plC); gl.uniform3fv(v.uPs, plS); gl.uniform1f(v.uForm, pf); gl.uniform1f(v.uFade, live); gl.uniform1f(v.uHold, calm ? 0 : hold); gl.uniform1f(v.uBlow, blow); gl.uniform1f(v.uPx, small ? .3 : .15); gl.uniform3f(v.uInk, ...I); gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, PC); }
+    const v = pP.u; gl.useProgram(pP.p); shared(v, VP, eye, vm, t, asp); gl.uniform4fv(v.uPl, plV); gl.uniform4fv(v.uPc, plC); gl.uniform3fv(v.uPs, plS); gl.uniform1f(v.uForm, pf); gl.uniform1f(v.uFade, live * (1 - SK.d)); gl.uniform1f(v.uHold, calm ? 0 : hold); gl.uniform1f(v.uBlow, blow); gl.uniform1f(v.uPx, small ? .3 : .15); gl.uniform3f(v.uInk, ...I); gl.bindVertexArray(vaoP); gl.drawArrays(gl.POINTS, 0, PC); }
   const u = pS.u; gl.useProgram(pS.p); shared(u, VP, eye, vm, t, asp); gl.uniform1f(u.uMir, MIR); gl.uniform1f(u.uZA, -k * SP); gl.uniform1f(u.uZB, -(k + 1) * SP); gl.uniform1f(u.uF, F); gl.uniform1f(u.uVx, vx); gl.uniform1f(u.uVt, vT); gl.uniform1f(u.uVf, vf); { const DV = tall ? 25 : 21; gl.uniform3f(u.uVc, ...[0, 1, 2].map(a => eye[a] + fwd[a] * DV)); gl.uniform1f(u.uVs, 2 * tn * DV / H * (KF ? KF.rad() : Math.min(W, H) * .19)); } gl.uniform1f(u.uHold, calm ? 0 : hold); gl.uniform1f(u.uBlow, blow);
-  gl.uniform4f(u.uSA, ...spinOf(A)); gl.uniform4f(u.uSB, ...spinOf(B)); gl.uniform4f(u.uSC, ...spinOf(C)); gl.uniform1f(u.uCxA, OXS[k]); gl.uniform1f(u.uCxB, OXS[k + 1]); gl.uniform1f(u.uAcc, uni === 'all' ? 0 : .3); gl.uniform3f(u.uInk, ...I);
+  gl.uniform4f(u.uSA, ...spinOf(A)); gl.uniform4f(u.uSB, ...spinOf(B)); gl.uniform4f(u.uSC, ...spinOf(C)); gl.uniform1f(u.uCxA, OXS[k]); gl.uniform1f(u.uCxB, OXS[k + 1]); gl.uniform1f(u.uSkT, SK.t); gl.uniform2f(u.uSk, OXS[NEXT] + HOLE[0], HOLE[1]); gl.uniform1f(u.uDive, SK.d); gl.uniform1f(u.uAcc, uni === 'all' ? 0 : .3); gl.uniform3f(u.uInk, ...I);
   { const l = [-.5 + Math.sin(t * .11) * .3, .55, .62], q = Math.hypot(...l); gl.uniform3f(u.uLight, l[0] / q * MIR, l[1] / q, l[2] / q); }
   gl.uniform1f(u.uWipe, wipe); gl.uniform1f(u.uWO, US.o || 0); gl.uniform1f(u.uHA, PAL[US.a].h); gl.uniform1f(u.uHB, PAL[US.b].h); gl.uniform3fv(u.uPA, palOf(US.a)); gl.uniform3fv(u.uPB, palOf(US.b));
   if (PK.w) PK.k = PK.w; PK.m += ((PK.w && PK.w !== uni ? 1 : 0) - PK.m) * (calm ? 1 : .08); const pk = PK.k || uni; gl.uniform1f(u.uPeek, calm ? 0 : PK.m); gl.uniform1f(u.uPH, PAL[pk].h); gl.uniform3fv(u.uPK, palOf(pk));
@@ -578,6 +597,7 @@ function draw(now) { requestAnimationFrame(draw); const ms = now - last, dt = cl
       if (q.i >= 0) { const a = Math.cos(GL.a), b2 = Math.sin(GL.a), c = Math.cos(TILT), d = Math.sin(TILT), x1 = X * a + Z * b2, z1 = Z * a - X * b2, y2 = Y * c - z1 * d, z2 = Y * d + z1 * c; X = x1 * MIR; Y = y2 + 6.1; Z = z2; front = clamp((z2 - .6) / 1.4, 0, 1); }
       X = (X + OXS[q.k]) * MIR; Z -= q.k * SP; const w = VP[3] * X + VP[7] * Y + VP[11] * Z + VP[15]; if (w > 2) { x = ((VP[0] * X + VP[4] * Y + VP[8] * Z + VP[12]) / w * .5 + .5) * W; y = (.5 - (VP[1] * X + VP[5] * Y + VP[9] * Z + VP[13]) / w * .5) * H; o = front * sm(clamp((.34 - near) / .14, 0, 1)) * fade * (q.i < 0 || (gNow && gNow.globe) ? 1 : 0); } }
     if (o > 0 || q.o > 0) { q.o = o; q.el.style.opacity = o.toFixed(2); q.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) translate(-50%,-50%)`; } }
+  { const near = Math.abs(cam.f - NEXT), on = near < .2 && !cutGo && !SK.g && ux < .02; skA.classList.toggle('on', on); if (on) { const Y = .1, w = VP[3] * skX + VP[7] * Y + VP[11] * skZ + VP[15], v = [0, 2.9].map(q => ((VP[0] * (skX + q) + VP[4] * Y + VP[8] * skZ + VP[12]) / w * .5 + .5) * W), y = (.5 - (VP[1] * skX + VP[5] * Y + VP[9] * skZ + VP[13]) / w * .5) * H, r = Math.abs(v[1] - v[0]); skA.style.width = (r * 2).toFixed(0) + 'px'; skA.style.transform = `translate3d(${(v[0] - r).toFixed(1)}px,${y.toFixed(1)}px,0) translateY(${tall ? -34 : -72}%)`; } }
   const cr = Math.round(cam.f); if (cr !== crN) { crN = cr; rbtn.forEach((x, i) => { x.classList.toggle('on', i === cr); if (i === cr) x.setAttribute('aria-current', 'true'); else x.removeAttribute('aria-current'); }); nmS.textContent = cr ? ROOMS[cr].h[L] : ''; } }
 requestAnimationFrame(draw);
 build().then(() => { boot.classList.add('gone'); }).catch(err => { console.error(err); document.body.classList.add('nogl'); boot.classList.add('gone'); });

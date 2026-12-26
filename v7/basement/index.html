@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:">
-<meta name="theme-color" content="#060607">
+<meta name="theme-color" content="#101113">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -15,56 +15,30 @@
 <link rel="stylesheet" href="../fonts.css?v=1">
 <link rel="stylesheet" href="toys.css?v=1">
 <link rel="stylesheet" href="race.css?v=1">
+<link rel="stylesheet" href="room.css?v=1">
 </head>
-<body class="bm-in">
-<a class="bm-up" id="bmUp" href="../#about"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3v-3h3v-3h3V7h3"/><path d="M12 4h4v4"/></svg><span>Upstairs</span></a>
-<div class="scan" aria-hidden="true"></div>
-<section id="playground" class="view playground" aria-label="Basement" data-mode="pocket">
-  <canvas id="pk" aria-label="Pocket room. Use the arrow pad or drag to look around; click a glowing object to open it."></canvas>
-  <canvas id="pg" aria-label="Isometric studio. Drag to turn it, click a station to explore its work."></canvas>
-  <div class="pg-labels" id="pgLabels"></div>
-  <div class="pg-head">
-    <h2 class="board-title" data-scramble>Basement</h2>
-    <span class="board-count" id="pgCount">07 stations</span>
-    <div class="pg-mode" role="group" aria-label="Basement mode">
-      <button type="button" data-m="pocket" aria-pressed="true">Pocket</button>
-      <button type="button" data-m="studio" aria-pressed="false">Studio</button>
-      <button type="button" data-m="toys" aria-pressed="false" aria-haspopup="dialog" aria-controls="toy">Toys</button>
-    </div>
-  </div>
-  <div class="pk-ui" id="pkUi">
-    <div class="pk-desk" id="pkDesk"></div>
-    <div class="pk-dial" id="pkDial">
-      <button type="button" class="pk-cap" id="pkCap"></button>
-      <div class="pk-pad" id="pkPad" role="group" aria-label="Controller">
-        <button type="button" class="pk-d u" data-d="u" aria-label="Open this station"><b></b><em>Open</em></button>
-        <button type="button" class="pk-d l" data-d="l" aria-label="Previous station"><b></b></button>
-        <span class="pk-hub" aria-hidden="true"></span>
-        <button type="button" class="pk-d r" data-d="r" aria-label="Next station"><b></b></button>
-        <button type="button" class="pk-d d" data-d="d" aria-label="Close the top window"><b></b><em>Back</em></button>
-      </div>
-    </div>
-    <nav class="pk-bar" id="pkBar" aria-label="Minimised windows" hidden></nav>
-    <div class="pk-tour" id="pkTour" hidden>
-      <div class="pk-tip"><b>Things that glow open up.</b><span>Click them, or use the arrow pad to walk the room. Click anywhere to start.</span></div>
-    </div>
-  </div>
-  <div class="pg-hint"><b>Drag</b> to turn the studio <i>·</i> <b>Click</b> a station <i>·</i> <a href="#arcade">Insert coin &rarr;</a> <i>·</i> <a href="#race">Race on the TV &rarr;</a></div>
-  <aside class="pg-panel" id="pgPanel" aria-labelledby="pgT" hidden>
-    <header class="pg-bar"><span id="pgCat"></span><button type="button" id="pgX" aria-label="Close station">&times;</button></header>
-    <div class="pg-body">
-      <div class="pg-media" id="pgMedia"></div>
-      <span class="pg-k" id="pgK"></span>
-      <h3 class="pg-t" id="pgT"></h3>
-      <p class="pg-d" id="pgD"></p>
-      <button type="button" class="more" id="pgOpen">Open project</button>
-    </div>
-    <nav class="pg-tabs" id="pgTabs" aria-label="Works at this station"></nav>
-    <div class="pg-tick" aria-hidden="true"><span></span></div>
-  </aside>
+<body class="bm-in" data-view="room">
+<!-- THE ROOM: eight things half buried in sand (room.js draws them; these buttons lie over them). The old Pocket room and Studio are no longer loaded: pocket.js, pocketui.js, playground.js, data.js -->
+<header class="top" id="bmTop">
+  <a class="sq x" id="bmUp" href="../#about" aria-label="Back upstairs"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16h3v-3h3v-3h3V7h3"/><path d="M12 4h4v4"/></svg></a>
+  <p class="nm"><b id="bmT">The basement</b><span id="bmS">Where the sand ends up</span></p>
+</header>
+<section id="room" class="view room" aria-labelledby="bmT">
+  <canvas id="rm" aria-hidden="true"></canvas>
+  <nav class="things" id="things" aria-label="Things in the sand">
+    <a class="thing" href="#arcade"><span><b>Crit Night</b><small>Fight through the night before the review</small></span></a>
+    <a class="thing" href="#writer"><span><b>Particle Writer</b><small>Type, and the dots spell it</small></span></a>
+    <a class="thing" href="#canvas"><span><b>Kandinsky's Canvas</b><small>Place the forms, keep the picture</small></span></a>
+    <a class="thing" href="#race"><span><b>Dessau GP</b><small>One lap of the city, on the old television</small></span></a>
+    <a class="thing" href="#rings"><span><b>Rings Runner</b><small>Dodge the shapes, collect the rings</small></span></a>
+    <a class="thing" href="#phone"><span><b>The 3310</b><small>Snake, a runner, and it comes apart</small></span></a>
+    <a class="thing" href="#flat"><span><b>My flat</b><small>The door is open. Mind the cat</small></span></a>
+    <a class="thing" href="#memory"><span><b>Form Memory</b><small>Watch the order, then repeat it</small></span></a>
+  </nav>
+  <p class="rm-hint" id="rmHint">Your pointer is the lamp. Dig something out.</p>
 </section>
 
-<!-- TOYS: the old side panel (Bauhaus, 3310, My flat), moved down from the home page. Opens over the room; toys.js loads the first time. -->
+<!-- TOYS: the panel the typewriter, the easel, the ring, the blocks, the phone and the door open into. Opens over the room; toys.js loads the first time. -->
 <button type="button" id="toyTab" hidden aria-expanded="false">Toys</button>
 <aside id="toy" aria-hidden="true" aria-label="Toys">
   <header class="toy-h"><div><h2>Toys</h2><p class="mono"></p></div>
@@ -77,9 +51,9 @@
 <!-- ARCADE -->
 <section id="arcade" class="view arcade" aria-label="Arcade">
   <div class="ar-head">
-    <h2 class="board-title" data-scramble>Arcade</h2>
+    <h2 class="board-title" data-scramble>Crit Night</h2>
     <span class="board-count">Crit Night</span>
-    <a class="bm-back" href="#">&larr; Back to the room</a>
+    <a class="bm-back" href="#">Back to the room</a>
   </div>
   <div class="ar-cab">
     <canvas id="arc" width="320" height="180" aria-label="Crit Night, a side-scrolling beat 'em up. Press Enter to start."></canvas>
@@ -94,9 +68,9 @@
 <!-- TELEVISION: Dessau GP. race.js draws the picture; three.js and the models load the first time it is switched on. -->
 <section id="race" class="view race" aria-label="Television: Dessau GP">
   <div class="ar-head">
-    <h2 class="board-title" data-scramble>Television</h2>
+    <h2 class="board-title" data-scramble>Dessau GP</h2>
     <span class="board-count">Dessau GP</span>
-    <a class="bm-back" href="#">&larr; Back to the room</a>
+    <a class="bm-back" href="#">Back to the room</a>
   </div>
   <div class="tv">
     <canvas class="tv-glow" id="rcGlow" aria-hidden="true"></canvas>
@@ -113,28 +87,10 @@
     <button type="button" class="rc-pause" id="rcPause">Pause</button><div><button type="button" data-k="B" aria-label="Drift">Drift</button><button type="button" data-k="D" aria-label="Brake">Brake</button></div></div>
 </section>
 
-<div id="about" hidden><div class="rail">
-      <p>Eslam El-Shamy is an interdisciplinary designer and researcher, and co-founder of LOCAI, the Lab of Creative/Critical AI.</p>
-      <p>He holds a Master's from Anhalt University and has over five years of design experience, including Zaha Hadid Architects and the Materiability Research Group.</p>
-      <p>His work blends computational tools, mixed media and participatory workflows to connect design research with real-world application.</p>
-      </div>
-<dl class="facts">
-        <div><dt>Practice</dt><dd>Architecture, computational design, immersive media, installations, graphic design</dd></div>
-        <div><dt>Research</dt><dd>Human-AI co-design for lost ancient cities (Master's thesis, published). Four papers under review.</dd></div>
-        <div><dt>Lab</dt><dd>Co-founder, LOCAI, Lab of Creative/Critical AI</dd></div>
-        <div><dt>Languages</dt><dd>Arabic, English, German</dd></div>
-        <div><dt>Based</dt><dd>Dessau, Germany</dd></div>
-        <div><dt>Contact</dt><dd><a href="https://linkedin.com/in/eslamshamy" target="_blank" rel="noopener">LinkedIn ↗</a></dd></div>
-      </dl></div>
-
 <div class="bm-dark" id="bmDark" aria-hidden="true"></div>
 <script src="../i18n.js?v=1"></script>
 <script src="toys-loader.js?v=1"></script>
-<script src="data.js?v=1"></script>
-<script src="playground.js?v=1"></script>
-<script src="../skycore.js?v=1"></script>
-<script src="pocket.js?v=1"></script>
-<script src="pocketui.js?v=1"></script>
+<script src="room.js?v=1"></script>
 <script src="arcade.js?v=1"></script>
 <script src="race.js?v=1"></script>
 <script src="basement.js?v=1"></script>

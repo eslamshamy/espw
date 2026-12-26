@@ -137,3 +137,12 @@ a.it:focus-visible { outline: none; } a.it:focus-visible .pic { box-shadow: 0 0 
   .arc-g:not([data-view=list]) .it .tt { display: block; font-size: .9375rem; } .arc-g:not([data-view=list]) .it .yr { display: block; font-size: .75rem; line-height: 1.3; }
   .arc-f { gap: 0 20px; } .arc-f button { position: relative; min-height: 44px; align-items: center; } .arc-f button::after { content: ''; position: absolute; inset: 0 -10px; } .walled .arc-f button { min-height: 40px; } .seg button { width: 46px; height: 40px; }
 }
+
+/* the phone in the sand: only its top shows; it rings once, and comes up when you reach for it */
+.arc-ft { flex-wrap: wrap; } .arc-ft .ring { order: -1; display: flex; flex-direction: column; align-items: center; gap: 10px; width: fit-content; margin: 0 calc(50% - 70px) 64px; padding: 0; min-width: 140px; text-decoration: none; }
+.ring svg { width: 44px; height: 50px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; clip-path: inset(-12px -12px 0); } .ring svg > * { transform: translateY(16px); transform-origin: 20px 46px; transition: transform .6s cubic-bezier(.2, .8, .2, 1); } .ring .bd { fill: var(--bg, transparent); } .ring .wv { opacity: 0; } .ring span { min-width: 140px; padding-top: 10px; text-align: center; border-top: 2px dotted var(--mute); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.ring:is(:hover, :focus-visible) svg > * { transform: translateY(3px); }
+.ringing svg { animation: ring 1.1s .5s 3 both; transform-origin: 50% 100%; } .ringing .wv { animation: ringw 1.1s .5s 3; }
+@keyframes ring { 0%, 55%, 100% { transform: none; } 5%, 15%, 25%, 35%, 45% { transform: rotate(-7deg); } 10%, 20%, 30%, 40%, 50% { transform: rotate(7deg); } }
+@keyframes ringw { 0%, 60%, 100% { opacity: 0; } 8%, 50% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ringing svg, .ringing .wv { animation: none; } .ring svg > * { transition: none; } }

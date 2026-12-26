@@ -927,17 +927,18 @@ const toys = [writer, composer, memory, run, pocket, rpg];
 
 /* ---------- shell ---------- */
 function size() { const r = cv.parentElement.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = Math.round(r.width); h = Math.round(r.height); cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); if (toys[cur].gl) toys[cur].resize(); else if (toys[cur].build) toys[cur].build(); }
-function select(i) { i = V3 ? 5 : V2 ? 4 : i >= 4 ? 0 : i; if (toys[cur].leave) toys[cur].leave(); cur = i; ui.innerHTML = ''; hud.textContent = ''; msg.textContent = ''; cv.hidden = !!toys[i].gl; glc.hidden = !toys[i].gl || !!toys[i].pk; pkc.hidden = !toys[i].pk; hint.textContent = V3 ? T('pgHints')[5] : V2 ? T('pgHints')[4] : `${T('pgEx')} 0${i + 1} — ${T('pgHints')[i]}`; [...tabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); }); toys[i].setup(); }
+function select(i) { i = V3 ? 5 : V2 ? 4 : i >= 4 ? 0 : i; if (toys[cur].leave) toys[cur].leave(); cur = i; ui.innerHTML = ''; hud.textContent = ''; msg.textContent = ''; cv.hidden = !!toys[i].gl; glc.hidden = !toys[i].gl || !!toys[i].pk; pkc.hidden = !toys[i].pk; hint.textContent = V3 ? T('pgHints')[5] : V2 ? T('pgHints')[4] : T('pgHints')[i]; [...tabs.children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i); }); toys[i].setup(); }
 function drawTabs() { tabs.innerHTML = T('pgToys').slice(0, 4).map((n, i) => `<button type="button" role="tab"><small>0${i + 1}</small><span>${n}</span></button>`).join(''); [...tabs.children].forEach((b, i) => b.addEventListener('click', () => select(i))); }
 function loop(now) { if (!open) return; raf = requestAnimationFrame(loop); if (!w) size(); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalAlpha = 1; toys[cur].frame(now / 1000); }
+const pick = () => pg.dataset.x ? +pg.dataset.x : cur;   /* the room opens one toy at a time */
 function setOpen(on) { open = on; document.body.classList.toggle('toy', on); pg.setAttribute('aria-hidden', !on); tab.setAttribute('aria-expanded', on);
-  if (on) { readCols(); drawTabs(); requestAnimationFrame(() => { size(); select(cur); raf = requestAnimationFrame(loop); }); } else { cancelAnimationFrame(raf); if (toys[cur].leave) toys[cur].leave(); } }
+  if (on) { readCols(); drawTabs(); requestAnimationFrame(() => { size(); select(pick()); raf = requestAnimationFrame(loop); }); } else { cancelAnimationFrame(raf); if (toys[cur].leave) toys[cur].leave(); } }
 const verEl = $('#toyVer'), subEl = $('.toy-h p');
 const subKey = () => V3 ? 'pgK3' : V2 ? 'pgK2' : 'pgK';
 function setVer(n) { V2 = n === 2; V3 = n === 3; try { localStorage.setItem('pgv', String(n)); } catch (e) {} pg.classList.toggle('v2', V2 || V3);
   if (verEl) [...verEl.children].forEach(b => { const on = +b.dataset.v === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   if (subEl) subEl.textContent = T(subKey());
-  if (open) { pocket.st = 'idle'; select(V3 ? 5 : V2 ? 4 : cur); requestAnimationFrame(size); } }
+  if (open) { pocket.st = 'idle'; select(V3 ? 5 : V2 ? 4 : pick()); requestAnimationFrame(size); } }
 if (verEl) verEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setVer(+b.dataset.v); });
 setVer(V3 ? 3 : V2 ? 2 : 1);
 tab.addEventListener('click', () => setOpen(true)); $('#toyClose').addEventListener('click', () => setOpen(false));

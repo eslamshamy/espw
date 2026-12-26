@@ -18,6 +18,10 @@ const W = {
   square: ['Square', 'مربّع'], rounded: ['Rounded', 'مستدير'], glass: ['Glass', 'زجاجي'], tint: ['Tint', 'اللون'], tintNone: ['No tint', 'بلا لون'], tintPick: ['Pick any colour', 'اختر أي لون'],
   sound: ['Sound', 'الصوت'], on: ['On', 'تشغيل'], off: ['Off', 'إيقاف'], keys: ['Keys', 'المفاتيح'], kProj: ['Projects', 'المشاريع'], kPref: ['Preferences', 'التفضيلات'] };
 const w = (k) => W[k][L];
+/* the pages that have something to play under them: a hole in the page, down to that game in the basement */
+const DOWN = { 'digital-dessau': ['race', ['Race through it', 'تسابق فيها'], ['Dessau GP, in the basement', 'سباق ديساو، في القبو']], bauhausifier: ['canvas', ['Make one yourself', 'اصنع واحدة بنفسك'], ["Kandinsky's Canvas, in the basement", 'لوحة كاندينسكي، في القبو']],
+  'play-with-the-site': ['arcade', ['Keep playing', 'واصل اللعب'], ['Crit Night, in the basement', 'Crit Night، في القبو']], 'this-site': ['', ['See where the toys went', 'شاهد أين ذهبت الألعاب'], ['The basement, under the sand', 'القبو، تحت الرمل']] };
+const hole = `<svg viewBox="0 0 72 32" aria-hidden="true">${[[34, 14, 1.3, '.1 4.2'], [26, 10.500, 1.5, '.1 3.6'], [18, 7, 1.7, '.1 3.1'], [10, 3.800, 1.9, '.1 2.7']].map(([a, b, s, d], i) => `<ellipse cx="36" cy="${15 + i * .9}" rx="${a}" ry="${b}" stroke-width="${s}" stroke-dasharray="${d}"/>`).join('')}</svg>`;
 const t = (v) => (Array.isArray(v) ? (v[L] !== undefined && v[L] !== '' ? v[L] : v[0]) : (v || ''));
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const rich = (s) => esc(t(s)).replace(/\*(.+?)\*/g, '<em>$1</em>');   /* *words* are the emphasis the case texts use */
@@ -155,6 +159,7 @@ const render = (id) => {
     h += `<section id="${sid}">${b.k ? `<h2>${esc(t(b.k))}</h2>` : ''}${b.h ? `<h3>${rich(b.h)}</h3>` : ''}${body}</section>`; }
   if (galI.length) { toc.push(['gal', w('gallery')]); h += `<section id="gal"><h2>${esc(w('gallery'))}</h2>${pics(galI, true)}</section>`; }
   const ni = (ids.indexOf(id) + 1) % ids.length, np = PJ[ni];
+  if (DOWN[id]) { const [g, a, b] = DOWN[id]; h += `<a class="down" href="basement/${AR ? '?l=ar' : ''}${g ? '#' + g : ''}">${hole}<span><b>${esc(a[L])}</b><small>${esc(b[L])}</small></span></a>`; }
   h += `<a class="back" href="${pre}index.html#work"><span aria-hidden="true">${AR ? '→' : '←'}</span> ${esc(w('back'))}</a>
     <a class="next" href="${pre}work/${np.caseId}/" data-next="${ni}"><small>${esc(w('nextP'))}</small><b>${esc(titleOf(np, cache[np.caseId]))}</b></a>`;
   art.innerHTML = h;

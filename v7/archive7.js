@@ -20,6 +20,9 @@ $$('[data-wl]').forEach((el) => { if (W[el.dataset.wl]) el.setAttribute('aria-la
 const close = $('#close'); close.setAttribute('aria-label', w('close')); close.href = pre + 'index.html';
 $$('.tabs a').forEach((a, i) => { a.href = pre + 'index.html#' + (i ? 'about' : 'work'); });
 $('.arc-ft a').href = pre + 'index.html#contact';
+/* the old phone in the sand under the archive: it rings once a visit when you get down to it, and answering takes you to it (basement/#phone) */
+{ const ph = $('#ring'); ph.href = `basement/${AR ? '?l=ar' : ''}#phone`; $('span', ph).textContent = AR ? 'أجب على الهاتف' : 'Answer the phone';
+  const io = new IntersectionObserver((e) => { if (!e[0].isIntersecting) return; io.disconnect(); try { if (sessionStorage.getItem('k-rang')) return; sessionStorage.setItem('k-rang', '1'); } catch (er) { /* it rings every time */ } ph.classList.add('ringing'); }, { threshold: .9 }); io.observe(ph); }
 
 /* preferences: the same panel and saved choices as the home and project pages */
 const PREF = { theme: (() => { try { const t = localStorage.getItem('k-mode'); return t === 'light' || t === 'dark' ? t : 'system'; } catch (e) { return 'system'; } })(), style: root.dataset.style || 'rounded', tint: root.style.getPropertyValue('--tint').trim() || '', sound: 'off' };

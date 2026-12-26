@@ -59,32 +59,21 @@ function rock(cx, cy, cz, r, dens = 1, b = .2) { const P = []; for (let i = 0; i
     const e = t2 - t < .035, n0 = m || d; if (!e && rnd() > .62) continue; pt(cx + d[0] * t * r * sx, cy + d[1] * t * r * sy, cz + d[2] * t * r, n0[0], n0[1], n0[2], e ? .85 : b); } }
 /* grass: thin blades bent by the wind */
 function grass(c, x0, x1, z0, z1, h, skip) { for (let i = 0; i < c; i++) { const x = x0 + rnd() * (x1 - x0), z = z0 + rnd() * (z1 - z0); if (skip && skip(x, z)) continue; const l = h * (.4 + rnd()), bx = l * (.2 + rnd() * .5), bz = jt(l * .5), k = cnt(l * .5); for (let q = 0; q < k; q++) { const t = rnd(); pt(x + bx * t * t + jt(.008), l * t * (1 - .15 * t), z + bz * t * t, 0, 0, 0, .3 + .5 * t); } } }
-/* a figure, not an anatomy: a few long curves that swell and taper and flow into each other, without joints, hands or feet, and a head that floats just above them.
-   Each curve is [from, pulled towards, to, how thick it starts, how thick it ends] */
+/* a figure made of flow, not of a body: strands run down one bending line, swell where a chest or a hip might be, turn round each other and come loose as sand;
+   long ribbons leave it where a gesture would be. Nothing is closed, so it is somebody only from a distance. s: the line, from the crown to the last grain;
+   r: how wide the bundle is along it; tw: how much it turns; b: the ribbons, each [its curve, how wide, its share of the sand] */
 const POSE = {
-  stand: { hd: [0, 1.77, .02], c: [[[0, 1.38, 0], [0, 1.1, .03], [0, .8, 0], .13, .105], [[-.1, 1.38, 0], [0, 1.52, 0], [.1, 1.38, 0], .07, .07], [[.12, 1.38, 0], [.24, 1.1, 0], [.1, .7, .04], .06, .018], [[-.12, 1.38, 0], [-.24, 1.1, 0], [-.1, .7, .04], .06, .018], [[.04, .86, 0], [.09, .45, .02], [.02, -.04, 0], .1, .02], [[-.04, .86, 0], [-.09, .45, .02], [-.02, -.04, 0], .1, .02]] },
-  run: { hd: [0, 1.76, .5], c: [[[0, 1.42, .33], [0, 1.12, .24], [0, .86, .02], .135, .1], [[-.08, 1.4, .32], [0, 1.52, .36], [.08, 1.4, .32], .066, .066], [[.1, 1.4, .32], [.26, .98, .24], [.12, 1.2, .82], .06, .012], [[-.1, 1.4, .32], [-.26, 1.28, .04], [-.16, 1.02, -.46], .06, .012], [[.02, .9, .04], [.05, .62, -.12], [.03, .36, -1.02], .098, .01], [[-.02, .9, .04], [-.05, .78, .62], [-.04, -.02, .36], .098, .014]] },
-  open: { hd: [0, 1.82, .02], c: [[[0, 1.42, .02], [0, 1.12, .05], [0, .8, 0], .125, .095], [[-.1, 1.42, .02], [0, 1.53, .02], [.1, 1.42, .02], .066, .066], [[.1, 1.42, .02], [.52, 1.4, .02], [.96, 1.98, .08], .066, .01], [[-.1, 1.42, .02], [-.52, 1.4, .02], [-.96, 1.98, .08], .066, .01], [[.02, .86, 0], [.06, .45, .06], [0, -.14, -.03], .1, .016], [[-.02, .86, 0], [-.06, .45, .06], [0, -.14, -.03], .1, .016]] },
-  fly: { hd: [0, 1.8, .08], c: [[[0, 1.42, .02], [0, 1.12, .08], [0, .8, 0], .125, .095], [[-.1, 1.42, .02], [0, 1.52, .02], [.1, 1.42, .02], .066, .066], [[.1, 1.42, .02], [.34, 1.66, .06], [.2, 2.3, .1], .064, .01], [[-.1, 1.42, .02], [-.42, 1.2, -.02], [-.5, .66, -.14], .064, .01], [[.03, .86, 0], [.08, .4, -.04], [.08, -.4, -.2], .1, .01], [[-.03, .86, 0], [-.1, .46, .04], [-.14, -.16, -.24], .1, .01]] } };
-/* the skin of each pose is worked out once, as a cloud of points; a figure is then drawn by picking from it and moving each grain a hair along the skin */
-const SKIN = {}, STEPS = 7;
-function skin(pose) { if (SKIN[pose]) return SKIN[pose]; const p = POSE[pose], L = [], q2 = (a, b, c, t) => a.map((v, i) => v * (1 - t) * (1 - t) + 2 * b[i] * t * (1 - t) + c[i] * t * t), add = (a, b, r, s) => { const x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2]; L.push({ ax: a[0], ay: a[1], az: a[2], x, y, z, r, s, l: x * x + y * y + z * z || 1e-6 }); };
-  add(p.hd, [p.hd[0], p.hd[1] + .035, p.hd[2]], .112, .118);   /* the head is first and stays by itself */
-  const G = []; for (const [a, b, c, r, s] of p.c) { const g0 = L.length; for (let i = 0; i < STEPS; i++) { const t = i / STEPS, u = (i + 1) / STEPS; add(q2(a, b, c, t), q2(a, b, c, u), r + (s - r) * t, r + (s - r) * u); } G.push([g0, L.length]); }
-  const cap = (q, x, y, z) => { const X0 = x - q.ax, Y0 = y - q.ay, Z0 = z - q.az; let t = (X0 * q.x + Y0 * q.y + Z0 * q.z) / q.l; t = t < 0 ? 0 : t > 1 ? 1 : t; const u = X0 - q.x * t, v = Y0 - q.y * t, w = Z0 - q.z * t; return Math.sqrt(u * u + v * v + w * w) - q.r - (q.s - q.r) * t; };
-  /* along a curve the pieces simply join; between the curves everything melts, widely, so no crease is left */
-  const K0 = .15, sdf = (x, y, z) => { let m = 9; for (const [i0, i1] of G) { let d = 9; for (let i = i0; i < i1; i++) { const e = cap(L[i], x, y, z), h = .02 - Math.abs(d - e); d = d < e ? d : e; if (h > 0) d -= h * h * 12.5; } const h = K0 - Math.abs(m - d); m = m < d ? m : d; if (h > 0) m -= h * h * .25 / K0; } const hd = cap(L[0], x, y, z); return m < hd ? m : hd; };
-  /* the grains are spread evenly over the finished, melted surface: the space round the figure is cut into small cubes, the ones the skin passes through are kept, and only points that fall on the skin itself count. So no seam and no gap shows where two pieces meet */
-  const G0 = .05, K = 24000, out = new Float32Array(K * 6), keep = seed, lo = [9, 9, 9], hi = [-9, -9, -9], C = []; seed = 4021;
-  for (const q of L) { const R = Math.max(q.r, q.s) + .06; [[q.ax, q.ay, q.az], [q.ax + q.x, q.ay + q.y, q.az + q.z]].forEach((v) => v.forEach((w, k) => { lo[k] = Math.min(lo[k], w - R); hi[k] = Math.max(hi[k], w + R); })); }
-  for (let x = lo[0]; x < hi[0]; x += G0) for (let y = lo[1]; y < hi[1]; y += G0) for (let z = lo[2]; z < hi[2]; z += G0) if (Math.abs(sdf(x + G0 / 2, y + G0 / 2, z + G0 / 2)) < G0 * .9) C.push(x, y, z);
-  for (let i = 0, tries = 0; i < K && tries < K * 40; tries++) { const c = (rnd() * C.length / 3 | 0) * 3; let px = C[c] + rnd() * G0, py = C[c + 1] + rnd() * G0, pz = C[c + 2] + rnd() * G0, nx = 0, ny = 1, nz = 0; if (Math.abs(sdf(px, py, pz)) > .008) continue;
-    for (let g = 0; g < 2; g++) { const d = sdf(px, py, pz), e = .012; nx = sdf(px + e, py, pz) - d; ny = sdf(px, py + e, pz) - d; nz = sdf(px, py, pz + e) - d; const l = Math.sqrt(nx * nx + ny * ny + nz * nz) || 1; nx /= l; ny /= l; nz /= l; px -= nx * d; py -= ny * d; pz -= nz * d; }
-    out.set([px, py, pz, nx, ny, nz], i++ * 6); }
-  seed = keep; return SKIN[pose] = out; }
-/* lit like a polished stone: hardly anything on the side that faces you, and a clean line of light round the edge */
-function human(o, sc, pose, turn, k = 1) { const n0 = cnt(26 * k * sc * sc); if (X.length < 9) { n += n0; return; } const S = skin(pose), K = S.length / 6;
-  for (let i = 0; i < n0; i++) { const q = (rnd() * K | 0) * 6, nx = S[q + 3], ny = S[q + 4], nz = S[q + 5], a = jt(.012), b = jt(.012), c = jt(.012), d = a * nx + b * ny + c * nz, v = turn([S[q] + a - d * nx, S[q + 1] + b - d * ny, S[q + 2] + c - d * nz]), m = turn([nx, ny, nz]), rim = 1 - Math.min(1, Math.abs(m[2])); pt(o[0] + v[0] * sc, o[1] + v[1] * sc, o[2] + v[2] * sc, m[0], m[1], m[2], .015 + .42 * rim * rim * rim); } }
+  stand: { s: [[0, 1.93, 0], [.09, 1.35, .05], [-.13, .7, -.04], [.06, -.12, 0]], r: [.02, .085, .05, .17, .15, .1, .14, .15, .17, .24, .34], tw: 2.6, b: [[[[.08, 1.5, 0], [.46, 1.2, .1], [.12, .62, .2], [.5, -.04, .12]], .2, 1], [[[-.08, 1.5, 0], [-.42, 1.1, 0], [-.16, .7, -.1], [-.62, .02, .05]], .2, 1]] },
+  run: { s: [[0, 1.9, .66], [0, 1.45, .36], [0, .95, .1], [0, .3, -1.25]], r: [.02, .085, .05, .16, .14, .1, .13, .12, .1, .12, .2], tw: 2.2, b: [[[[0, 1.02, .1], [0, 1.02, .72], [.06, .5, .5], [.04, -.06, .74]], .15, .9], [[[.08, 1.5, .4], [.34, 1.02, .42], [.22, 1.2, .86], [.12, 1.72, 1.2]], .12, .7], [[[0, 1.56, .42], [-.3, 1.74, -.2], [.1, 1.1, -.9], [-.25, 1.5, -1.9]], .3, 1.1], [[[0, 1.2, .2], [.2, 1.3, -.4], [-.1, .72, -.9], [.15, .95, -1.7]], .2, .7]] },
+  open: { s: [[0, 1.97, 0], [0, 1.45, .1], [.05, .7, -.06], [0, -.3, 0]], r: [.02, .085, .05, .16, .14, .095, .12, .11, .1, .12, .2], tw: 3.4, b: [[[[.06, 1.5, 0], [.5, 1.24, 0], [.72, 1.75, .05], [1.24, 2.5, .1]], .24, 1.2], [[[-.06, 1.5, 0], [-.5, 1.24, 0], [-.72, 1.75, .05], [-1.24, 2.5, .1]], .24, 1.2], [[[.05, 1.4, 0], [.62, 1.0, -.1], [.8, .72, 0], [1.4, 1.3, .1]], .16, .6], [[[-.05, 1.4, 0], [-.62, 1.0, -.1], [-.8, .72, 0], [-1.4, 1.3, .1]], .16, .6]] },
+  fly: { s: [[0, 1.93, .05], [0, 1.4, .12], [.08, .6, -.05], [.26, -1.0, -.25]], r: [.02, .085, .05, .16, .14, .095, .12, .1, .08, .1, .18], tw: 2.8, b: [[[[.06, 1.5, 0], [.36, 1.7, 0], [.06, 2.2, .05], [.3, 2.9, .1]], .13, .8], [[[-.06, 1.5, 0], [-.56, 1.0, 0], [-.1, .1, -.2], [-.7, -1.3, -.3]], .26, 1.2], [[[0, 1.1, 0], [.4, .7, .1], [.2, -.2, 0], [.75, -1.2, -.1]], .18, .8]] } };
+/* the light sits on the turn of the bundle, and strand by strand, like silk; a grain with its brightness below zero sways with the others (void.js) */
+function human(o, sc, pose, turn, k = 1) { const p = POSE[pose], c = cnt(26 * k * sc * sc), all = p.b.reduce((a, q) => a + q[2], 3), J = 38, cub = (q, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; return [0, 1, 2].map((m) => q[0][m] * a + q[1][m] * b + q[2][m] * d + q[3][m] * e); };
+  const put = (v, b) => { const q = turn(v); pt(o[0] + q[0] * sc, o[1] + q[1] * sc, o[2] + q[2] * sc, 0, 0, 0, -Math.min(.6, Math.max(.012, b))); };
+  for (let i = 0; i < c; i++) { let w = rnd() * all; const t = rnd(), loose = Math.pow(Math.max(0, (t - .62) / .38), 2), thin = rnd() < .1 + loose * .5 ? .03 + loose * .22 : .004;
+    if (w < 3) { const g = t * (p.r.length - 1), a0 = Math.min(p.r.length - 2, g | 0), f = g - a0, e = f * f * (3 - 2 * f), r = p.r[a0] + (p.r[a0 + 1] - p.r[a0]) * e, j = rnd() * J | 0, a = j / J * TAU + p.tw * t + .5 * Math.sin(t * 4.2 + j * .7), m = cub(p.s, t), q = turn([Math.cos(a), 0, Math.sin(a)]), rim = 1 - Math.abs(q[2]), rr = r * (1 + .22 * Math.sin(j * 2.4 + t * 6));
+      put([m[0] + Math.cos(a) * rr + jt(thin), m[1] + jt(thin) + .02 * Math.sin(j), m[2] + Math.sin(a) * rr * .8 + jt(thin)], (.035 + .5 * rim * rim) * (.35 + .9 * fr(j * .618)) * (1 - .75 * loose)); }
+    else { w -= 3; let q = 0; while (q < p.b.length - 1 && w > p.b[q][2]) w -= p.b[q++][2]; const [cv, wd] = p.b[q], j = rnd() * 15 | 0, v = j / 14 - .5, m = cub(cv, t), a = 1.1 + t * 3.1 + q, h = wd * (.25 + 1.1 * Math.sin(Math.min(1, t * 1.15) * 2.6)) * v; put([m[0] + Math.cos(a) * h + jt(thin), m[1] + Math.sin(a) * h * .8 + jt(thin), m[2] + Math.sin(a + 1) * h * .7 + jt(thin)], (Math.abs(v) > .46 ? .5 : .07 + .22 * fr(j * .618)) * Math.min(1, .3 + t * 4) * (1 - .8 * loose)); } } }
 const yaw = (a) => (v) => [v[0] * Math.cos(a) + v[2] * Math.sin(a), v[1], v[2] * Math.cos(a) - v[0] * Math.sin(a)];
 /* a broken fluted column, standing (from y0 to y1) or as a drum lying on its side */
 function column(cx, cz, r, y0, y1, broken, tilt) { const c = cnt(TAU * r * (y1 - y0) * 5), cs = tilt ? Math.cos(tilt[0]) : 1, sn = tilt ? Math.sin(tilt[0]) : 0;
@@ -159,10 +148,12 @@ const GEO = {
     m = cnt(40); for (let i = 0; i < m; i++) { const z = -1 + rnd() * 26, u = rnd() * 2 - 1; pt(roadX(z) + u * (1.05 + .03 * z), .03, z, 0, 0, 0, .13 + .2 * Math.exp(-(z + 1) * .16)); }
     human([roadX(7.4) + .1, .32, 7.4], 1.6, 'run', yaw(Math.PI + .95), 3);
     for (let i = 0; i < 30; i++) { const sg = rnd() < .5 ? -1 : 1, z = -4 + rnd() * 18; rock(sg * (3.4 + rnd() * 8), rnd() < .45 ? .1 : .8 + rnd() * 7, z - 4, .1 + Math.pow(rnd(), 2) * .8); } },
-  /* what's next: a gate of light, rain of light round it, and the same person about to go through */
+  /* what's next: the sand is loose here, and in one place it runs away through the floor, with light coming up from below (b = -.8: a grain that circles the hole and falls in; void.js moves it).
+     And a gate of light, rain of light round it, and the same person about to go through */
   next() { const c = [0, 6, -2]; for (const [r, k, b] of [[4.7, 2.4, 1], [4.55, 1.2, .6], [4.95, .9, .5], [5.4, .4, .3], [3.4, .4, .35]]) circ(c, r, [0, 0, 1], k, .025, b);
     let m = cnt(60); for (let i = 0; i < m; i++) { const r = 4.6 * Math.pow(rnd(), .55), arm = rnd() * 7 | 0, a = arm / 7 * TAU + r * .85 + jt(.35); pt(Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2] - .3 - (4.6 - r) * .7, 0, 0, 0, .12 + .5 * Math.pow(r / 4.6, 3)); }
     for (let i = 0; i < 230; i++) { const x = jt(17), z = -12 + rnd() * 18, len = .6 + Math.pow(rnd(), 2) * 6, y = rnd() * 15; if (Math.abs(x) < 5 && z > -3 && z < 0) continue; const k = cnt(len * .14); for (let q = 0; q < k; q++) { const t = Math.pow(rnd(), .6); pt(x + jt(.006), Math.max(.04, y + len * (1 - t)), z, 0, 0, 0, .25 + .75 * t); } }
+    m = cnt(38); for (let i = 0; i < m; i++) pt(HOLE[0] + jt(2.8), .05, HOLE[1] + jt(2.8), 0, 0, 0, -.8); m = cnt(9); for (let i = 0; i < m; i++) { const u = Math.pow(rnd(), 1.7), a = rnd() * TAU, r = (.8 + u * .9) * Math.sqrt(rnd()); pt(HOLE[0] + Math.cos(a) * r, .1 + u * 5.5, HOLE[1] + Math.sin(a) * r, 0, 0, 0, .34 * Math.pow(1 - u, 1.5) + .01); }
     human([.2, 1.25, 3.2], 1.7, 'run', yaw(Math.PI - .95), 3); for (let i = 0; i < 16; i++) rock(jt(9), .15 + (rnd() < .4 ? rnd() * 3 : 0), 1 + jt(6), .1 + rnd() * .35);
     m = cnt(10); for (let i = 0; i < m; i++) { const a = rnd() * TAU, r = 5 * Math.sqrt(rnd()); pt(Math.cos(a) * r, .04, -1 + Math.sin(a) * r, 0, 1, 0, .3); } },
   /* and through it: a tunnel of veins of light, and the person flying along the thread */
@@ -229,7 +220,7 @@ function words(w) { const { d, W, H, wid, y0, mir } = w, u = wid / W, ink = [], 
 
 /* along a curve that keeps neighbours together */
 function hil(x, y) { let d = 0; for (let s = 512; s > 0; s >>= 1) { const rx = (x & s) > 0 ? 1 : 0, ry = (y & s) > 0 ? 1 : 0; d += s * s * ((3 * rx) ^ ry); if (!ry) { if (rx) { x = 1023 - x; y = 1023 - y; } const t = x; x = y; y = t; } } return d; }
-let PERM = null;
+let PERM = null, HOLE = [6.4, 5];
 function bake(job, M) { const run = () => { n = 0; seed = job.k * 7919 + 11; if (job.words) words(job.words); else GEO[job.geo](); };
   DENS = 40; grow(1); run(); DENS = 40 * M * 1.02 / Math.max(1, n); grow(Math.ceil(M * 1.2)); run(); n = Math.min(n, X.length);
   if (!PERM || PERM.length !== M) { PERM = new Uint32Array(M); for (let i = 0; i < M; i++) PERM[i] = i; seed = 99; for (let i = M - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0, t = PERM[i]; PERM[i] = PERM[j]; PERM[j] = t; } }
@@ -241,4 +232,4 @@ function bake(job, M) { const run = () => { n = 0; seed = job.k * 7919 + 11; if 
   for (let i = 0; i < M; i++) { const q = pick[key[i] % 1048576], o = PERM[i]; pos[o * 3] = X[q] + (job.ox || 0); pos[o * 3 + 1] = Y[q]; pos[o * 3 + 2] = Z[q];
     nrm[o * 4] = NX[q] * 127; nrm[o * 4 + 1] = NY[q] * 127; nrm[o * 4 + 2] = NZ[q] * 127; nrm[o * 4 + 3] = B[q] * 127; }
   return { pos, nrm }; }
-onmessage = e => { const { M, jobs } = e.data; for (const j of jobs) { const r = bake(j, M); postMessage({ k: j.k, pos: r.pos, nrm: r.nrm }, [r.pos.buffer, r.nrm.buffer]); } };
+onmessage = e => { const { M, jobs, hole } = e.data; if (hole) HOLE = hole; for (const j of jobs) { const r = bake(j, M); postMessage({ k: j.k, pos: r.pos, nrm: r.nrm }, [r.pos.buffer, r.nrm.buffer]); } };
